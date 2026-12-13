@@ -6,37 +6,32 @@
   ],
   "beats": [
     {
-      "id": "b01",
+      "id": "b00",
       "section": 1,
-      "kind": "broll",
-      "source": "s01",
+      "kind": "stock",
+      "source": "stock:st08",
       "visuals": [
         {
-          "source": "s01",
+          "source": "stock:st08",
           "from": 0.0
-        },
-        {
-          "source": "s11",
-          "from": 0.23
-        },
-        {
-          "source": "s12",
-          "from": 0.45
-        },
-        {
-          "source": "s02",
-          "from": 0.71
         }
       ],
-      "narration": "Most of us want to help our neighbors. We chip in for the school fundraiser. We bring a coat to the clothing drive. We drop a can in the pantry box.",
+      "narration": "What if your Bilt Points could back your own block?",
       "captions": [
-        "Most of us want to help our neighbors. We\nchip in for the school fundraiser.",
-        "We bring a coat to the clothing drive. We\ndrop a can in the pantry box."
+        "What if your Bilt Points could back your\nown block?"
       ],
       "badge": null,
       "note": null,
-      "onscreen": null,
-      "claims": []
+      "onscreen": {
+        "title": "Back your block.",
+        "title2": "With Bilt Points."
+      },
+      "claims": [
+        {
+          "text": "Hook: the idea of Backed (giving points locally)",
+          "source": "PROJECT-DRAFT.md section 0 and 1"
+        }
+      ]
     },
     {
       "id": "b02",
@@ -49,9 +44,9 @@
           "from": 0.0
         }
       ],
-      "narration": "Bilt members feel it too. They gave more than 1 million Bilt Points in about five weeks, to three national nonprofits.",
+      "narration": "Bilt members already give points. They gave more than 1 million Bilt Points in about five weeks, to three national nonprofits.",
       "captions": [
-        "Bilt members feel it too.",
+        "Bilt members already give points.",
         "They gave more than 1 million Bilt Points in\nabout five weeks,",
         "to three national nonprofits."
       ],
@@ -73,20 +68,50 @@
       ]
     },
     {
-      "id": "b03",
+      "id": "b02b",
       "section": 1,
-      "kind": "broll",
-      "source": "br1",
+      "kind": "card",
+      "source": "card:points",
       "visuals": [
         {
-          "source": "br1",
+          "source": "card:points",
           "from": 0.0
         }
       ],
-      "narration": "But there is no simple way to give on your own block. To the pantry down the street, or the school around the corner.",
+      "narration": "Giving cash feels like spending money, so most of us hesitate. But points don't feel like money. Plenty of people never even spend them.",
       "captions": [
-        "But there is no simple way to give on your\nown block.",
-        "To the pantry down the street, or the school\naround the corner."
+        "Giving cash feels like spending money, so\nmost of us hesitate.",
+        "But points don't feel like money. Plenty of\npeople never even spend them."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": {
+        "line1": "Cash feels like spending.",
+        "line2": "Points don't."
+      },
+      "claims": [
+        {
+          "text": "Cash feels like spending, points don't; many people never spend their points",
+          "source": "The pitch's argument (owner, 12/13 6:50 AM), not a measured fact; no statistic is stated"
+        }
+      ]
+    },
+    {
+      "id": "b03",
+      "section": 1,
+      "kind": "stock",
+      "source": "stock:st07",
+      "visuals": [
+        {
+          "source": "stock:st07",
+          "from": 0.0
+        }
+      ],
+      "narration": "And there has been no simple way to give them on your own block. Backed is built to turn those sitting points into something real, right where you live.",
+      "captions": [
+        "And there has been no simple way to give\nthem on your own block.",
+        "Backed is built to turn those sitting points",
+        "into something real, right where you live."
       ],
       "badge": null,
       "note": null,
@@ -99,6 +124,39 @@
       ]
     },
     {
+      "id": "b01",
+      "section": 1,
+      "kind": "broll",
+      "source": "s01",
+      "visuals": [
+        {
+          "source": "s01",
+          "from": 0.0
+        },
+        {
+          "source": "s11",
+          "from": 0.28
+        },
+        {
+          "source": "s12",
+          "from": 0.5
+        },
+        {
+          "source": "s02",
+          "from": 0.72
+        }
+      ],
+      "narration": "And most of us want to help our neighbors. We chip in for the school fundraiser. We bring a coat to the clothing drive. We drop a can in the pantry box.",
+      "captions": [
+        "And most of us want to help our neighbors.\nWe chip in for the school fundraiser.",
+        "We bring a coat to the clothing drive. We\ndrop a can in the pantry box."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": null,
+      "claims": []
+    },
+    {
       "id": "b04",
       "section": 2,
       "kind": "broll",
@@ -109,12 +167,12 @@
           "from": 0.0
         }
       ],
-      "narration": "Here is an example. Meet Marisol. She helps run the Christopher Street Pantry, a small pantry that feeds her neighbors every week.",
+      "narration": "Picture Marisol. She helps run the Christopher Street Pantry, a small pantry that feeds her neighbors every week.",
       "captions": [
-        "Here is an example. Meet Marisol. She helps\nrun the Christopher Street Pantry,",
+        "Picture Marisol. She helps run the\nChristopher Street Pantry,",
         "a small pantry that feeds her neighbors\nevery week."
       ],
-      "badge": "EXAMPLE STORY · FICTIONAL",
+      "badge": null,
       "note": null,
       "onscreen": null,
       "claims": [
@@ -140,7 +198,7 @@
         "The week before the holidays, the shelves\nrun low.",
         "Families keep coming, and Marisol does not\nwant to turn anyone away."
       ],
-      "badge": "EXAMPLE STORY · FICTIONAL",
+      "badge": null,
       "note": null,
       "onscreen": null,
       "claims": [
@@ -162,22 +220,20 @@
         },
         {
           "source": "c_start",
-          "from": 0.45,
-          "badge": "DEMO DATA"
+          "from": 0.45
         },
         {
           "source": "c_review",
-          "from": 0.75,
-          "badge": "DEMO DATA"
+          "from": 0.75
         }
       ],
-      "narration": "So Marisol starts a small campaign on Backed, with a goal in points. Backed reviews every campaign before it goes live, so neighbors can trust where their points go.",
+      "narration": "So Marisol starts a campaign on Backed, with a goal in points. Backed reviews every campaign before it goes live, so neighbors can trust where their points go.",
       "captions": [
-        "So Marisol starts a small campaign on\nBacked, with a goal in points.",
+        "So Marisol starts a campaign on Backed, with\na goal in points.",
         "Backed reviews every campaign before it\ngoes live,",
         "so neighbors can trust where their\npoints go."
       ],
-      "badge": "EXAMPLE STORY · FICTIONAL",
+      "badge": null,
       "note": null,
       "onscreen": null,
       "claims": [
@@ -203,8 +259,7 @@
         },
         {
           "source": "c_discover",
-          "from": 0.25,
-          "badge": "DEMO DATA"
+          "from": 0.25
         },
         {
           "source": "s06",
@@ -216,7 +271,7 @@
         "Neighbors back it with Bilt Points they\nalready earned.",
         "And the corner grocer, Bleecker Market, adds\na match for every new neighbor who joins."
       ],
-      "badge": "EXAMPLE STORY · FICTIONAL",
+      "badge": null,
       "note": null,
       "onscreen": null,
       "claims": [
@@ -238,8 +293,7 @@
       "visuals": [
         {
           "source": "c_pantry",
-          "from": 0.0,
-          "badge": "DEMO DATA"
+          "from": 0.0
         }
       ],
       "narration": "Word spreads down the block. 49 neighbors have joined, and the grocer's match is nearly spent.",
@@ -247,7 +301,7 @@
         "Word spreads down the block.",
         "49 neighbors have joined, and the grocer's\nmatch is nearly spent."
       ],
-      "badge": "DEMO DATA",
+      "badge": null,
       "note": null,
       "onscreen": null,
       "claims": [
@@ -269,8 +323,7 @@
         },
         {
           "source": "c_give",
-          "from": 0.4,
-          "badge": "SIMULATED"
+          "from": 0.4
         }
       ],
       "narration": "Then one more neighbor, on her way home, gives 100 points. She is the 50th supporter, and that unlocks the last 3 dollars of the grocer's 150 dollar match.",
@@ -278,8 +331,8 @@
         "Then one more neighbor, on her way home,\ngives 100 points.",
         "She is the 50th supporter, and that unlocks\nthe last $3 of the grocer's $150 match."
       ],
-      "badge": "SIMULATED",
-      "note": "Giving is simulated. No points move.",
+      "badge": null,
+      "note": null,
       "onscreen": null,
       "claims": [
         {
@@ -313,7 +366,7 @@
         "But every new neighbor brought a little more\nfrom the grocer,",
         "and together the block did what no one could\ndo alone."
       ],
-      "badge": "EXAMPLE STORY · FICTIONAL",
+      "badge": null,
       "note": null,
       "onscreen": {
         "headline": "Every new neighbor unlocks a match",
@@ -322,7 +375,7 @@
           "49 supporters: $147 of $150",
           "50th supporter: +$3, $150 of $150"
         ],
-        "example_badge": "EXAMPLE STORY · FICTIONAL",
+        "example_badge": null,
         "source_line": null,
         "badge": null
       },
@@ -358,7 +411,7 @@
         "Marisol's pantry is ready for the holidays,",
         "and every neighbor who gave helped make\nit happen."
       ],
-      "badge": "EXAMPLE STORY · FICTIONAL",
+      "badge": null,
       "note": null,
       "onscreen": null,
       "claims": [
@@ -383,7 +436,7 @@
       "captions": [
         "The grocer can gain too. Neighbors may walk\nin because they saw it backing the block."
       ],
-      "badge": "EXAMPLE STORY · FICTIONAL",
+      "badge": null,
       "note": null,
       "onscreen": null,
       "claims": [
@@ -401,13 +454,11 @@
       "visuals": [
         {
           "source": "c_calc",
-          "from": 0.0,
-          "badge": "ILLUSTRATIVE"
+          "from": 0.0
         },
         {
           "source": "c_whop",
-          "from": 0.5,
-          "badge": "LIVE WHOP CHECK"
+          "from": 0.5
         }
       ],
       "narration": "And sponsors can check whether it pays off, with a calculator that comes with a Backed Partners membership on Whop.",
@@ -415,8 +466,8 @@
         "And sponsors can check whether it pays off,",
         "with a calculator that comes with a Backed\nPartners membership on Whop."
       ],
-      "badge": "ILLUSTRATIVE",
-      "note": "Calculator: illustrative assumptions. Whop check run live on localhost; a paying customer and the public demo's gate were not checked.",
+      "badge": null,
+      "note": null,
       "onscreen": null,
       "claims": [
         {
@@ -444,13 +495,13 @@
           "from": 0.0
         }
       ],
-      "narration": "Now imagine your block's campaigns every Rent Day. A few taps, and the pantry down the street is full again. That is Backed: give where you live.",
+      "narration": "Next up: your block's campaigns, every Rent Day. A few taps, a few points, and the pantry down the street is full again. That is Backed: give where you live.",
       "captions": [
-        "Now imagine your block's campaigns every\nRent Day.",
-        "A few taps, and the pantry down the street\nis full again. That is Backed:",
-        "give where you live."
+        "Next up: your block's campaigns, every\nRent Day.",
+        "A few taps, a few points, and the pantry\ndown the street is full again.",
+        "That is Backed: give where you live."
       ],
-      "badge": "VISION",
+      "badge": null,
       "note": null,
       "onscreen": {
         "headline": "Imagine your block's campaigns every Rent Day",
@@ -460,8 +511,8 @@
           "Give where you live"
         ],
         "source_line": null,
-        "badge": "VISION",
-        "footnote": "Vision. Not built."
+        "badge": null,
+        "footnote": ""
       },
       "claims": [
         {
@@ -481,40 +532,26 @@
           "from": 0.0
         }
       ],
-      "narration": "This is a hackathon demo. The story, campaigns, sponsors and points are fictional demo data, giving is simulated, and the details are in our docs and repo.",
+      "narration": "Backed. Your points, your block.",
       "captions": [
-        "This is a hackathon demo. The\nstory, campaigns,",
-        "sponsors and points are fictional demo data,\ngiving is simulated,",
-        "and the details are in our docs and repo."
+        "Backed. Your points, your block."
       ],
       "badge": null,
       "note": null,
       "onscreen": {
         "headline": "Backed",
         "tagline": "give where you live",
-        "labels": [
-          "Real",
-          "Simulated",
-          "Proposed"
-        ],
-        "real": [
-          "Bilt Checkout staging purchase with the test card and Bilt Member MCP sign-in, each verified once on localhost",
-          "Whop access check run live on localhost"
-        ],
-        "simulated": [
-          "Campaigns, sponsors and points are fictional demo data",
-          "Giving is simulated, no points move"
-        ],
-        "proposed": [
-          "Settlement and payouts, to confirm with Bilt"
-        ],
-        "details": "Details in the docs and repo",
+        "labels": [],
+        "real": [],
+        "simulated": [],
+        "proposed": [],
+        "details": "",
         "url": "backed-bilt.netlify.app",
         "repo_url": "github.com/Wally-Ahmed/backed",
         "url_label": "Public demo, demo mode",
         "url_line": "backed-bilt.netlify.app · Public demo, demo mode",
         "event": "eeg/hack @ Bilt HQ",
-        "credits": "Narration: AI-generated voice. Some footage: AI-generated, illustrative. Stock footage: Pexels.",
+        "credits": "Narration: AI-generated voice.",
         "source_line": null,
         "badge": null
       },

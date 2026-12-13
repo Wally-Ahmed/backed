@@ -131,3 +131,34 @@ Checks passed:
 - (i) Numbers are continuous. 1:12-1:18: 34,300 / 50,000, 49 supporters, "$147 of $150 used, $3 left". 1:24: "+$3 unlocked, You're the 50th neighbor, The full $150 match is unlocked". 1:28: "$150 of $150 used, Match complete". 1:32: 34,500 / 50,000, 50 supporters after the second gift ("Thanks for backing this again"). Match scene 1:33-1:39: $135, $138, $141, $144, $147, then "49 supporters: $147 of $150", then $150 and "50th supporter: +$3, $150 of $150". These are consistent; the scene is a recap counting up from 45.
 - Faces in the AI shots (old man and child at 0:04-0:06, three walkers from behind, side profiles at 1:02) look natural; nothing uncanny in the sampled frames. Store and pantry shelves show small product labels that are not readable. No brands or logos seen.
 - Captions match the narration word for word in all 15 beats (script check), and change with the speech at the whisper boundaries.
+
+## Final check
+
+### Step 1: release candidate scratchpad/sub/f1.mp4 (2:34.7), checked about 6:50 AM
+
+Two shots were not judged, because the final drops them: the b09 phone-in-glove shot and the b11 dusk-street shot.
+
+Method:
+- One frame every 2 s (77 frames).
+- Full-size stills at 0:00.5, 0:10.5, 0:31, 0:45.5, 1:25 and 1:50.
+- Frames every 1/3 s across the dissolves at 0:04-0:08.
+
+Result: 0 BLOCKER, 0 MAJOR, 3 MINOR.
+
+| # | Sev | Time | Finding | Fix |
+|---|---|---|---|---|
+| 1 | MINOR | ~1:57-2:00 (b12) | s13 (Marisol taps a card at a store terminal) closes "Neighbors may walk in because they saw it backing the block." In this line it reads as ordinary shopping at the grocer, not a points purchase. But the shopper is the organizer. | End b12 on s06. |
+| 2 | MINOR | ~0:30-0:33 (b04, AI p1) | On the left, a man in a brown coat stands facing the wall and does nothing. This is the "people doing nothing purposeful" case. | Crop off the left third, or trim to the bag handoff. |
+| 3 | MINOR | ~0:44-0:48 (b05, stock) | A blue product box in the bag shows a partial word ("DON...") and the bag has small print. It is not clearly a brand. | Trim to frames where the bag is turned away, or accept. |
+
+Checks passed:
+- (a) AI badge, whole time on screen. Every AI shot carries "ILLUSTRATIVE · AI-GENERATED" for its full time, dissolves included. edit/build.py now sets `broll_on = t1.ai or t2.ai`. Real stock clips carry no AI badge.
+- (b) Story labels. EXAMPLE STORY · FICTIONAL appears on every b04, b05 and b11 picture, stock and AI alike.
+- (c) Brands. None readable. Generic words only: FOOD, FRAGILE, VOLUNTEER, AID, SPAGHETTI, and a SPEED BUMP road sign in the b03 street shot.
+- (d) App cards and numbers. DEMO DATA, SIMULATED, ILLUSTRATIVE and LIVE WHOP CHECK are present. The b09 note "Giving is simulated. No points move." now sits top-right and is legible at full size. The b13 note is legible. Numbers run 34,300 / 50,000 → 49 supporters, $147 of $150 → +$3 → $150 of $150, Match complete. The match scene runs $135 → $147 → $150.
+- (e) Closing card. Real / Simulated / Proposed lists are unchanged from story cut 2. Also shown: "backed-bilt.netlify.app · Public demo, demo mode", "github.com/Wally-Ahmed/backed", "eeg/hack @ Bilt HQ". The credits line "Narration: AI-generated voice. Some footage: AI-generated, illustrative. Stock footage: Pexels." fits on one line inside the frame.
+- (f) No team member is named. The owner's GitHub handle is in the repo URL, as accepted after cut 2.
+- (g) Captions follow the narration and nothing covers them.
+- (h) AI shots: generation errors and idle people. Only #2 above; no warped faces were seen.
+- The old card-tap MAJOR in b07 is gone (b07 now shows the Discover card).
+- out/youtube.txt (file dated 06:36) discloses the AI voice and the AI footage. It credits Pexels, gives the demo link with "(demo mode)", says "not affiliated with or endorsed by Bilt", names no teammates, and gives the right repo link. It frames the giving as simulated and fictional demo data. PASS.

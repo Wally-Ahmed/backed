@@ -1,2 +1,2 @@
-# beat b15 narration (on-page): This is a hackathon demo. The story, campaigns, sponsors and points are fictional demo data, giving is simulated, and the details are in our docs and repo.
-This is a hackathon demo. The story, campaigns, sponsors and points are fictional demo data, giving is simulated, and the details are in our docs and repo.
+# beat b15 narration (on-page): Backed. Your points, your block.
+Backed. Your points, your block.

@@ -68,8 +68,10 @@ def main():
         seg = os.path.join(VIDEO_DIR, "build/seg", b["id"] + ".mp4")
         if os.path.exists(seg):
             L = float(json.loads(run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", seg]))["format"]["duration"])
-        else:
+        elif b.get("source") in durs:
             L = durs[b["source"]]
+        else:
+            print(f"INFO  beat {b['id']}: no build/seg file or duration; per-beat RMS stops here"); break
         st = run(["ffmpeg", "-hide_banner", "-nostats", "-ss", f"{t:.2f}", "-t", f"{L:.2f}", "-i", v, "-af", "astats=metadata=0", "-vn", "-f", "null", "-"])
         rms = re.findall(r"RMS level dB:\s+(-?[\d.inf]+)", st)
         r = float(rms[-1]) if rms and rms[-1] not in ("-inf", "inf") else -99

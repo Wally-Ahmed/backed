@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Warm, positive music bed (C major, 88 bpm) synthesized with numpy only.
+"""Warm, peppy music bed (C major, 100 bpm, only I/IV/V triads) synthesized with numpy only.
 
 Run from the video folder:  python3 edit/music.py
 Writes assets/music/bed-warm.wav (48 kHz, stereo, 16-bit, 170 s, ~-20 LUFS).
 Layers: felt-piano arpeggio (left), Karplus-Strong guitar picking (right, from bar 9),
-quiet warm pad, light melody lift from ~60%. Seeded, so re-runs are identical.
+no pad, no lift: constant level (the editor does all level moves). Seeded, so re-runs are identical.
 """
 import os, re, subprocess, wave
 import numpy as np
 
 SR = 48000
 DUR = 170.0
-BPM = 88.0
+BPM = 100.0
 BEAT = 60.0 / BPM
 BAR = 4 * BEAT
 FADE_IN, FADE_OUT = 1.5, 4.0
@@ -26,10 +26,10 @@ def midi_hz(m):
     return 440.0 * 2 ** ((m - 69) / 12.0)
 
 
-# Chords as MIDI note lists (C major only; vi kept to half a bar)
-C, G, Am, F = [60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]
-# Phrase A: I | V | vi(2 beats) IV(2 beats) | IV   Phrase B: I | IV | I | V
-PHRASE_A = [(C, 4), (G, 4), (Am, 2), (F, 2), (F, 4)]
+# Chords as MIDI note lists: plain major triads I, IV, V only (no minor chords)
+C, G, F = [60, 64, 67], [55, 59, 62], [53, 57, 60]
+# Phrase A: I | V | IV | I   Phrase B: I | IV | I | V
+PHRASE_A = [(C, 4), (G, 4), (F, 4), (C, 4)]
 PHRASE_B = [(C, 4), (F, 4), (C, 4), (G, 4)]
 
 timeline = []  # (start_sec, dur_sec, chord)
@@ -54,7 +54,7 @@ def chord_at(sec):
 # ---------- piano ----------
 _piano_cache = {}
 
-def piano_note(m, length=2.6):
+def piano_note(m, length=1.4):
     key = m
     if key not in _piano_cache:
         n = int(SR * length)
@@ -66,10 +66,10 @@ def piano_note(m, length=2.6):
             fh = f0 * h * (1 + 0.0004 * h * h)  # slight inharmonicity
             if fh > 9000:
                 break
-            dec = 1.2 / (1 + 0.35 * (h - 1))  # upper partials die faster (felt)
+            dec = 0.55 / (1 + 0.35 * (h - 1))  # upper partials die faster (felt)
             sig += a * np.sin(2 * np.pi * fh * tt) * np.exp(-tt / dec)
         att = np.minimum(1.0, tt / 0.005)
-        rel = np.clip((length - tt) / 0.3, 0, 1)
+        rel = np.clip((length - tt) / 0.2, 0, 1)
         _piano_cache[key] = sig * att * rel / sum(amps)
     return _piano_cache[key]
 
@@ -77,7 +77,7 @@ def piano_note(m, length=2.6):
 # ---------- guitar (Karplus-Strong, vectorized per period) ----------
 _ks_cache = {}
 
-def ks_note(m, length=2.0):
+def ks_note(m, length=1.2):
     if m not in _ks_cache:
         f0 = midi_hz(m)
         P = int(round(SR / f0))
@@ -87,7 +87,7 @@ def ks_note(m, length=2.0):
         buf = np.convolve(buf, np.ones(4) / 4, mode="same")  # softer pick
         out = np.zeros(n + P + 1)
         out[:P] = buf
-        decay = 0.996
+        decay = 0.994
         i = P
         while i < n:
             j = min(i + P, n)
@@ -111,91 +111,53 @@ def add(dst, src, start, gain):
 
 piano = np.zeros(N)
 guitar = np.zeros(N)
-pad = np.zeros(N)
-melody = np.zeros(N)
 
 total_bars = int(DUR / BAR) + 1
-lift_t = 0.6 * DUR
+# Bouncy syncopated figure on a 16th grid (dotted-eighth + sixteenth feel)
+SIXTEENTH = BEAT / 4
+GRID = [0, 3, 4, 6, 8, 11, 12, 14]
+ORDER = ["r", "5", "3", "5", "r8", "5", "3", "8"]
 
 for b in range(total_bars):
     bar_t = b * BAR
-    for e in range(8):  # eighth-note arpeggio
-        st = bar_t + e * BEAT / 2
+    for e, pos in enumerate(GRID):
+        st = bar_t + pos * SIXTEENTH
+        if st >= DUR - 3.0:
+            break
+        root, third, fifth = chord_at(st + 0.01)
+        m = {"r": root, "3": third, "5": fifth, "r8": root + 12, "8": root + 12}[ORDER[e]]
+        # brighter register: notes folded into E4..A5 (same key, octave moves only)
+        while m > 81:
+            m -= 12
+        while m < 64:
+            m += 12
+        vel = 0.8 + 0.15 * rng.random() - (0.12 if pos % 4 else 0.0)
+        add(piano, piano_note(m), max(0, st + rng.normal(0, 0.006)), vel)
+    # guitar picking from bar 1, eighth notes, octave lower
+    for q in range(8):
+        st = bar_t + q * BEAT / 2
         if st >= DUR - 3.0:
             break
         ch = chord_at(st + 0.01)
-        root, third, fifth = ch
-        pattern = [root, fifth, third + 12, fifth, root + 12, fifth, third + 12, fifth]
-        m = pattern[e]
-        while m > 72:
-            m -= 12
-        while m < 60:
+        m = [ch[0], ch[2], ch[1], ch[2]][q % 4]
+        while m < 52:
             m += 12
-        vel = 0.75 + 0.2 * rng.random() - (0.15 if e % 2 else 0.0)
-        jitter = rng.normal(0, 0.008)
-        add(piano, piano_note(m), max(0, st + jitter), vel)
-    # guitar picking from bar 9, one octave lower, quarter notes
-    if b >= 8:
-        for q in range(4):
-            st = bar_t + q * BEAT
-            if st >= DUR - 3.0:
-                break
-            ch = chord_at(st + 0.01)
-            m = [ch[0], ch[2], ch[1], ch[2]][q] - 12
-            if m < 48:
-                m += 12
-            add(guitar, ks_note(m), max(0, st + rng.normal(0, 0.006)), 0.55 + 0.15 * rng.random())
+        add(guitar, ks_note(m), max(0, st + rng.normal(0, 0.005)), (0.6 if q % 2 == 0 else 0.42) + 0.1 * rng.random())
 
 # final soft tonic piano chord
-for m in (60, 64, 67, 72):
-    add(piano, piano_note(m, 4.0), DUR - 3.0, 0.6)
+for m in (64, 67, 72, 76):
+    add(piano, piano_note(m, 1.4), DUR - 3.0, 0.6)
 
-# pad: chord tones, slow attack/release crossfades
 tt_all = np.arange(N) / SR
-for s, d, ch in timeline:
-    i0, i1 = int(s * SR), min(N, int((s + d) * SR))
-    if i0 >= N:
-        continue
-    seg_t = tt_all[i0:i1]
-    seg = np.zeros(i1 - i0)
-    for m in ch:
-        f = midi_hz(m)
-        ph = 2 * np.pi * f * seg_t
-        tri = (2 / np.pi) * np.arcsin(np.sin(ph))
-        seg += 0.7 * np.sin(ph) + 0.15 * tri
-    L = len(seg)
-    env = np.ones(L)
-    a = min(L // 2, int(0.6 * SR))
-    env[:a] = np.linspace(0, 1, a)
-    env[L - a:] = np.minimum(env[L - a:], np.linspace(1, 0, a))
-    pad[i0:i1] += seg * env / len(ch)
-
-# melody lift from 60%: half notes on chord tones C5..E5 region
-for b in range(total_bars):
-    for h in range(2):
-        st = b * BAR + h * 2 * BEAT
-        if st < lift_t or st >= DUR - 3.5:
-            continue
-        ch = chord_at(st + 0.01)
-        cands = [m + 12 for m in ch] + [m + 24 for m in ch]
-        cands = [m for m in cands if 72 <= m <= 79]
-        m = cands[(b + h) % len(cands)]
-        add(melody, piano_note(m, 2.6), st + rng.normal(0, 0.006), 0.5)
-# ramp melody in over 4 s so the lift is gentle (+2 dB overall lift)
-ramp = np.clip((tt_all - lift_t) / 4.0, 0, 1)
-melody *= ramp
-lift_gain = 1 + (10 ** (2 / 20) - 1) * ramp
-
 # ---------- mix ----------
 def pan(x, p):  # p in [-1,1]
     ang = (p + 1) * np.pi / 4
     return x * np.cos(ang), x * np.sin(ang)
 
 pL, pR = pan(piano * 1.0, -0.25)
-gL, gR = pan(guitar * 0.32, 0.3)
-mL, mR = pan(melody * 0.55, 0.05)
-L = (pL + gL + mL + pad * 0.18) * lift_gain
-R = (pR + gR + mR + pad * 0.18) * lift_gain
+gL, gR = pan(guitar * 0.4, 0.3)
+L = pL + gL
+R = pR + gR
 
 
 def reverb(x, taps):

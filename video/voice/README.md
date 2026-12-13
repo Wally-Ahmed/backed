@@ -138,3 +138,14 @@ The OpenAI fallback renders in `build/voice/openai/` still use the OLD script an
 - **Credits:** ElevenLabs total is 1391.
 
 - **b01 new opening (owner):** re-rendered alone with the same voice, settings, tempo 0.93 and stitching. It is now 8.98 s, and the round trip is exact. Narration totals 130.2 s, or 137.7 s with gaps. ElevenLabs credits total 1424.
+
+### Peppier re-voice, 17 beats (12/13 about 6:55 AM)
+
+- **New beat order:** b00, b02b, b01, b02, b03 ... b15.
+- **Tempo:** the 0.93 slowdown is OFF. Every beat is at native tempo (post_tempo 1.0), and the alignment files are regenerated without the tempo division.
+- **Re-rendered:** b00, b02b, b01, b02, b03, b04, b06 and b14, because their text changed. Settings are identical (stability 0.5, seed 4242), stitched in the new order.
+- **b02:** with its new text it is heard as "Built members" at seed 4242, so the old seed override is no longer used.
+- **b03:** heard as "Back to turns" for "Backed turns" at seed 4242 and again at seed 1234 (the retake cost 39 credits). The same mishearing on two takes points to whisper, not the read, so the seed 4242 take is kept. Listen to it.
+- **Totals:** narration 132.4 s, or 140.9 s with gaps. ElevenLabs credits total 1683 (before the b14/b15 revision).
+- **b14 and b15 revised (about 6:56 AM):** both re-rendered at tempo 1.0 with the same settings, and both round trips are exact. The last word of b15 is not clipped. b15 is padded with 0.22 s of silence (`tail_pad_s` in its json and in the manifest), for a tail of about 0.3 s. Re-running with `--tempo` would drop that pad. Narration totals 125.5 s, or 134.0 s with gaps. ElevenLabs credits total 1725.
+- **b03 revised by the fact-check (about 6:58 AM):** re-rendered alone. It is now 8.51 s and transcribes word for word ("Backed is built to turn"). The beat order is now b00, b02, b02b, b03, b01, b04 ... b15, and the other beats were not re-rendered. Narration totals 126.4 s, or 134.9 s with gaps. ElevenLabs credits total 1758.
