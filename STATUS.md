@@ -1,6 +1,6 @@
 # Backed: build status
 
-Updated Sun 12/13, 2:39 AM.
+Updated Sun 12/13, 2:46 AM.
 
 ## What works (checked)
 
@@ -25,12 +25,14 @@ A second review, of the Bilt legs, found one major issue and two others. All thr
 - The sign-in `state` is the single-use nonce alone. The demo session id no longer appears in Bilt's authorize URL.
 - A Member MCP tool is picked automatically only when its own annotation says `readOnlyHint: true` and it passes the deny list. The deny list is longer. One sign-in can send at most 7 requests to the MCP server.
 
-Also fixed: the "Demo stub sign-in" note no longer shows before the page knows which sign-in it has.
+Also fixed: the "Demo stub sign-in" note no longer shows before the page knows which sign-in it has. The give panel now starts on 100 points, not 500.
 
-## Built, first live run pending
+After these fixes the simulator path was clicked again in a real browser at about 2:45 AM: Connect as the demo member, give 100 points (50th supporter, $3 unlocked, $150 of $150, no "simulated" wording), buy the bag through the demo checkout (+$2), reopen the return link (nothing added twice). All passed. Steps 3, 4, 8 and 9 were not clicked again; the last commit did not touch them.
+
+## Bilt, live
 
 - Real Bilt Checkout on staging (`npm run dev:staging`). Verified live: token, create a session, read a session. Paying is not verified yet.
-- "Sign in with Bilt" through the Member MCP on `localhost:45454` (`npm run dev:bilt`). Tested against mocks only. The first real sign-in has not happened yet.
+- "Sign in with Bilt" through the Member MCP on `localhost:45454` (`npm run dev:bilt`) works end to end. Run once with a real account at about 2:45 AM on `localhost:45454`: Bilt showed its consent screen, Allow was pressed, and no code or password was asked for. The app came back signed in, showing an offers count as the one live field. The server log (fixed codes only) reads `source=offers; a=declined b=no_given_name c=ok`: one tool that Bilt annotates as read-only was picked and called and answered with a declined result, the tokens carried no first name, and `get_offers` then gave the count. The log does not name the first tool (that needs `BILT_MCP_DEBUG=1`). The give button read "Give 100 points (simulated)". Nobody pressed it in that run, so the live confirmation wording is checked by its render test only.
 - `.env` values are set and checked by name only (`npm run env:set`, `npm run env:check`), and the dev server loads `.env`.
 
 The simulator stays the labeled fallback and the default (`npm run dev`).
@@ -40,7 +42,7 @@ The simulator stays the labeled fallback and the default (`npm run dev`).
 - On the `127.0.0.1:45454` origin the checkout return URLs are dropped, because Bilt accepts `http://localhost` only. Use `localhost`.
 - A webhook-recorded "paid" is matched on our order id but not on amount and currency. We expect no webhooks on the shared credentials; the session read does check both.
 - The Member MCP request limit is per sign-in. There is no process-wide throttle.
-- The phone layout edits from the last polish pass are covered by no test. Checked by eye at 375 px at 2:45 AM: the three Discover steps stack and keep their text, the calculator summary sticks to the top and covers no input, and neither page scrolls sideways. The skip link was not checked.
+- The phone layout edits from the last polish pass are covered by no test. Checked by eye at 375 px at about 2:42 AM: the three Discover steps stack and keep their text, the calculator summary sticks to the top and covers no input, and neither page scrolls sideways. The skip link was not checked.
 
 ## How to run
 
@@ -53,7 +55,7 @@ npm test
 ## Not verified
 
 - Anything on Netlify (not deployed).
-- Paying on Bilt's hosted staging page, and a real Member MCP sign-in.
+- Paying on Bilt's hosted staging page (it needs the page password, typed by a person).
 
 ## Known limits
 

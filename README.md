@@ -49,7 +49,7 @@ Staging credentials go in a git-ignored `.env`. Set them without printing them: 
 
 ### Sign in with Bilt (run mode 3)
 
-- Built and tested against mocks only. The first real sign-in has not happened yet. It runs against production with a real Bilt account.
+- Verified once with a real account (Sun 12/13, about 2:45 AM): consent screen, Allow, back in the app signed in, with an offers count as the live field. It runs against production with a real Bilt account. Details in `STATUS.md`.
 - It works only on `http://localhost:45454` (or `http://127.0.0.1:45454`), because those are the only redirect URIs Bilt allows for the hackathon client. It cannot work on a deployed site.
 - It never stores the access token. It calls only read-only tools, and never a tool that changes the member's account. A tool is picked automatically only if Bilt's own annotations say it is read-only, it is not on the deny list, and it needs no arguments. If Bilt's tools carry no annotations, the sign-in shows the offers count or a plain "signed in" field.
 - A member signed in with a real Bilt account has no stored points balance here. Giving is simulated and labeled that way: the button reads "Give 100 points (simulated)", and the confirmation says "Signed in with your real Bilt account. This demo's ledger is simulated: no points leave your Bilt account."
@@ -106,7 +106,7 @@ Built here and tested with unit tests (mocked network, no Bilt call):
 
 - Donation, match, cap and review rules.
 - Per-session ledger, idempotent donations, bag credit at most once per checkout.
-- The Member MCP sign-in (run mode 3). The first real sign-in has not happened yet.
+- The Member MCP sign-in (run mode 3). One real sign-in has been done; see above.
 - Webhook signature check.
 
 Stubbed (labeled demo data in the app):

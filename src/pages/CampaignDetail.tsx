@@ -372,7 +372,7 @@ function DonatePanel(props: {
   onDisconnected(): void;
 }) {
   const { campaign: c, member, bilt, onDonated, onDisconnected } = props;
-  const [amount, setAmount] = useState<number>(DONATE_AMOUNTS[1]);
+  const [amount, setAmount] = useState<number>(DONATE_AMOUNTS[0]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [endedByServer, setEndedByServer] = useState(false);

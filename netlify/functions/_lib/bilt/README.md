@@ -209,8 +209,8 @@ Verified on the first staging run: the Checkout path, with no scope sent, is the
 Code: `mcp/`. Sources: Bilt's hackathon guide (`docs/bilt-track-guide-redacted.md`,
 "Bilt MCP setup") for every host, the client id, both endpoints and the redirect
 URIs; `docs/bilt/MCP-NOTES.md` for the scope, the resource and the transport.
-Nothing here has been run against Bilt yet: the first real sign-in is done by a
-person in their own browser. **It runs against production with a real account.**
+It has been run against Bilt once (Sun 12/13, about 2:45 AM, see `STATUS.md`): a
+person signs in and approves in their own browser. **It runs against production with a real account.**
 
 **When it is on.** Only when `BILT_MEMBER_SIGNIN=mcp` AND the request's origin is
 exactly `http://localhost:45454` or `http://127.0.0.1:45454` (the guide's two
@@ -314,7 +314,11 @@ values, no tokens, no ids (id-like key names are masked).
 (the last two only if Bilt staff say the defaults are wrong; `none` leaves the
 parameter out; the resource override never changes where requests go).
 
-**ASSUMED until the first real sign-in** (nothing here has met Bilt yet):
+**After the first real sign-in.** That run got through the authorize request, the
+callback, the token exchange, the MCP handshake, `tools/list`, one picked tool
+(answered with a declined result) and `get_offers` (gave the count). So the first
+four items below held, at least one of Bilt's tools carries `readOnlyHint: true`,
+and the tokens carried no `given_name`. What was assumed beforehand:
 - Client `hackathon-connector` accepts `scope=member:account:manage` (the
   authorization server's own metadata does not list that scope) and the
   `resource` parameter, on the authorize request and on the token request.

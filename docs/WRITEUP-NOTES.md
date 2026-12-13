@@ -26,7 +26,9 @@ Checked in a real browser at phone and desktop widths, on the simulator (9 steps
 
 At 2:39 AM: typecheck clean, 449 tests passing, build passing. Re-run `npm test` before submitting and update this line.
 
-Verified live against Bilt staging (about 1:40 AM): token, create a checkout session with our own line item, read the session. Not verified: paying, because of the password wall (below). Member MCP sign-in is built and tested against mocks only; the first real sign-in has not happened yet. If that changes before submission, update this section and the next.
+Verified live against Bilt staging (about 1:40 AM): token, create a checkout session with our own line item, read the session. Not verified: paying, because of the password wall (below). If that changes before submission, update this section and the next.
+
+Verified live against Bilt production: a real Member MCP sign-in. Run once with a real account at about 2:45 AM on `localhost:45454`: Bilt showed its consent screen, Allow was pressed, and no code or password was asked for. The app came back signed in, showing an offers count as the one live field. The server log (fixed codes only) reads `source=offers; a=declined b=no_given_name c=ok`: one tool that Bilt annotates as read-only was picked and called and answered with a declined result, the tokens carried no first name, and `get_offers` then gave the count. The log does not name the first tool (that needs `BILT_MCP_DEBUG=1`).
 
 ## How Bilt Checkout and the Member MCP are used
 
@@ -42,7 +44,7 @@ Member MCP (production, read-only, `npm run dev:bilt`, port 45454 only):
 - OAuth with PKCE against Bilt's hackathon client. The access token lives only in local variables during the callback. It is never stored, logged or sent to the browser.
 - It calls tools with no arguments, at most 4 requests per sign-in. Booking, cancelling, freezing and similar tools are on a hard deny list (name, word and annotation checks).
 - A tool is picked automatically only when Bilt's own annotations say `readOnlyHint: true`, it passes the hard deny list, it takes no required arguments, and it matches one of the pick rules (points balance, rewards balance, status tier or member profile). A read verb such as `get_` or `list_` at the start of the name is not enough. The tool set by the operator (`BILT_MCP_MEMBER_TOOL`) and the documented `get_offers` fallback are gated by the hard deny list only.
-- If Bilt's tools carry no annotations, nothing is picked automatically. The sign-in then shows the offers count or a plain "signed in" field. Whether Bilt's tools carry annotations is not known yet.
+- If Bilt's tools carry no annotations, nothing is picked automatically. The sign-in then shows the offers count or a plain "signed in" field. In our one live run Bilt did annotate at least one matching tool as read-only: it was picked and called, and it answered with a declined result, so the page showed the offers count.
 - The `state` sent to Bilt is a single-use nonce alone. It does not contain our demo session id. The server keeps a short-lived entry (10 minutes, used once) that maps the nonce to the session, so the callback can find the session without a header.
 - A member signed in with a real Bilt account has no stored points balance in this app. Giving is labeled as simulated, not capped: the button reads "Give 100 points (simulated)" and the confirmation says "Signed in with your real Bilt account. This demo's ledger is simulated: no points leave your Bilt account."
 - It works only on `localhost:45454` (or `127.0.0.1:45454`), because those are the only two redirect URIs Bilt allows for the hackathon client. The deployed site uses the labeled demo stub.
