@@ -136,3 +136,5 @@ The OpenAI fallback renders in `build/voice/openai/` still use the OLD script an
   - b06 came back as "a goal in point" for "points". This looks like whisper; listen to it.
 - **OpenAI fallback:** `build/voice/openai/` holds the OLD script and is not re-rendered (sub-conductor: not needed).
 - **Credits:** ElevenLabs total is 1391.
+
+- **b01 new opening (owner):** re-rendered alone with the same voice, settings, tempo 0.93 and stitching. It is now 8.98 s, and the round trip is exact. Narration totals 130.2 s, or 137.7 s with gaps. ElevenLabs credits total 1424.

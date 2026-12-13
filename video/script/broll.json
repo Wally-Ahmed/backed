@@ -79,6 +79,33 @@
         "b01"
       ],
       "why": "\"We bring a can to the pantry before the holidays\": everyday giving."
+    },
+    {
+      "id": "s11",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: Overhead shot looking straight down at a small fundraising table at a school event: a mother's and a father's hands drop folded bills into a clear donation jar, next to a plain blank card, a few crayons and a soccer ball; a child's small hands rest at the table edge. Only hands and the tops of shoulders are visible, no faces. Locked-off overhead camera, warm indoor light. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b01"
+      ],
+      "why": "\"We chip in for the school fundraiser\": shows a school campaign, a family giving together.",
+      "fallback": "s02 (held longer)"
+    },
+    {
+      "id": "s12",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: A neighborhood clothing drive on the same brownstone block at dusk: a folding table and a rack of winter coats and backpacks under warm light. Volunteers hand a coat to an older neighbor and a backpack to a child, everyone seen from behind or wide and far away, dignified and calm; children appear only from behind or far away, never as a close subject. Slow dolly, wide shot. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b01"
+      ],
+      "why": "\"We bring a coat to the clothing drive\": shows a community-aid campaign on the same block.",
+      "fallback": "s01 (held longer)"
+    },
+    {
+      "id": "s13",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: Close on a hand tapping a plain, unmarked dark metal card on a small card reader at the corner grocery's wooden counter; the reader screen is not readable; produce and plain paper bags soft in the background. Locked-off, shallow depth of field. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b07"
+      ],
+      "why": "\"Bilt Points they already earned\": everyday spending, shown without any card branding.",
+      "fallback": "c_discover (starts at 0.0)"
     }
   ]
 }

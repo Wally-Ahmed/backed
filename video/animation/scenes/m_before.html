@@ -36,15 +36,15 @@
   $('#l1').textContent = (T.labels || [])[0] || '';
   $('#source').textContent = T.source_line || '';
 
-  // a clean stat card: the fact, a quiet rule, three national nonprofits, the source
-  const S = BK.Scene({ duration: 7.5, tailWeight: 1 });
-  S.to('#head', 0.3, 0.9, { opacity: [0, 1], y: [24, 0] });
-  S.to('#source', 0.9, 0.7, { opacity: [0, 1] });
-  S.event(0.3, 'stat: more than 1 million Bilt Points in about five weeks');
-  S.to('#rule', 3.2, 0.7, { opacity: [0, 1], scale: [0.2, 1] });
-  S.to('#lab', 3.45, 0.8, { opacity: [0, 1], y: [14, 0] });
-  S.stagger(['#t0', '#t1', '#t2'], 3.55, 0.5, 0.12, { opacity: [0, 1], scale: [0.6, 1] });
-  S.event(3.45, 'three national nonprofits');
+  // cues from build/voice/elevenlabs/.../b02.align.final.json: "They gave more than one million" 2.06 s, "to three national nonprofits" 6.14 s
+  const S = BK.Scene({ duration: 8.6, tailOnly: true });
+  S.to('#head', 1.0, 0.9, { opacity: [0, 1], y: [24, 0] });
+  S.to('#source', 1.6, 0.7, { opacity: [0, 1] });
+  S.event(1.0, 'stat: more than 1 million Bilt Points in about five weeks');
+  S.to('#rule', 5.9, 0.7, { opacity: [0, 1], scale: [0.2, 1] });
+  S.to('#lab', 6.1, 0.8, { opacity: [0, 1], y: [14, 0] });
+  S.stagger(['#t0', '#t1', '#t2'], 6.2, 0.5, 0.12, { opacity: [0, 1], scale: [0.6, 1] });
+  S.event(6.1, 'three national nonprofits');
   S.mount();
 })();
 </script>

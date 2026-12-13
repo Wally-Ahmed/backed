@@ -16,14 +16,22 @@
           "from": 0.0
         },
         {
+          "source": "s11",
+          "from": 0.23
+        },
+        {
+          "source": "s12",
+          "from": 0.45
+        },
+        {
           "source": "s02",
-          "from": 0.55
+          "from": 0.71
         }
       ],
-      "narration": "Most of us want to help the people around us. We give to charity. We drop a can in the pantry box before the holidays.",
+      "narration": "Most of us want to help our neighbors. We chip in for the school fundraiser. We bring a coat to the clothing drive. We drop a can in the pantry box.",
       "captions": [
-        "Most of us want to help the people around\nus. We give to charity.",
-        "We drop a can in the pantry box before\nthe holidays."
+        "Most of us want to help our neighbors. We\nchip in for the school fundraiser.",
+        "We bring a coat to the clothing drive. We\ndrop a can in the pantry box."
       ],
       "badge": null,
       "note": null,
@@ -186,12 +194,16 @@
     {
       "id": "b07",
       "section": 3,
-      "kind": "capture",
-      "source": "c_discover",
+      "kind": "broll",
+      "source": "s13",
       "visuals": [
         {
+          "source": "s13",
+          "from": 0.0
+        },
+        {
           "source": "c_discover",
-          "from": 0.0,
+          "from": 0.25,
           "badge": "DEMO DATA"
         },
         {

@@ -83,7 +83,8 @@
       for (let i = 0; i < merged.length; i++) {
         const end = merged[i][1];
         const next = i + 1 < merged.length ? merged[i + 1][0] : base;
-        if (next - end >= 0.35) gaps.push([end, next]);
+        const isTail = i === merged.length - 1;
+        if (next - end >= 0.35 || (isTail && next - end > 0.01)) gaps.push([end, next]);
       }
       const extra = d - base;
       let scale = 1;
@@ -91,7 +92,8 @@
       const gapTotal = gapNew.reduce((s, x) => s + x, 0);
       if (extra >= 0) {
         // the closing hold gets double weight so the ending breathes
-        const w = gaps.map(([a, b], i) => (b - a) * (i === gaps.length - 1 ? (opts.tailWeight ?? 2) : 1));
+        // tailOnly: cues are locked to narration, so all extra time goes to the closing hold
+        const w = gaps.map(([a, b], i) => (opts.tailOnly ? (i === gaps.length - 1 ? 1 : 0) : (b - a) * (i === gaps.length - 1 ? (opts.tailWeight ?? 2) : 1)));
         const wt = w.reduce((s, x) => s + x, 0) || 1;
         gaps.forEach((g, i) => { gapNew[i] = (g[1] - g[0]) + extra * (w[i] / wt); });
       } else {

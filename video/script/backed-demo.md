@@ -2,22 +2,24 @@
 
 Rewritten Sun 12/13 ~5:50 AM from the owner's 5:32 AM feedback: an introduction to the problem and the idea through one example story, not a walkthrough. How it works is left to the docs. Machine version: `beats.json`; shot prompts: `broll.json`.
 
-15 beats, 357 spoken words, about 149 s of speech at 2.4 words/s, about 156 s with +0.5 s per beat.
+15 beats, 363 spoken words, about 151 s of speech at 2.4 words/s, about 159 s with +0.5 s per beat.
 
 Sections: 1 people want to give, 2 Marisol's story, 3 the idea, 4 the heart, 5 the sponsor, 6 vision, 7 closing card.
 
-All AI b-roll (s01-s10, br1, br2, br4) carries "ILLUSTRATIVE · AI-GENERATED". A `badge` inside a `visuals` item overrides the beat badge for that picture (captures inside story beats get DEMO DATA, SIMULATED, ILLUSTRATIVE or LIVE WHOP CHECK).
+All AI b-roll (s01-s13, br1, br2, br4) carries "ILLUSTRATIVE · AI-GENERATED". A `badge` inside a `visuals` item overrides the beat badge for that picture (captures inside story beats get DEMO DATA, SIMULATED, ILLUSTRATIVE or LIVE WHOP CHECK).
 
 ## Beats
 
 ### 1. b01 · section 1
 
-> Most of us want to help the people around us. We give to charity. We drop a can in the pantry box before the holidays.
+> Most of us want to help our neighbors. We chip in for the school fundraiser. We bring a coat to the clothing drive. We drop a can in the pantry box.
 
 - at 0.00: `s01`, new AI shot: The brownstone block in December at dusk, stoops and iron railings, warm light in many windows, a few distant pedestrians walking away from camera as small silhouettes, the lit pantry doorway and the green-awninged corner grocery visible far down the street. Slow dolly forward down the sidewalk.
-- at 0.55: `s02`, new AI shot: Close on hands in mittens dropping an unlabeled can into a plain cardboard donation box in a warm brownstone hallway. Locked-off, shallow depth of field.
+- at 0.23: `s11`, new AI shot: Overhead shot looking straight down at a small fundraising table at a school event: a mother's and a father's hands drop folded bills into a clear donation jar, next to a plain blank card, a few crayons and a soccer ball; a child's small hands rest at the table edge. Only hands and the tops of shoulders are visible, no faces. Locked-off overhead camera, warm indoor light.
+- at 0.45: `s12`, new AI shot: A neighborhood clothing drive on the same brownstone block at dusk: a folding table and a rack of winter coats and backpacks under warm light. Volunteers hand a coat to an older neighbor and a backpack to a child, everyone seen from behind or wide and far away, dignified and calm; children appear only from behind or far away, never as a close subject. Slow dolly, wide shot.
+- at 0.71: `s02`, new AI shot: Close on hands in mittens dropping an unlabeled can into a plain cardboard donation box in a warm brownstone hallway. Locked-off, shallow depth of field.
 - Badge: none (b-roll badge only)
-- Words: 25
+- Words: 31
 
 ### 2. b02 · section 1
 
@@ -70,7 +72,8 @@ All AI b-roll (s01-s10, br1, br2, br4) carries "ILLUSTRATIVE · AI-GENERATED". A
 
 > Neighbors back it with Bilt Points they already earned. And the corner grocer, Bleecker Market, adds a match for every new neighbor who joins.
 
-- at 0.00: `c_discover` [DEMO DATA], capture: campaign cards
+- at 0.00: `s13`, new AI shot: Close on a hand tapping a plain, unmarked dark metal card on a small card reader at the corner grocery's wooden counter; the reader screen is not readable; produce and plain paper bags soft in the background. Locked-off, shallow depth of field.
+- at 0.25: `c_discover` [DEMO DATA], capture: campaign cards
 - at 0.50: `s06`, new AI shot: The corner grocery at dusk: wooden crates of apples, oranges and greens under a plain dark green awning with no lettering, warm light from the window. A grocer's hands, seen at waist height, stack apples into a crate. Slow lateral dolly.
 - Badge: EXAMPLE STORY · FICTIONAL
 - Words: 24
@@ -225,7 +228,7 @@ All AI b-roll (s01-s10, br1, br2, br4) carries "ILLUSTRATIVE · AI-GENERATED". A
 ## Contract notes
 
 - New field `visuals` (ordered pictures with `from` fractions; `source` and `kind` = the first picture). Optional `badge` per visual item overrides the beat badge.
-- `kind` "broll" for AI shots: s01-s10 (new, in broll.json) and the reused br1, br2, br4.
+- `kind` "broll" for AI shots: s01-s13 (new, in broll.json; s11-s13 carry a `fallback` picture if missing: s11 -> s02 held longer, s12 -> s01 held longer, s13 -> c_discover from 0.0) and the reused br1, br2, br4.
 - Not used: c_bag, c_funded, m_title, br3.
 - Sections run 1 to 7 (7 = the closing card). Two notes in the whole film (b09, b13).
 - Captions differ from narration only by money ("150 dollars" spoken, "$150" shown). No one-word second line and no one-word chunk.

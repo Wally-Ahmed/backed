@@ -15,7 +15,7 @@
   .fill { height: 100%; width: 90%; border-radius: 999px; background: linear-gradient(90deg, var(--bk-gold-600), var(--bk-gold-500)); }
   .glow { position: absolute; inset: -18px; border-radius: 999px; background: radial-gradient(ellipse at center, rgba(212, 162, 42, 0.45), rgba(212, 162, 42, 0) 70%); }
   .dots { position: absolute; left: 360px; top: 626px; width: 1200px; height: 76px; }
-  .dot { position: absolute; width: 28px; height: 28px; border-radius: 50%; border: 2px dashed rgba(138, 100, 16, 0.4); }
+  .dot { position: absolute; width: 28px; height: 28px; border-radius: 50%; border: 2px dashed rgba(138, 100, 16, 0.32); background: transparent; display: block; }
   .dot b { position: absolute; inset: -2px; border-radius: 50%; background: var(--bk-forest-700); box-shadow: inset 0 0 0 2px var(--bk-forest-900), inset 0 0 0 4px rgba(212, 162, 42, 0.75); }
   .dot b.gold { background: var(--bk-gold-500); box-shadow: inset 0 0 0 3px var(--bk-forest-900), 0 0 0 6px rgba(212, 162, 42, 0.3); }
   .state { position: absolute; left: 0; right: 0; top: 742px; text-align: center; font-size: 40px; color: var(--bk-ink); }
@@ -64,8 +64,8 @@
     dots.push(b);
   }
 
-  // fills the first part of beat b10; calm and slow: the last neighbors arrive, the 50th completes the match
-  const S = BK.Scene({ duration: 6, tailWeight: 1 });
+  // cues from b10.align.final.json: "every new neighbor" 2.23 s, "brought a little more from the grocer" 3.17-4.55 s, "and together" 5.41 s
+  const S = BK.Scene({ duration: 6, tailOnly: true });
   const money = (v) => '$' + Math.round(v);
   S.custom(0, 0, () => { $('#amt').textContent = '$135'; $('#count').textContent = '45'; });
   S.to('#head', 0.15, 0.7, { opacity: [0, 1], y: [18, 0] });
@@ -77,23 +77,23 @@
   for (let i = 0; i < 45; i++) S.to(dots[i], 0, 0, { opacity: [1, 1] });
 
   // the last neighbors arrive one by one; the count, the dollars and the dot change on the same frame
-  const arrive = [1.2, 1.65, 2.1, 2.55];
+  const arrive = [2.2, 2.75, 3.3, 3.85];
   arrive.forEach((t, k) => {
     S.to(dots[45 + k], t, 0.45, { opacity: [0, 1], scale: [1.4, 1] });
     S.custom(t, 0, () => { $('#amt').textContent = money(138 + 3 * k); $('#count').textContent = String(46 + k); });
     S.to('#fill', t, 0.45, { w: [(135 + 3 * k) / 1.5, (138 + 3 * k) / 1.5] });
     S.event(t, `supporter ${46 + k} joins, ${money(138 + 3 * k)} of $150`);
   });
-  S.to('#state', 2.55, 0.5, { opacity: [0, 1] });
+  S.to('#state', 3.85, 0.45, { opacity: [0, 1] });
 
-  // the 50th lands the final $3: $150 of $150, then a quiet moment
-  S.to('#state', 3.35, 0.3, { opacity: [1, 0] }, 'lin');
-  S.to(dots[49], 3.4, 0.5, { opacity: [0, 1], scale: [1.5, 1] });
-  S.custom(3.4, 0, () => { $('#amt').textContent = '$150'; $('#count').textContent = '50'; });
-  S.to('#fill', 3.4, 0.6, { w: [98, 100] });
-  S.to('#glow', 3.6, 1.2, { opacity: [0, 1] });
-  S.to('#done', 3.7, 0.8, { opacity: [0, 1], y: [10, 0] });
-  S.event(3.4, 'the 50th supporter lands the final $3: $150 of $150');
+  // the 50th lands the final $3 on "grocer": $150 of $150, then a quiet moment
+  S.to('#state', 4.45, 0.25, { opacity: [1, 0] }, 'lin');
+  S.to(dots[49], 4.5, 0.5, { opacity: [0, 1], scale: [1.5, 1] });
+  S.custom(4.5, 0, () => { $('#amt').textContent = '$150'; $('#count').textContent = '50'; });
+  S.to('#fill', 4.5, 0.6, { w: [98, 100] });
+  S.to('#glow', 4.7, 1.0, { opacity: [0, 1] });
+  S.to('#done', 4.75, 0.7, { opacity: [0, 1], y: [10, 0] });
+  S.event(4.5, 'the 50th supporter lands the final $3: $150 of $150');
   S.mount();
 })();
 </script>

@@ -102,21 +102,21 @@
   $('#event').textContent = T.event;
   $('#disc').textContent = T.credits || T.disclosure || '';
 
-  // stage 1: three groups, readable in about 5 s; stage 2: the end card
-  const S = BK.Scene({ duration: 10, tailWeight: 1 });
+  // cues from b15.align.final.json: "fictional demo data" 5.4, "giving is simulated" 6.8, "the details are in our docs and repo" 8.5-10.4 s
+  const S = BK.Scene({ duration: 11.2, tailOnly: true });
   S.to('#gReal', 0.3, 0.7, { opacity: [0, 1], y: [20, 0] });
   S.to('#gSim', 0.45, 0.7, { opacity: [0, 1], y: [20, 0] });
   S.to('#gProp', 0.6, 0.7, { opacity: [0, 1], y: [20, 0] });
   S.event(0.3, 'real, simulated, proposed');
-  S.to('#s1', 5.6, 0.5, { opacity: [1, 0], y: [0, -12] }, 'inout');
-  S.to('#brand', 6.1, 0.8, { opacity: [0, 1], y: [18, 0] });
-  S.to('#tag', 6.4, 0.7, { opacity: [0, 1] });
-  S.to('#details', 6.6, 0.7, { opacity: [0, 1] });
-  S.to('#urlRow', 6.75, 0.7, { opacity: [0, 1], y: [12, 0] });
-  S.to('#repo', 6.9, 0.7, { opacity: [0, 1], y: [12, 0] });
-  S.to('#event', 7.0, 0.7, { opacity: [0, 1] });
-  S.to('#disc', 7.15, 0.7, { opacity: [0, 1] });
-  S.event(6.1, 'end card');
+  S.to('#s1', 7.95, 0.45, { opacity: [1, 0], y: [0, -12] }, 'inout');
+  S.to('#brand', 8.4, 0.8, { opacity: [0, 1], y: [18, 0] });
+  S.to('#tag', 8.6, 0.7, { opacity: [0, 1] });
+  S.to('#details', 8.85, 0.7, { opacity: [0, 1] });
+  S.to('#urlRow', 9.5, 0.7, { opacity: [0, 1], y: [12, 0] });
+  S.to('#repo', 9.65, 0.7, { opacity: [0, 1], y: [12, 0] });
+  S.to('#event', 9.9, 0.7, { opacity: [0, 1] });
+  S.to('#disc', 10.1, 0.7, { opacity: [0, 1] });
+  S.event(8.4, 'end card');
   S.mount();
 })();
 </script>

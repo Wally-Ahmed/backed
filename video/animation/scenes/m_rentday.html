@@ -78,23 +78,23 @@
     return p;
   });
 
-  // cues follow narration b14: "imagine ... every Rent Day" ~0-3 s, "A few taps, and the pantry ... full again" ~3.3-6.6 s, "That is Backed: give where you live" ~7-9.6 s
-  const S = BK.Scene({ duration: 10, tailWeight: 1 });
+  // cues from b14.align.final.json: "Now imagine" 0.34, "every Rent Day" 2.41, "A few taps" 3.7, "the pantry" 4.69, "full again" 6.11, "That is Backed" 7.36, "give where you live" 8.77 s
+  const S = BK.Scene({ duration: 10.8, tailOnly: true });
   S.to('#head', 0.2, 0.8, { opacity: [0, 1], y: [18, 0] });
   S.to('#cal', 0.6, 0.8, { opacity: [0, 1], y: [24, 0] });
   S.to('#map', 0.8, 0.8, { opacity: [0, 1], y: [24, 0] });
   S.event(0.6, 'calendar on the 1st: Rent Day');
-  S.to(pins[0], 1.9, 0.6, { opacity: [0, 1], y: [-22, 0] });
-  S.event(1.9, 'first campaign on the block');
-  S.to(pages[0], 3.3, 0.7, { y: [0, -480] }, 'inout');
-  S.to(pins[1], 4.0, 0.6, { opacity: [0, 1], y: [-22, 0] });
-  S.event(3.3, 'next month, next Rent Day');
-  S.to(pages[1], 5.0, 0.7, { y: [0, -480] }, 'inout');
-  S.to(pins[2], 5.7, 0.6, { opacity: [0, 1], y: [-22, 0] });
-  S.event(5.0, 'third month');
-  S.to('#foot', 6.6, 0.6, { opacity: [0, 1] });
-  S.to('#l3', 7.6, 0.9, { opacity: [0, 1], y: [12, 0] });
-  S.event(7.6, (T.labels && T.labels[2]) || 'give where you live');
+  S.to(pins[0], 2.4, 0.6, { opacity: [0, 1], y: [-22, 0] });
+  S.event(2.4, 'first campaign on the block');
+  S.to(pages[0], 3.55, 0.7, { y: [0, -480] }, 'inout');
+  S.to(pins[1], 4.1, 0.6, { opacity: [0, 1], y: [-22, 0] });
+  S.event(3.55, 'next month, next Rent Day');
+  S.to(pages[1], 4.85, 0.7, { y: [0, -480] }, 'inout');
+  S.to(pins[2], 5.95, 0.6, { opacity: [0, 1], y: [-22, 0] });
+  S.event(4.85, 'third month');
+  S.to('#foot', 7.0, 0.6, { opacity: [0, 1] });
+  S.to('#l3', 8.7, 0.9, { opacity: [0, 1], y: [12, 0] });
+  S.event(8.7, (T.labels && T.labels[2]) || 'give where you live');
   S.mount();
 })();
 </script>

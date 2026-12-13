@@ -2,9 +2,9 @@
 
 One row per paid API call. Costs are ESTIMATES (OpenAI ~$0.015 per audio minute plus $0.60/1M input tokens; ElevenLabs rough per-character estimate). Cache hits cost nothing.
 
-**Running total (estimated): $0.2470 over 147 rows (cache hits logged at $0)**
+**Running total (estimated): $0.2496 over 162 rows (cache hits logged at $0)**
 
-**ElevenLabs credits used: 1391 (stop at 11000, hard budget 12,000)**
+**ElevenLabs credits used: 1424 (stop at 11000, hard budget 12,000)**
 
 | time | provider | model | voice | beat | chars | est. USD | cache | note |
 |---|---|---|---|---|---|---|---|---|
@@ -155,3 +155,18 @@ One row per paid API call. Costs are ESTIMATES (OpenAI ~$0.015 per audio minute 
 | 2026-12-13 05:43:28 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b13 | 115 | 0.0000 | hit |  |
 | 2026-12-13 05:43:29 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b14 | 145 | 0.0000 | hit |  |
 | 2026-12-13 05:43:30 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b15 | 155 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 148 | 0.0026 | miss | credits=33.0 (header) |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b02 | 120 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b03 | 117 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b04 | 130 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b05 | 119 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b06 | 165 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b07 | 142 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b08 | 94 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b09 | 159 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b10 | 139 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b11 | 156 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b12 | 85 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b13 | 115 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b14 | 145 | 0.0000 | hit |  |
+| 2026-12-13 05:50:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b15 | 155 | 0.0000 | hit |  |
