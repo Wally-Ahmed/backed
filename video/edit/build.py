@@ -480,6 +480,7 @@ def crop_box(z, cx, cy, pad=0):
 AI_LOOK = ("eq=brightness=0.045:gamma=1.10:saturation=1.07,"
            "colorbalance=rs=0.05:gs=0.012:bs=-0.06:rm=0.045:gm=0.01:bm=-0.045:rh=0.02:bh=-0.02,"
            "gblur=sigma=0.6,noise=alls=5:allf=t,vignette=PI/5")  # warm grade + real-camera pass
+CAMERA_LOOK = "gblur=sigma=0.6,noise=alls=5:allf=t,vignette=PI/5"  # real-camera pass only (already-warm AI clips)
 STOCK_LOOK = "eq=brightness=0.02:gamma=1.04:saturation=1.03,colorbalance=rs=0.025:bs=-0.03:rm=0.02:bm=-0.02"
 
 
@@ -982,7 +983,9 @@ class Track:
             self.times = build_timemap(e, dur, n_out, "%s/%s" % (beat["id"], sid), log, self.kind != "capture")
             first = min([t for t in self.times if t is not None] or [0.0])
             self.dec = Decoder(self.path, start=max(0.0, first - 0.001), fill=(self.kind == "broll"),
-                               look=(AI_LOOK if self.ai else STOCK_LOOK) if self.kind == "broll" else None)
+                               look=((CAMERA_LOOK if ve.get("no_warm") else AI_LOOK) if self.ai else STOCK_LOOK + (
+                                   ",colorbalance=rs=0.03:gs=0.005:bs=-0.04:rm=0.03:bm=-0.03" if ve.get("warm") else ""))
+                               if self.kind == "broll" else None)
         else:
             self.still = placeholder_frame({"id": beat["id"], "source": sid, "kind": self.kind})
 
@@ -1210,7 +1213,7 @@ def make_bed(total_sec, path):
         print("  WARNING: _audio.bed %s not found" % want)
     if os.path.exists(ext) and os.path.getsize(ext) > 1000:
         run(["ffmpeg", "-v", "error", "-y", "-stream_loop", "-1", "-i", ext, "-af",
-             "aresample=48000,apad,atrim=0:%.3f,afade=t=out:st=%.2f:d=2.5" % (total_sec, max(0, total_sec - 2.5)),
+             "aresample=48000,apad,atrim=0:%.3f,afade=t=out:st=%.2f:d=3.0" % (total_sec, max(0, total_sec - 3.0)),
              "-ar", "48000", "-ac", "2", "-t", "%.3f" % total_sec, path])
         print("  bed: %s" % os.path.relpath(ext, P()))
         return True
@@ -1284,7 +1287,8 @@ def build_audio(tl, voice, total_frames, scratch, swells=None, bed_db=0.0):
     sx = swell_expr(tl, swells)
     fc.append("[0:a]aresample=48000,volume=%.3f%s[bed0]" % (
         10 ** (bed_db / 20), (",volume='%s':eval=frame" % sx) if sx else ""))
-    fc.append("[bed0][sc]sidechaincompress=threshold=0.03:ratio=2.2:attack=60:release=700[bedd]")
+    duck = float(((load_json(P("edit", "edl.json"), {}) or {}).get("_audio", {}) or {}).get("duck_ratio", 2.2))
+    fc.append("[bed0][sc]sidechaincompress=threshold=0.03:ratio=%.2f:attack=60:release=700[bedd]" % duck)
     fc.append("[vo][bedd]amix=inputs=2:normalize=0:duration=first[m]")
     cmd += ["-filter_complex", ";".join(fc), "-map", "[m]", "-ar", "48000", "-t", "%.3f" % total, mix]
     run(cmd)
@@ -1296,7 +1300,7 @@ def build_audio(tl, voice, total_frames, scratch, swells=None, bed_db=0.0):
     out = os.path.join(scratch, "mix.wav")
     run(["ffmpeg", "-v", "error", "-y", "-i", mix, "-af",
          "loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%s:"
-         "measured_thresh=%s:offset=%s:linear=true,aresample=48000,alimiter=limit=0.75:attack=3:release=60:level=false" % (
+         "measured_thresh=%s:offset=%s:linear=true,aresample=48000,alimiter=limit=0.66:attack=2:release=60:level=false" % (
              js["input_i"], js["input_tp"], js["input_lra"], js["input_thresh"], js["target_offset"]),
          "-ar", "48000", "-ac", "2", "-t", "%.3f" % total, out])
     return out, True

@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "id": "yt01_grocer_produce",
+   "file": "yt01_grocer_produce.mp4",
+   "source_url": "https://www.youtube.com/watch?v=-BbN65fDJ6k",
+   "channel": "CBS LA",
+   "video_title": "Beloved El Sereno grocer seeks support from the community to keep their doors open",
+   "in_seconds": 87.7,
+   "out_seconds": 90.5,
+   "duration": 2.8,
+   "description": "Close handheld shot of a grocer's hands arranging baskets of fresh strawberries on a wooden counter, blackberries and raspberries behind, shop shelves in background.",
+   "suggested_beat": "the corner grocer adds a match / the grocer can gain too",
+   "crop_note": "Source is 720p; bottom 21% cropped off to remove the news logo and ticker, then scaled up to 1920x1080 (slightly soft). Faces not visible. A generic berry crate label is partly readable.",
+   "notes": "Source is a local news segment; credit CBS LA on the closing card."
+  },
+  {
+   "id": "yt02_market_greens_handoff",
+   "file": "yt02_market_greens_handoff.mp4",
+   "source_url": "https://www.youtube.com/watch?v=AwXfojBD5PQ",
+   "channel": "Ben Twist",
+   "video_title": "Farmers Market Broll Shoppers 01",
+   "in_seconds": 2.0,
+   "out_seconds": 5.1,
+   "duration": 3.1,
+   "description": "Close shot of a vendor's hands passing a bunch of broccoli to a shopper already holding kale and parsley at a market stand. No faces.",
+   "suggested_beat": "the grocer can gain too (serving a customer, backup for beat 1)",
+   "crop_note": "Source is 854x480, upscaled to 1920x1080, noticeably soft. No crop of content; faces not in frame.",
+   "notes": "Free b-roll from the channel; credit Ben Twist on the closing card. Farmers market, not a corner store."
+  }
+ ]
+}

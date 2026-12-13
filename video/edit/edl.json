@@ -1,7 +1,9 @@
 {
  "_doc": "Edit decisions per beat (story rework). Per picture: visuals.<source> = {parts:[{in,out,speed}], zooms:[{t0,t1,z,cx,cy,ramp,hold_out,pad}] in the picture's own seconds, push (b-roll push-in fraction, default 0.045)}. extra: seconds added after the narration. _audio.swells: bed swells [{beat, at (fraction or s), dur, db}].",
  "_audio": {
+  "bed": "assets/music/bed-warm.wav",
   "bed_db": 0.0,
+  "duck_ratio": 2.6,
   "swells": [
    {
     "beat": "b01",
@@ -10,10 +12,10 @@
     "db": 2
    },
    {
-    "beat": "b09",
-    "at": 0.55,
-    "dur": 7.0,
-    "db": 3
+    "beat": "b10",
+    "at": 0.0,
+    "dur": 3.0,
+    "db": 2
    },
    {
     "beat": "b14",
@@ -26,8 +28,12 @@
  "b06": {
   "visuals_list": [
    {
+    "source": "s05",
+    "from": 0.0
+   },
+   {
     "source": "c_start",
-    "from": 0.0,
+    "at": 3.26,
     "badge": "DEMO DATA"
    },
    {
@@ -40,9 +46,9 @@
    "c_start": {
     "parts": [
      {
-      "in": 28.0,
+      "in": 33.0,
       "out": 38.97,
-      "speed": 1.29
+      "speed": 1.2
      }
     ],
     "card": {
@@ -72,6 +78,16 @@
      ],
      "width": 0.6
     }
+   },
+   "s05": {
+    "in": 0.2,
+    "out": 3.2,
+    "anchor": [
+     0,
+     1
+    ],
+    "base_z": 1.15,
+    "push": 0.03
    }
   }
  },
@@ -86,6 +102,11 @@
    {
     "source": "s06",
     "at": 3.58
+   },
+   {
+    "source": "c_pantry",
+    "at": 5.89,
+    "badge": "DEMO DATA"
    }
   ],
   "visuals": {
@@ -107,12 +128,31 @@
     }
    },
    "s06": {
+    "in": 0.6,
+    "out": 2.91,
     "anchor": [
      0,
      1
     ],
     "base_z": 1.06,
-    "push": 0.04
+    "push": 0.03
+   },
+   "c_pantry": {
+    "parts": [
+     {
+      "in": 6.5,
+      "out": 10.0,
+      "speed": 1.0
+     }
+    ],
+    "card": {
+     "box": [
+      1120,
+      0,
+      680,
+      830
+     ]
+    }
    }
   }
  },
@@ -200,7 +240,12 @@
    "c_give": {
     "parts": [
      {
-      "in": 1.4,
+      "in": 0.4,
+      "out": 1.57,
+      "speed": 1.0
+     },
+     {
+      "in": 1.57,
       "out": 5.63,
       "speed": 1.0
      },
@@ -252,16 +297,29 @@
     }
    },
    "s07": {
+    "in": 2.1,
+    "out": 3.8,
     "anchor": [
      0,
      1
     ],
-    "base_z": 1.06,
-    "push": 0.04
+    "base_z": 1.6,
+    "push": 0.0
    }
   },
   "hold": 2.2,
-  "note_pos": "tr"
+  "note_pos": "tr",
+  "visuals_list": [
+   {
+    "source": "s07",
+    "from": 0.0
+   },
+   {
+    "source": "c_give",
+    "at": 1.9,
+    "badge": "SIMULATED"
+   }
+  ]
  },
  "b13": {
   "visuals": {
@@ -306,10 +364,17 @@
   "hold": 1.6,
   "visuals_list": [
    {
-    "source": "t_b03",
+    "source": "stock:st07",
     "from": 0.0
    }
-  ]
+  ],
+  "visuals": {
+   "stock:st07": {
+    "in": 0.0,
+    "out": 9.0,
+    "push": 0.04
+   }
+  }
  },
  "b05": {
   "hold": 1.6,
@@ -317,30 +382,72 @@
    {
     "source": "s04",
     "from": 0.0
+   },
+   {
+    "source": "stock:st08",
+    "at": 3.83
    }
   ],
   "visuals": {
    "s04": {
     "parts": [
      {
-      "in": 6.3,
+      "in": 6.6,
       "out": 8.0,
       "speed": 1.0
      }
     ],
+    "anchor": [
+     0,
+     0.5
+    ],
+    "base_z": 1.12,
     "push": 0.05
+   },
+   "stock:st08": {
+    "in": 1.0,
+    "out": 7.0,
+    "push": 0.03
    }
   }
  },
  "b12": {
-  "hold": 1.6
+  "hold": 0.3,
+  "visuals_list": [
+   {
+    "source": "s10",
+    "from": 0.0
+   },
+   {
+    "source": "s13",
+    "at": 2.11
+   }
+  ],
+  "visuals": {
+   "s10": {
+    "in": 6.1,
+    "out": 7.8
+   },
+   "s13": {
+    "in": 2.1,
+    "out": 4.5
+   }
+  }
  },
  "b11": {
   "hold": 1.8,
   "visuals_list": [
    {
-    "source": "s08",
+    "source": "stock:st02",
     "from": 0.0
+   },
+   {
+    "source": "s08",
+    "at": 1.76
+   },
+   {
+    "source": "p3_stock_shelf",
+    "at": 3.17
    },
    {
     "source": "s09",
@@ -348,24 +455,34 @@
    }
   ],
   "visuals": {
+   "stock:st02": {
+    "in": 0.3,
+    "out": 2.06
+   },
    "s08": {
-    "parts": [
-     {
-      "in": 2.5,
-      "out": 8.0,
-      "speed": 0.9
-     }
-    ]
+    "in": 4.1,
+    "out": 5.51
    },
    "s09": {
     "parts": [
      {
       "in": 0.0,
-      "out": 1.9,
+      "out": 0.5,
       "speed": 1.0
      }
     ],
     "push": 0.05
+   },
+   "p3_stock_shelf": {
+    "in": 0.2,
+    "out": 1.88,
+    "anchor": [
+     0.4,
+     0.64
+    ],
+    "base_z": 1.25,
+    "push": 0.03,
+    "no_warm": true
    }
   }
  },
@@ -377,54 +494,74 @@
  },
  "b01": {
   "lead": 1.8,
+  "hold": 0.8,
   "visuals_list": [
    {
-    "source": "s11",
+    "source": "stock:st02",
     "from": 0.0
    },
    {
-    "source": "s12",
+    "source": "s11",
+    "at": 4.26
+   },
+   {
+    "source": "stock:st04",
     "at": 6.41
    },
    {
-    "source": "s02",
+    "source": "stock:st03",
     "at": 8.68
    }
   ],
   "visuals": {
-   "s11": {
-    "in": 0.0
+   "stock:st02": {
+    "in": 4.0,
+    "out": 8.26
    },
-   "s12": {
-    "in": 4.5,
-    "out": 8.0,
-    "anchor": [
-     0,
-     0.5
-    ],
-    "base_z": 1.12,
-    "push": 0.04
+   "s11": {
+    "in": 1.4,
+    "out": 3.55
+   },
+   "stock:st04": {
+    "in": 0.5,
+    "out": 2.77,
+    "push": 0.03
+   },
+   "stock:st03": {
+    "in": 0.3,
+    "out": 3.53,
+    "push": 0.03,
+    "warm": true
    }
   }
  },
  "b04": {
   "visuals_list": [
    {
-    "source": "s05",
+    "source": "p1_hand_bag",
     "from": 0.0
+   },
+   {
+    "source": "stock:st01",
+    "at": 4.3
    }
   ],
   "visuals": {
-   "s05": {
+   "p1_hand_bag": {
     "in": 0.0,
-    "out": 8.0,
-    "min_speed": 0.9,
+    "out": 3.6,
     "anchor": [
-     0,
-     1
+     0.29,
+     0.5
     ],
-    "base_z": 1.15,
-    "push": 0.05
+    "base_z": 1.25,
+    "push": 0.03,
+    "no_warm": true
+   },
+   "stock:st01": {
+    "in": 2.5,
+    "out": 8.0,
+    "push": 0.03
    }
   }
  },
@@ -479,5 +616,13 @@
     }
    ]
   }
+ },
+ "b10": {
+  "visuals_list": [
+   {
+    "source": "m_match",
+    "from": 0.0
+   }
+  ]
  }
 }

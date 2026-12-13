@@ -36,3 +36,11 @@ Dollars spent: 0. Credits: 1,002 before R2 -> 666 after (14 generations x 24 = 3
 | 05:52 | s11 | 24 | accepted (banknote numerals faintly visible) |
 | 05:52 | s12 | 24 | accepted (faces natural) |
 | 05:53 | s13 | 24 | accepted (partial cheek, natural) |
+
+## Image-conditioned job (leg R2, from 06:25)
+| Time | Item | Credits | Result |
+|---|---|---|---|
+| 06:30 | p1 hand_bag still (Nano Banana 3 from greybox) | 0 | accepted |
+| 06:31 | p1_hand_bag video (Omni 1.2 Flash, start frame) | 24 | accepted, assets/broll/p1_hand_bag.mp4, safe 0-8 s |
+| 06:36 | p2_carry_in still (free) + video (24) | 24 | conditional accept, safe 0-4.0 s only (enters through the shelf unit after ~4.5 s) |
+| 06:41 | p3_stock_shelf still (free) + video (24) | 24 | accepted, safe 0-8 s |

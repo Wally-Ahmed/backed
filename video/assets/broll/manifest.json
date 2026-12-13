@@ -203,6 +203,42 @@
    "model": "Omni 1.2 Flash, 16:9, x1, free 1080p upscale",
    "visible_watermark": "none (Flow visible-watermarking setting is off)",
    "notes": "Over-the-shoulder close on Marisol (mustard coat, grey knit hat, low bun) tapping a plain dark card on a card reader at the grocery's wooden counter; produce crates, paper bag, window with brownstones behind. Face visible only as a partial cheek/profile from behind-left, natural and stable at 5 timestamps + contact sheet (no warping). Reader shows a tiny blank-looking screen and a keypad with no readable glyphs; small chalkboard-like signs outside the window are blurred and illegible. At ~6.5-7 s she lifts a dark phone briefly. Quiet audio, strip it."
+  },
+  {
+   "id": "p1_hand_bag",
+   "path": "assets/broll/p1_hand_bag.mp4",
+   "duration": 8.0,
+   "width": 1920,
+   "height": 1080,
+   "has_audio": true,
+   "app": "Google Flow (agent chat), his Pro plan",
+   "model": "Omni 1.2 Flash image-to-video (start frame) from a Nano Banana 3 still made from a three.js greybox; free 1080p upscale",
+   "visible_watermark": "none (Flow visible-watermarking setting is off)",
+   "notes": "AI-generated, illustrative (badge). Image-first: three.js greybox previz -> Nano Banana 3 still (same composition) -> Omni 1.2 Flash image-to-video, 8 s, start frame only, locked-off. Woman in mustard coat/grey knit hat hands a brown paper bag to a man in a dark coat, who takes it with both hands and holds it; second neighbor in brown coat waits at left; pantry shelves behind. SAFE RANGE 0.0-8.0 s (8 contact-sheet frames + 3 full-size crops checked: stable geometry, natural faces and hands, no warping). Avoid: tiny pseudo-labels on canned goods on the pantry shelves (colorful, illegible, no readable text); woman also holds a second bag with cans at her hip the whole time (fine). Quiet audio, strip it."
+  },
+  {
+   "id": "p2_carry_in",
+   "path": "assets/broll/p2_carry_in.mp4",
+   "duration": 8.0,
+   "width": 1920,
+   "height": 1080,
+   "has_audio": true,
+   "app": "Google Flow (agent chat), his Pro plan",
+   "model": "Omni 1.2 Flash image-to-video (start frame) from a Nano Banana 3 still made from a three.js greybox; free 1080p upscale",
+   "visible_watermark": "none (Flow visible-watermarking setting is off)",
+   "notes": "AI-generated, illustrative (badge). Image-first: three.js greybox -> Nano Banana 3 still -> Omni 1.2 Flash image-to-video, 8 s, start frame, locked-off wide. Woman (mustard coat, grey knit hat, from behind) carries a wooden crate of groceries along/up the three stone steps toward the lit pantry door. CONDITIONAL ACCEPT: SAFE RANGE 0.0-4.0 s only (stable geometry, natural walk, crate clear). AVOID 4.5-8.0 s: she reaches the doorway where a shelf unit fills the opening, so she appears to slide in behind/through the shelf at about 4.5-5.5 s, the crate vanishes, and the last ~2.5 s are an empty doorway. She is small in a wide frame (no faces). Pantry shelf contents are stable, no readable text (tiny pseudo-labels on cans). Quiet audio, strip it."
+  },
+  {
+   "id": "p3_stock_shelf",
+   "path": "assets/broll/p3_stock_shelf.mp4",
+   "duration": 8.0,
+   "width": 1920,
+   "height": 1080,
+   "has_audio": true,
+   "app": "Google Flow (agent chat), his Pro plan",
+   "model": "Omni 1.2 Flash image-to-video (start frame) from a Nano Banana 3 still made from a three.js greybox; free 1080p upscale",
+   "visible_watermark": "none (Flow visible-watermarking setting is off)",
+   "notes": "AI-generated, illustrative (badge). Image-first: three.js greybox -> Nano Banana 3 still -> Omni 1.2 Flash image-to-video, 8 s, start frame, locked-off. Two volunteers (woman in mustard coat, man in dark coat at right edge) move paper grocery bags from a folding table up onto the pantry shelves; shelf wall is full and stable; warm window light. SAFE RANGE 0.0-8.0 s (8 contact-sheet frames + 3 full-size crops checked; no geometry drift, hands and bags read correctly). Face visible and natural (older woman, glasses, 3/4 view) from about 1-5 s. Minor: tiny white shelf-edge tags with illegible squiggles; the man is partly cropped at the right edge; the bag placed on the top shelf stays there. Quiet audio, strip it."
   }
  ]
 }

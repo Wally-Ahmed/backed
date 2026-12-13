@@ -1,0 +1,147 @@
+{
+ "items": [
+  {
+   "id": "mu01",
+   "file": "music/mu01_acoustic_guitar.mp3",
+   "kind": "music",
+   "source_site": "pixabay.com",
+   "source_url": "https://pixabay.com/music/folk-acoustic-guitar-648253/",
+   "license": "Pixabay Content License",
+   "author": "99Instrumentals (Evgenii Selikhov)",
+   "width": null,
+   "height": null,
+   "fps": null,
+   "duration": 169,
+   "description": "Acoustic Guitar: gentle fingerstyle acoustic guitar instrumental with light hand percussion; Pixabay tags: warm, uplifting, hopeful, storytelling, bright, relaxing, peaceful",
+   "suggested_beat": "whole film bed",
+   "best_range": [
+    0,
+    160
+   ],
+   "notes": "2:49 long, covers 2:40. Described as gentle/reflective; judged from tags, not listened to. Page shows a \"Content ID Registered\" badge: can trigger a YouTube claim. DO NOT USE.",
+   "content_id": true,
+   "do_not_use": true
+  },
+  {
+   "id": "st01",
+   "file": "st01_pantry_handing_a.mp4",
+   "kind": "video",
+   "source_site": "pexels.com",
+   "source_url": "https://www.pexels.com/video/volunteers-giving-packed-food-6894022/",
+   "license": "Pexels License",
+   "author": "Julia M Cameron",
+   "width": 1920,
+   "height": 1080,
+   "fps": 25,
+   "duration": 17.48,
+   "description": "Three volunteers at a food pantry table, brick walls and shelves of boxes; they pack tubs of canned and dry goods and hand a tub across the table to a visitor, twice. Everyone wears face masks.",
+   "suggested_beat": "Meet Marisol / Families keep coming",
+   "best_range": [
+    2.5,
+    8
+   ],
+   "notes": "Second handover 12-17s. Masks date it to 2020-21; no logos or signage. Warm natural light."
+  },
+  {
+   "id": "st02",
+   "file": "st02_boxes_carried_a.mp4",
+   "kind": "video",
+   "source_site": "pexels.com",
+   "source_url": "https://www.pexels.com/video/people-passing-boxes-of-donations-6646618/",
+   "license": "Pexels License",
+   "author": "RDNE Stock project",
+   "width": 1920,
+   "height": 1080,
+   "fps": 29.97,
+   "duration": 12.65,
+   "description": "Sunny alley outside a pantry: volunteers in VOLUNTEER T-shirts unload FOOD-labelled boxes from a van and hand them to each other, carry them to a table where a smiling woman in a red headscarf receives them; a person in a wheelchair waits at the table.",
+   "suggested_beat": "the bags come in. The shelves fill. / Families keep coming",
+   "best_range": [
+    4,
+    9
+   ],
+   "notes": "Small generic FOOD/FRAGILE box labels and VOLUNTEER shirt text; no brands. Warm daylight. One person in a face mask at end."
+  },
+  {
+   "id": "st03",
+   "file": "st03_groceries_box_a.mp4",
+   "kind": "video",
+   "source_site": "pexels.com",
+   "source_url": "https://www.pexels.com/video/a-person-handing-out-food-6590941/",
+   "license": "Pexels License",
+   "author": "cottonbro studio",
+   "width": 1366,
+   "height": 720,
+   "fps": 25,
+   "duration": 12.64,
+   "description": "Close shot of a cardboard box of donated groceries (cabbage, carrots, oranges, apple, tinned cans, water bottle) on a table; volunteers hands in blue sweaters place and hand in items, one takes a baguette from another. No faces.",
+   "suggested_beat": "We drop a can in the pantry box / the bags come in",
+   "best_range": [
+    0,
+    5
+   ],
+   "notes": "Only 1366x720 was selected (HD); pexels also offers 2048x1080. Neutral grey background, no logos. Faceless hands."
+  },
+  {
+   "id": "st04",
+   "file": "st04_clothes_sorting_a.mp4",
+   "kind": "video",
+   "source_site": "pexels.com",
+   "source_url": "https://www.pexels.com/video/volunteers-organizing-clothes-for-donation-6893839/",
+   "license": "Pexels License",
+   "author": "Julia M Cameron",
+   "width": 1920,
+   "height": 1080,
+   "fps": 25,
+   "duration": 11.68,
+   "description": "Volunteers in a bright brick-and-wood room sort donated clothes into clear bins; a woman with a headband folds a jacket while a man in a blue shirt tosses a white garment. No masks, no logos.",
+   "suggested_beat": "We bring a coat to the clothing drive",
+   "best_range": [
+    0,
+    6
+   ],
+   "notes": "Sorting rather than handing over a coat, but clearly a clothing drive. Warm light."
+  },
+  {
+   "id": "st07",
+   "file": "st07_brownstones_a.mp4",
+   "kind": "video",
+   "source_site": "pexels.com",
+   "source_url": "https://www.pexels.com/video/residential-area-5827642/",
+   "license": "Pexels License",
+   "author": "Charles Parker",
+   "width": 1920,
+   "height": 1080,
+   "fps": 23.98,
+   "duration": 12.03,
+   "description": "Static shot of a row of Brooklyn-style brownstones under yellow autumn trees, soft overcast daylight; a SPEED BUMP 15 sign at left. No people.",
+   "suggested_beat": "no simple way to give on your own block (establishing)",
+   "best_range": [
+    0,
+    6
+   ],
+   "notes": "Overcast and static, no people walking. Small generic road sign. Fine as a brief establishing shot; warm tones from foliage and stone."
+  },
+  {
+   "id": "st08",
+   "file": "st08_grocery_bag_handoff.mp4",
+   "kind": "video",
+   "source_site": "pexels.com",
+   "source_url": "https://www.pexels.com/video/a-woman-giving-paper-bag-to-an-elderly-man-7475251/",
+   "license": "Pexels License",
+   "author": "Antoni Shkraba",
+   "width": 1920,
+   "height": 1080,
+   "fps": 25,
+   "duration": 12.92,
+   "description": "A smiling woman volunteer in a yellow shirt with a lanyard hands a paper grocery bag (small DONATION label on the bag) to a smiling older man at a doorway; he thanks her, she waves and leaves. Clean white background, no masks.",
+   "suggested_beat": "Meet Marisol / Families keep coming (a neighbor receives groceries)",
+   "best_range": [
+    1,
+    7
+   ],
+   "notes": "Warm, positive. Plain white wall, fixed camera. Frames from 9 s on are an empty doorway."
+  }
+ ],
+ "music_search_note": "Checked 12 Pixabay music pages 2026-12-13 06:3x (acoustic guitar and soft piano candidates: 99Instrumentals Acoustic Guitar 648253, ikoliks_aj 634963, JonasBlakewood 573465 and 527469, AtlasAudio Warm Acoustic 621617, leberch Soft Piano 627003, PaulYudin 164828 and 156908, Music_For_Videos 112623, NastelBom Hopeful 466200, The_Mountain 492806, andriih 572261): every one shows Content ID Registered. No unregistered track found, so no mu02 downloaded."
+}
