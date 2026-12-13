@@ -10,3 +10,4 @@ CLAUDE.local.md
 *.log
 .DS_Store
 coverage/
+docs/bilt/specs/
