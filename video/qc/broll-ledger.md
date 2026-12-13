@@ -16,3 +16,4 @@ Flow credits: 1,050 before (derived), 1,002 after both clips and both 1080p upsc
 Not downloadable: the 30 s and 40 s cumulative Gemini videos ("Couldn't download video"), not needed.
 Prompts were used verbatim; Flow's agent was told to use the exact text. Flow's agent also chose 8 s.
 Files hold a quiet AAC audio track in all four clips; the prompts asked for none.
+| 05:42 | s09 | 24 | (read at end) |

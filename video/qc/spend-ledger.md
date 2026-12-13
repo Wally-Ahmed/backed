@@ -2,9 +2,9 @@
 
 One row per paid API call. Costs are ESTIMATES (OpenAI ~$0.015 per audio minute plus $0.60/1M input tokens; ElevenLabs rough per-character estimate). Cache hits cost nothing.
 
-**Running total (estimated): $0.1995 over 85 rows (cache hits logged at $0)**
+**Running total (estimated): $0.2470 over 147 rows (cache hits logged at $0)**
 
-**ElevenLabs credits used: 799 (stop at 11000, hard budget 12,000)**
+**ElevenLabs credits used: 1391 (stop at 11000, hard budget 12,000)**
 
 | time | provider | model | voice | beat | chars | est. USD | cache | note |
 |---|---|---|---|---|---|---|---|---|
@@ -93,3 +93,65 @@ One row per paid API call. Costs are ESTIMATES (OpenAI ~$0.015 per audio minute 
 | 2026-12-13 05:07:10 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 196 | 0.0034 | miss | credits=43.0 (header) |
 | 2026-12-13 05:07:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 196 | 0.0034 | miss | credits=43.0 (header) |
 | 2026-12-13 05:07:38 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 196 | 0.0034 | miss | credits=43.0 (header) |
+| 2026-12-13 05:39:16 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 118 | 0.0021 | miss | credits=26.0 (header) |
+| 2026-12-13 05:39:20 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b02 | 120 | 0.0021 | miss | credits=26.0 (header) |
+| 2026-12-13 05:39:24 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b03 | 117 | 0.0021 | miss | credits=26.0 (header) |
+| 2026-12-13 05:39:28 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b04 | 130 | 0.0023 | miss | credits=29.0 (header) |
+| 2026-12-13 05:39:32 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b05 | 119 | 0.0021 | miss | credits=26.0 (header) |
+| 2026-12-13 05:39:36 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b06 | 165 | 0.0029 | miss | credits=36.0 (header) |
+| 2026-12-13 05:39:40 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b07 | 142 | 0.0025 | miss | credits=31.0 (header) |
+| 2026-12-13 05:39:44 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b08 | 94 | 0.0017 | miss | credits=21.0 (header) |
+| 2026-12-13 05:39:49 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b09 | 173 | 0.0030 | miss | credits=38.0 (header) |
+| 2026-12-13 05:39:53 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b10 | 139 | 0.0025 | miss | credits=31.0 (header) |
+| 2026-12-13 05:39:58 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b11 | 130 | 0.0023 | miss | credits=29.0 (header) |
+| 2026-12-13 05:40:01 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b12 | 78 | 0.0014 | miss | credits=17.0 (header) |
+| 2026-12-13 05:40:06 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b13 | 112 | 0.0020 | miss | credits=25.0 (header) |
+| 2026-12-13 05:40:11 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b14 | 145 | 0.0026 | miss | credits=32.0 (header) |
+| 2026-12-13 05:40:16 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b15 | 155 | 0.0027 | miss | credits=34.0 (header) |
+| 2026-12-13 05:40:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 118 | 0.0000 | hit |  |
+| 2026-12-13 05:40:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b02 | 120 | 0.0000 | hit |  |
+| 2026-12-13 05:40:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b03 | 117 | 0.0000 | hit |  |
+| 2026-12-13 05:40:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b04 | 130 | 0.0000 | hit |  |
+| 2026-12-13 05:40:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b05 | 119 | 0.0000 | hit |  |
+| 2026-12-13 05:40:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b06 | 165 | 0.0000 | hit |  |
+| 2026-12-13 05:40:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b07 | 142 | 0.0000 | hit |  |
+| 2026-12-13 05:40:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b08 | 94 | 0.0000 | hit |  |
+| 2026-12-13 05:40:32 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b09 | 159 | 0.0028 | miss | credits=35.0 (header) |
+| 2026-12-13 05:40:32 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b10 | 139 | 0.0000 | hit |  |
+| 2026-12-13 05:40:32 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b11 | 130 | 0.0000 | hit |  |
+| 2026-12-13 05:40:32 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b12 | 78 | 0.0000 | hit |  |
+| 2026-12-13 05:40:32 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b13 | 112 | 0.0000 | hit |  |
+| 2026-12-13 05:40:32 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b14 | 145 | 0.0000 | hit |  |
+| 2026-12-13 05:40:32 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b15 | 155 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 118 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b02 | 120 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b03 | 117 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b04 | 130 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b05 | 119 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b06 | 165 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b07 | 142 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b08 | 94 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b09 | 159 | 0.0000 | hit |  |
+| 2026-12-13 05:41:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b10 | 139 | 0.0000 | hit |  |
+| 2026-12-13 05:41:25 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b11 | 156 | 0.0027 | miss | credits=34.0 (header) |
+| 2026-12-13 05:41:28 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b12 | 85 | 0.0015 | miss | credits=19.0 (header) |
+| 2026-12-13 05:41:31 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b13 | 115 | 0.0020 | miss | credits=25.0 (header) |
+| 2026-12-13 05:41:31 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b14 | 145 | 0.0000 | hit |  |
+| 2026-12-13 05:41:31 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b15 | 155 | 0.0000 | hit |  |
+| 2026-12-13 05:42:57 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b02 | 120 | 0.0021 | miss | credits=26.0 (header) |
+| 2026-12-13 05:43:03 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b02 | 120 | 0.0021 | miss | credits=26.0 (header) |
+| 2026-12-13 05:43:13 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 118 | 0.0000 | hit |  |
+| 2026-12-13 05:43:14 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b02 | 120 | 0.0000 | hit |  |
+| 2026-12-13 05:43:15 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b03 | 117 | 0.0000 | hit |  |
+| 2026-12-13 05:43:15 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b04 | 130 | 0.0000 | hit |  |
+| 2026-12-13 05:43:17 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b05 | 119 | 0.0000 | hit |  |
+| 2026-12-13 05:43:18 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b06 | 165 | 0.0000 | hit |  |
+| 2026-12-13 05:43:19 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b07 | 142 | 0.0000 | hit |  |
+| 2026-12-13 05:43:21 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b08 | 94 | 0.0000 | hit |  |
+| 2026-12-13 05:43:22 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b09 | 159 | 0.0000 | hit |  |
+| 2026-12-13 05:43:24 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b10 | 139 | 0.0000 | hit |  |
+| 2026-12-13 05:43:25 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b11 | 156 | 0.0000 | hit |  |
+| 2026-12-13 05:43:27 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b12 | 85 | 0.0000 | hit |  |
+| 2026-12-13 05:43:28 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b13 | 115 | 0.0000 | hit |  |
+| 2026-12-13 05:43:29 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b14 | 145 | 0.0000 | hit |  |
+| 2026-12-13 05:43:30 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b15 | 155 | 0.0000 | hit |  |

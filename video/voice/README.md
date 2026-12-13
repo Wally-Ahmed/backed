@@ -102,3 +102,37 @@ The OpenAI usage policies require telling viewers that the TTS voice is AI-gener
 ## Check of the selected ElevenLabs track (12/13 ~5:08 AM)
 
 `check`: no problems flagged. All 14 beats are present; spoken pace is 2.47 to 3.03 w/s; median F0 is 103 to 121 Hz; loudness is -19.0 to -19.4 LUFS; nothing is clipped; no beat is truncated (every transcript ends on the beat's last words). Round trip, whisper base.en: 0 to 3 errors per beat, except b01 at 6/34, where whisper heard "Built numbers gave" for "Bilt members gave". Listen to b01 first. b13 transcribes "Whop" as "WAP", which fits the intended pronunciation (rhymes with "shop").
+
+## b01 retake (12/13, sub-conductor request)
+
+The seed 4242 take was heard as "Built numbers gave" by whisper three times: plain decoding, beam search 5, and an initial prompt. Three more seeds were tried with `next_text` kept. Seed 7 gave 11.24 s and "members". **Seed 1234 gave 11.53 s, 2.95 w/s and "members", and was kept.** Seed 98765 still gave "numbers". The pace of the kept take is closest to the original (11.71 s, 2.90 w/s). The other beats are untouched. `b01.json` carries `seed_override: 1234`. Its cache key is set to the default-settings key, so `all` keeps this take. The old take is saved in the scratchpad only. Pinned text is unchanged (same words). This used 129 credits.
+
+## Re-voice for the story-first script (12/13, about 6:05 AM)
+
+`script/beats.json` was replaced with 15 new beats (b01 to b15, 349 words), so every beat was re-rendered. Voice and settings did not change: Mike Mills on `eleven_v4`, stability 0.5, similarity 0.75, style 0, speaker boost on, seed 4242, stitched, natural tempo. I did not try stability 0.45 under the deadline.
+
+The fact-check then changed the text of b11, b12 and b13, and only those three were rendered again.
+
+`pronounce.json` gained "50th" -> "fiftieth" (already there) and kept "1 million" -> "one million". A "150 dollar" rule was added and removed the same minute, because it said "hundred-and-fifty". b09 was rendered again without it.
+
+Narration totals 119.2 s, or 126.7 s with 0.5 s gaps. The ElevenLabs credits total is 1339, so the re-voice cost 540.
+
+The b01 seed note above refers to the OLD script's b01 and no longer applies.
+
+The OpenAI fallback renders in `build/voice/openai/` still use the OLD script and are stale. Re-render them with `all --provider openai --voice ash --no-select` if a fallback is needed.
+
+### Tempo, b02 retake and round trip (about 6:15 AM)
+
+- **Tempo 0.93 on all 15 beats (sub-conductor's call):** the read ran about 3.0 words/s, too brisk for the story. The change is post-processing only, with no new credits. `.align.final.json` files are divided by 0.93, and the manifest has `settings.post_tempo` = 0.93. Narration now totals 128.4 s, or 135.9 s with gaps.
+- **b02 retake:** seeds 4242 and 7 were heard as "Built numbers feel it too". Seed 1234 was heard as "Built members" and was kept. `b02.json` carries `seed_override: 1234`, and its key is set to the default key.
+- **Proper nouns in the round trip** (whisper base.en, before the tempo change):
+  - Marisol: OK in b04, b05, b06 and b11.
+  - Christopher Street pantry: OK.
+  - Bleecker Market: heard "Bleaker", which sounds the same.
+  - Bilt: heard "built" (intended).
+  - Whop: heard "WAP" (rhymes with shop).
+  - Rent Day: OK.
+  - 50th: heard "50th".
+  - b06 came back as "a goal in point" for "points". This looks like whisper; listen to it.
+- **OpenAI fallback:** `build/voice/openai/` holds the OLD script and is not re-rendered (sub-conductor: not needed).
+- **Credits:** ElevenLabs total is 1391.

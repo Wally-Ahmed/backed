@@ -340,9 +340,10 @@
           "from": 0.65
         }
       ],
-      "narration": "The bags come in. The shelves fill. Marisol's pantry is ready for the holidays, and every neighbor who gave helped make it happen.",
+      "narration": "And when the goal is met, the bags come in. The shelves fill. Marisol's pantry is ready for the holidays, and every neighbor who gave helped make it happen.",
       "captions": [
-        "The bags come in. The shelves fill.\nMarisol's pantry is ready for the holidays,",
+        "And when the goal is met, the bags come in.\nThe shelves fill.",
+        "Marisol's pantry is ready for the holidays,",
         "and every neighbor who gave helped make\nit happen."
       ],
       "badge": "EXAMPLE STORY · FICTIONAL",
@@ -366,9 +367,9 @@
           "from": 0.0
         }
       ],
-      "narration": "The grocer gains too. Neighbors walk in because they saw it backing the block.",
+      "narration": "The grocer can gain too. Neighbors may walk in because they saw it backing the block.",
       "captions": [
-        "The grocer gains too. Neighbors walk in\nbecause they saw it backing the block."
+        "The grocer can gain too. Neighbors may walk\nin because they saw it backing the block."
       ],
       "badge": "EXAMPLE STORY · FICTIONAL",
       "note": null,
@@ -397,13 +398,13 @@
           "badge": "LIVE WHOP CHECK"
         }
       ],
-      "narration": "And sponsors can check that it pays off, with a calculator that comes with a Backed Partners membership on Whop.",
+      "narration": "And sponsors can check whether it pays off, with a calculator that comes with a Backed Partners membership on Whop.",
       "captions": [
-        "And sponsors can check that it pays off,",
+        "And sponsors can check whether it pays off,",
         "with a calculator that comes with a Backed\nPartners membership on Whop."
       ],
       "badge": "ILLUSTRATIVE",
-      "note": "Calculator: illustrative assumptions. Whop check run live on localhost; a paying customer was not checked.",
+      "note": "Calculator: illustrative assumptions. Whop check run live on localhost; a paying customer and the public demo's gate were not checked.",
       "onscreen": null,
       "claims": [
         {
@@ -497,6 +498,7 @@
         ],
         "details": "Details in the docs and repo",
         "url": "backed-bilt.netlify.app",
+        "repo_url": "github.com/Wally-Ahmed/backed",
         "url_label": "Public demo, demo mode",
         "url_line": "backed-bilt.netlify.app · Public demo, demo mode",
         "event": "eeg/hack @ Bilt HQ",

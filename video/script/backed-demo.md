@@ -2,7 +2,7 @@
 
 Rewritten Sun 12/13 ~5:50 AM from the owner's 5:32 AM feedback: an introduction to the problem and the idea through one example story, not a walkthrough. How it works is left to the docs. Machine version: `beats.json`; shot prompts: `broll.json`.
 
-15 beats, 349 spoken words, about 145 s of speech at 2.4 words/s, about 153 s with +0.5 s per beat.
+15 beats, 357 spoken words, about 149 s of speech at 2.4 words/s, about 156 s with +0.5 s per beat.
 
 Sections: 1 people want to give, 2 Marisol's story, 3 the idea, 4 the heart, 5 the sponsor, 6 vision, 7 closing card.
 
@@ -111,30 +111,30 @@ All AI b-roll (s01-s10, br1, br2, br4) carries "ILLUSTRATIVE · AI-GENERATED". A
 
 ### 11. b11 · section 4
 
-> The bags come in. The shelves fill. Marisol's pantry is ready for the holidays, and every neighbor who gave helped make it happen.
+> And when the goal is met, the bags come in. The shelves fill. Marisol's pantry is ready for the holidays, and every neighbor who gave helped make it happen.
 
 - at 0.00: `s08`, new AI shot: Three neighbors seen from behind, carrying plain brown paper grocery bags with no printing, climbing the two steps into the small lit pantry doorway on the brownstone block at dusk. Locked-off camera across the street.
 - at 0.35: `br2`, reused AI shot: hands placing pasta and cans on a wooden pantry shelf
 - at 0.65: `s09`, new AI shot: The same wooden pantry shelves, now full: rows of unlabeled cans, pasta and rice bags. Marisol's hands, in mustard-yellow coat cuffs, set the last can in place and rest on the shelf for a moment. Slow dolly back, warm light.
 - Badge: EXAMPLE STORY · FICTIONAL
-- Words: 23
+- Words: 29
 
 ### 12. b12 · section 5
 
-> The grocer gains too. Neighbors walk in because they saw it backing the block.
+> The grocer can gain too. Neighbors may walk in because they saw it backing the block.
 
 - at 0.00: `s10`, new AI shot: The same corner grocery at dusk: a neighbor seen from behind, carrying a plain paper bag, steps past the produce crates and through the lit doorway under the plain dark green awning. Locked-off from across the street.
 - Badge: EXAMPLE STORY · FICTIONAL
-- Words: 14
+- Words: 16
 
 ### 13. b13 · section 5
 
-> And sponsors can check that it pays off, with a calculator that comes with a Backed Partners membership on Whop.
+> And sponsors can check whether it pays off, with a calculator that comes with a Backed Partners membership on Whop.
 
 - at 0.00: `c_calc` [ILLUSTRATIVE], capture: sponsor calculator
 - at 0.50: `c_whop` [LIVE WHOP CHECK], capture: live Whop access check
 - Badge: ILLUSTRATIVE
-- Note: Calculator: illustrative assumptions. Whop check run live on localhost; a paying customer was not checked.
+- Note: Calculator: illustrative assumptions. Whop check run live on localhost; a paying customer and the public demo's gate were not checked.
 - Words: 20
 
 ### 14. b14 · section 6
@@ -176,6 +176,7 @@ All AI b-roll (s01-s10, br1, br2, br4) carries "ILLUSTRATIVE · AI-GENERATED". A
     - Settlement and payouts, to confirm with Bilt
   - details: Details in the docs and repo
   - url: backed-bilt.netlify.app
+  - repo_url: github.com/Wally-Ahmed/backed
   - url_label: Public demo, demo mode
   - url_line: backed-bilt.netlify.app · Public demo, demo mode
   - event: eeg/hack @ Bilt HQ
@@ -215,7 +216,7 @@ All AI b-roll (s01-s10, br1, br2, br4) carries "ILLUSTRATIVE · AI-GENERATED". A
 1. Marisol, the Christopher Street Pantry and Bleecker Market are the app's fictional seed (shared/seed.ts). Every story beat carries "EXAMPLE STORY · FICTIONAL" and b04 says "Here is an example". She is never shown with a face.
 2. b06 "Backed reviews every campaign before it goes live" is the service design. No turnaround and no staffed team are stated.
 3. b07 and b09 tell the story as if points move ("back it with Bilt Points", "gives 100 points"). b09 carries SIMULATED and the note "Giving is simulated. No points move.", and b15 says giving is simulated.
-4. b13: the calculator is illustrative (badge plus note). The Whop check was run live on localhost by the owner account and a non-member. A paying customer and the public demo's gate were not checked (note).
+4. b13: "check whether it pays off"; the calculator is illustrative (badge plus note). The Whop check was run live on localhost by the owner account and a non-member. A paying customer and the public demo's gate were not checked (note).
 5. b14: VISION badge, footnote "Vision. Not built."
 6. No "real" or "staging" is narrated anywhere. Those words appear only on the closing card's Real list, as "verified once on localhost".
 7. b02 "Bilt members feel it too" is our framing; the fact that follows is worded exactly as verified, with its source line on screen.

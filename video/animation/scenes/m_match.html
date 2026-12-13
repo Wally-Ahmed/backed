@@ -5,151 +5,95 @@
 <title>m_match</title>
 <link rel="stylesheet" href="../lib/stage.css">
 <style>
-  .kicker { left: 160px; top: 124px; }
-  .head { left: 160px; top: 164px; width: 1600px; }
-  .left { left: 160px; top: 290px; width: 790px; height: 480px; padding: 40px 48px; }
-  .left-head { display: flex; justify-content: flex-start; gap: 22px; align-items: baseline; }
-  .count { font-size: 64px; line-height: 1; }
-  .grid { position: absolute; left: 52px; top: 120px; width: 686px; height: 336px; }
-  .stamp { position: absolute; width: 56px; height: 56px; border-radius: 50%; border: 2px dashed rgba(138, 100, 16, 0.4); }
-  .stamp .on { position: absolute; inset: -2px; border-radius: 50%; background: var(--bk-forest-700); box-shadow: inset 0 0 0 3px var(--bk-forest-900), inset 0 0 0 6px rgba(212, 162, 42, 0.8); }
-  .stamp .fresh { position: absolute; inset: -2px; border-radius: 50%; background: var(--bk-gold-500); box-shadow: inset 0 0 0 3px var(--bk-forest-900), 0 0 0 6px rgba(212, 162, 42, 0.35); }
-  .stampcard { background:
-      radial-gradient(circle at 1px 1px, rgba(138, 100, 16, 0.10) 1px, transparent 1.5px) 0 0 / 12px 12px, #fbf6e6;
-    border: 2px dashed rgba(138, 100, 16, 0.45); border-radius: 22px; }
-  .right { left: 990px; top: 290px; width: 770px; height: 480px; padding: 40px 48px; }
-  .amount { margin-top: 18px; display: flex; align-items: baseline; gap: 18px; }
-  .amount .big { font-size: 120px; line-height: 1; }
-  .track { margin-top: 26px; height: 24px; border-radius: 999px; background: var(--bk-paper-deep); overflow: hidden; }
+  .head { left: 0; right: 0; top: 130px; text-align: center; }
+  .sub { position: absolute; left: 0; right: 0; top: 222px; text-align: center; font-size: 38px; color: var(--bk-ink-soft); }
+  .amount { position: absolute; left: 0; right: 0; top: 320px; display: flex; justify-content: center; align-items: baseline; gap: 22px; }
+  .amount .big { font-size: 170px; line-height: 1; }
+  .amount .of { font-size: 44px; color: var(--bk-ink-soft); }
+  .meter { position: absolute; left: 360px; top: 540px; width: 1200px; height: 30px; }
+  .track { position: absolute; inset: 0; border-radius: 999px; background: var(--bk-paper-deep); box-shadow: inset 0 1px 2px rgba(18, 48, 31, 0.08); overflow: hidden; }
   .fill { height: 100%; width: 90%; border-radius: 999px; background: linear-gradient(90deg, var(--bk-gold-600), var(--bk-gold-500)); }
-  .notes { margin-top: 34px; display: flex; flex-direction: column; gap: 14px; }
-  .note { display: flex; align-items: flex-start; gap: 18px; font-size: 34px; line-height: 1.25; color: var(--bk-ink); }
-  .note i { flex: none; width: 14px; height: 14px; margin-top: 14px; border-radius: 50%; background: var(--bk-gold-500); }
-  .note.cap i { background: var(--bk-forest-700); }
-  .chip { position: absolute; font-size: 34px; font-weight: 700; color: var(--bk-forest-900); background: var(--bk-gold-500);
-    border-radius: 999px; padding: 6px 16px; white-space: nowrap; box-shadow: 0 6px 18px rgba(18, 48, 31, 0.18); }
-  .chip.pts { background: var(--bk-forest-900); color: #fff; }
-  .example { left: 160px; top: 800px; width: 1600px; font-size: 34px; color: var(--bk-ink-soft); }
+  .glow { position: absolute; inset: -18px; border-radius: 999px; background: radial-gradient(ellipse at center, rgba(212, 162, 42, 0.45), rgba(212, 162, 42, 0) 70%); }
+  .dots { position: absolute; left: 360px; top: 626px; width: 1200px; height: 76px; }
+  .dot { position: absolute; width: 28px; height: 28px; border-radius: 50%; border: 2px dashed rgba(138, 100, 16, 0.4); }
+  .dot b { position: absolute; inset: -2px; border-radius: 50%; background: var(--bk-forest-700); box-shadow: inset 0 0 0 2px var(--bk-forest-900), inset 0 0 0 4px rgba(212, 162, 42, 0.75); }
+  .dot b.gold { background: var(--bk-gold-500); box-shadow: inset 0 0 0 3px var(--bk-forest-900), 0 0 0 6px rgba(212, 162, 42, 0.3); }
+  .state { position: absolute; left: 0; right: 0; top: 742px; text-align: center; font-size: 40px; color: var(--bk-ink); }
+  .done { position: absolute; left: 0; right: 0; top: 738px; text-align: center; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 48px; color: var(--bk-gold-700); }
 </style>
 </head>
 <body>
 <div class="stage">
   <div class="tag-tr"><span class="pill pill-gold" id="badge"></span></div>
-  <p class="abs label kicker">Sponsor match</p>
   <h1 class="abs display head" id="head"></h1>
-
-  <div class="abs stampcard left" id="left">
-    <div class="left-head">
-      <p class="label">Supporters</p>
-      <span class="serifnum count" id="count">45</span>
-    </div>
-    <div class="grid" id="grid"></div>
-  </div>
-
-  <div class="abs card right" id="right">
-    <p class="label">Sponsor match</p>
-    <div class="amount"><span class="serifnum big" id="amt">$135</span><span class="body" style="color:var(--bk-ink-soft)">of $150</span></div>
-    <div class="track"><div class="fill" id="fill"></div></div>
-    <div class="notes">
-      <div class="note" id="n1"><i></i><span></span></div>
-      <div class="note" id="n2"><i></i><span></span></div>
-      <div class="note cap" id="n3"><i></i><span></span></div>
-    </div>
-  </div>
-
-  <div class="chip" id="chip3">+$3</div>
-  <div class="chip pts" id="chipPts">+100 points · $0 match</div>
-  <p class="abs example" id="example"></p>
+  <p class="sub" id="sub"></p>
+  <div class="amount" id="amountRow"><span class="serifnum big" id="amt">$135</span><span class="of" id="of">of $150</span></div>
+  <div class="meter" id="meter"><div class="glow" id="glow"></div><div class="track"><div class="fill" id="fill"></div></div></div>
+  <div class="dots" id="dots"></div>
+  <div class="state" id="state"></div>
+  <div class="done" id="done"></div>
+  <span id="count" hidden>45</span>
 </div>
 <script src="../lib/timeline.js"></script>
 <script>
 (function () {
   const T = BK.text({
-    headline: 'Each new supporter unlocks a fixed match',
-    labels: ['New supporter: fixed $ from the sponsor', 'Up to a cap', 'Cap reached: no more match'],
-    example: 'Demo: 49 supporters, $147 of $150. 50th supporter: +$3, $150 of $150',
-    example_badge: 'DEMO DATA',
+    headline: 'Every new neighbor unlocks a match',
+    labels: ['Bleecker Market adds $3 for each new supporter', '49 supporters: $147 of $150', '50th supporter: +$3, $150 of $150'],
+    example_badge: 'EXAMPLE STORY · FICTIONAL',
   });
   const $ = BK.qs;
   $('#head').textContent = T.headline;
-  $('#badge').textContent = T.example_badge || 'Demo data';
-  ['#n1', '#n2', '#n3'].forEach((s, i) => { $(s + ' span').textContent = T.labels[i] || ''; });
-  $('#example').textContent = T.example;
+  $('#badge').textContent = T.example_badge || T.badge || 'Demo data';
+  const L = T.labels || [];
+  $('#sub').textContent = L[0] || '';
+  $('#state').textContent = L[1] || '';
+  $('#done').textContent = L[2] || '';
 
-  // stamps
-  const grid = $('#grid');
-  const stamps = [];
+  // 50 neighbors, two rows of 25
+  const dots = [];
   for (let i = 0; i < 50; i++) {
-    const s = document.createElement('div');
-    s.className = 'stamp';
-    s.style.left = (i % 10) * 70 + 'px';
-    s.style.top = Math.floor(i / 10) * 70 + 'px';
-    const on = document.createElement('div');
-    on.className = i === 49 ? 'fresh' : 'on';
-    s.appendChild(on);
-    grid.appendChild(s);
-    stamps.push(on);
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.style.left = (i % 25) * 48.33 + 'px';
+    d.style.top = Math.floor(i / 25) * 46 + 'px';
+    const b = document.createElement('b');
+    if (i === 49) b.className = 'gold';
+    d.appendChild(b);
+    $('#dots').appendChild(d);
+    dots.push(b);
   }
-  // absolute centre of stamp i on the stage
-  const stampXY = (i) => ({ x: 160 + 52 + (i % 10) * 70 + 28, y: 290 + 120 + Math.floor(i / 10) * 70 + 28 });
 
-  const S = BK.Scene({ duration: 12 });
+  // fills the first part of beat b10; calm and slow: the last neighbors arrive, the 50th completes the match
+  const S = BK.Scene({ duration: 6, tailWeight: 1 });
   const money = (v) => '$' + Math.round(v);
-
-  // entrance
-  S.to('.kicker', 0.2, 0.5, { opacity: [0, 1], y: [12, 0] })
-   .to('#head', 0.28, 0.6, { opacity: [0, 1], y: [18, 0] })
-   .to('#left', 0.5, 0.6, { opacity: [0, 1], y: [24, 0] })
-   .to('#right', 0.58, 0.6, { opacity: [0, 1], y: [24, 0] });
-  for (let i = 0; i < 45; i++) S.to(stamps[i], 0, 0, { opacity: [1, 1] });
-
-  // supporters 46..49 arrive one by one, each adds $3
-  const arrive = [1.4, 1.95, 2.5, 3.05];
-  arrive.forEach((t, k) => {
-    const i = 45 + k; // index of supporter 46+k
-    S.to(stamps[i], t, 0.45, { opacity: [0, 1], scale: [1.25, 1] });
-    S.custom(t + 0.1, 0.4, (p) => {
-      $('#amt').textContent = money(135 + 3 * k + 3 * p);
-      $('#count').textContent = String(46 + k);
-    });
-    S.to('#fill', t + 0.1, 0.4, { w: [(135 + 3 * k) / 1.5, (138 + 3 * k) / 1.5] });
-  });
   S.custom(0, 0, () => { $('#amt').textContent = '$135'; $('#count').textContent = '45'; });
-  S.to('#n1', 1.5, 0.55, { opacity: [0, 1], x: [-14, 0] });
-  S.event(1.4, 'supporter 46 arrives, +$3');
-  S.event(3.05, 'supporter 49 arrives, $147 of $150');
-  S.to('#n2', 3.7, 0.55, { opacity: [0, 1], x: [-14, 0] });
-  S.event(3.7, 'label: up to a cap');
+  S.to('#head', 0.15, 0.7, { opacity: [0, 1], y: [18, 0] });
+  S.to('#sub', 0.35, 0.7, { opacity: [0, 1] });
+  S.to('#amountRow', 0.45, 0.7, { opacity: [0, 1], y: [18, 0] });
+  S.to('#meter', 0.55, 0.6, { opacity: [0, 1] });
+  S.to('#dots', 0.6, 0.6, { opacity: [0, 1] });
+  S.to('#glow', 0, 0, { opacity: [0, 0] });
+  for (let i = 0; i < 45; i++) S.to(dots[i], 0, 0, { opacity: [1, 1] });
 
-  // 50th supporter lands the final $3
-  const p50 = stampXY(49);
-  S.to(stamps[49], 5.0, 0.5, { opacity: [0, 1], scale: [1.3, 1] });
-  S.custom(5.0, 0.01, () => { $('#count').textContent = '50'; });
-  const chip = $('#chip3');
-  chip.style.left = (p50.x - 40) + 'px';
-  chip.style.top = (p50.y - 30) + 'px';
-  // travel from the stamp to the meter number
-  S.to(chip, 5.15, 0.3, { opacity: [0, 1] })
-   .to(chip, 5.35, 0.7, { x: [0, 1640 - (p50.x - 40)], y: [0, 462 - (p50.y - 30)] }, 'inout')
-   .to(chip, 5.95, 0.25, { opacity: [1, 0] }, 'lin');
-  S.custom(6.0, 0.45, (p) => { $('#amt').textContent = money(147 + 3 * p); });
-  S.to('#fill', 6.0, 0.45, { w: [98, 100] });
-  S.event(5.0, 'supporter 50 arrives');
-  S.event(6.45, 'meter at $150 of $150, cap reached');
+  // the last neighbors arrive one by one; the count, the dollars and the dot change on the same frame
+  const arrive = [1.2, 1.65, 2.1, 2.55];
+  arrive.forEach((t, k) => {
+    S.to(dots[45 + k], t, 0.45, { opacity: [0, 1], scale: [1.4, 1] });
+    S.custom(t, 0, () => { $('#amt').textContent = money(138 + 3 * k); $('#count').textContent = String(46 + k); });
+    S.to('#fill', t, 0.45, { w: [(135 + 3 * k) / 1.5, (138 + 3 * k) / 1.5] });
+    S.event(t, `supporter ${46 + k} joins, ${money(138 + 3 * k)} of $150`);
+  });
+  S.to('#state', 2.55, 0.5, { opacity: [0, 1] });
 
-  // second gift from the same supporter: points, no match
-  const cp = $('#chipPts');
-  // rises from stamp 50 and settles in the card header, between the label and the count
-  const cpX = 160 + 790 - 44 - cp.offsetWidth, cpY = 290 + 36;
-  cp.style.left = cpX + 'px';
-  cp.style.top = cpY + 'px';
-  const fromX = p50.x - (cpX + cp.offsetWidth / 2), fromY = p50.y - (cpY + cp.offsetHeight / 2);
-  S.to(cp, 7.6, 0.25, { opacity: [0, 1] }, 'lin');
-  S.to(cp, 7.6, 0.7, { x: [fromX, 0], y: [fromY, 0], scale: [0.7, 1] }, 'inout');
-  S.to('#n3', 8.2, 0.55, { opacity: [0, 1], x: [-14, 0] });
-  S.to('#example', 8.9, 0.6, { opacity: [0, 1] });
-  S.event(7.6, 'second gift from supporter 50: points added, no match');
-  S.event(8.2, 'label: cap reached, no more match');
+  // the 50th lands the final $3: $150 of $150, then a quiet moment
+  S.to('#state', 3.35, 0.3, { opacity: [1, 0] }, 'lin');
+  S.to(dots[49], 3.4, 0.5, { opacity: [0, 1], scale: [1.5, 1] });
+  S.custom(3.4, 0, () => { $('#amt').textContent = '$150'; $('#count').textContent = '50'; });
+  S.to('#fill', 3.4, 0.6, { w: [98, 100] });
+  S.to('#glow', 3.6, 1.2, { opacity: [0, 1] });
+  S.to('#done', 3.7, 0.8, { opacity: [0, 1], y: [10, 0] });
+  S.event(3.4, 'the 50th supporter lands the final $3: $150 of $150');
   S.mount();
 })();
 </script>

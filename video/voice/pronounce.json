@@ -1,11 +1,29 @@
 {
   "_note": "Ordered on-page -> spoken replacements, applied before each TTS request. The spoken text lands in voice/pinned/<beat>.txt. Bilt (said like 'built') and Whop (rhymes with 'shop') are handled in the provider instructions, not by respelling, so captions and the spoken word stay the same.",
   "replace": [
-    ["backed-bilt.netlify.app", "backed dash bilt, dot netlify, dot app"],
-    ["34,300", "thirty-four thousand three hundred"],
-    ["50,000", "fifty thousand"],
-    ["50th", "fiftieth"],
-    ["1 million", "one million"],
-    ["12 percent", "twelve percent"]
+    [
+      "backed-bilt.netlify.app",
+      "backed dash bilt, dot netlify, dot app"
+    ],
+    [
+      "34,300",
+      "thirty-four thousand three hundred"
+    ],
+    [
+      "50,000",
+      "fifty thousand"
+    ],
+    [
+      "50th",
+      "fiftieth"
+    ],
+    [
+      "12 percent",
+      "twelve percent"
+    ],
+    [
+      "1 million",
+      "one million"
+    ]
   ]
 }

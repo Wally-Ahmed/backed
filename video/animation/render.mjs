@@ -12,13 +12,14 @@ import { createHash } from 'node:crypto';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VIDEO = resolve(HERE, '..');
 const FPS = 30;
-const SCENES = ['m_before', 'm_glass', 'm_match', 'm_rentday', 'm_close'];
+const SCENES = ['m_title', 'm_before', 'm_glass', 'm_match', 'm_rentday', 'm_close'];
 const DESCRIPTIONS = {
   m_before: 'Before state: 1M+ Bilt Points in about five weeks to three national nonprofits; nothing for your own block; Backed arrives on the block.',
   m_glass: 'Behind the glass: software lane and people lane; member starts a campaign, Backed reviews it (six checks), local sponsor paired, neighbors back it.',
-  m_match: 'Sponsor match: supporters 46 to 49 each add $3 ($147 of $150), the 50th lands the final $3 ($150 of $150), a second gift adds points but no match. Demo data.',
+  m_title: 'Title card.',
+  m_match: 'The match unlocking as neighbors join: the last supporters arrive, each adds $3 to the sponsor match; the 50th lands the final $3, $150 of $150, a quiet moment of completion. Demo data.',
   m_rentday: 'Vision: a calendar turns to the 1st (Rent Day) month after month; the block\'s campaigns appear. Labeled Vision, not built.',
-  m_close: 'What is real vs simulated, two columns; then the end card: Backed wordmark, give where you live, backed-bilt.netlify.app, public demo, demo mode, eeg/hack @ Bilt HQ.',
+  m_close: 'Closing card on forest: what is real, simulated and proposed; then the end card: Backed wordmark, give where you live, details in the docs and repo, backed-bilt.netlify.app, public demo, demo mode, eeg/hack @ Bilt HQ, AI disclosure.',
 };
 
 const args = process.argv.slice(2);
@@ -27,17 +28,28 @@ const only = opt('--only');
 const forceD = opt('--d') ? parseFloat(opt('--d')) : undefined;
 const outDir = resolve(VIDEO, opt('--out') || 'build/motion');
 const staleOnly = args.includes('--stale');
-let list = only ? [only] : SCENES;
+const durFile0 = resolve(VIDEO, 'build/durations.json');
+const dur0 = existsSync(durFile0) ? JSON.parse(readFileSync(durFile0, 'utf8')) : {};
+// scenes in use = the motion ids durations.json lists (leg D writes it from beats.json); all scenes if it lists none
+const inUse = SCENES.filter((id) => id in dur0);
+let list = only ? [only] : (inUse.length ? inUse : SCENES.filter((id) => id !== 'm_glass'));
 if (only && !SCENES.includes(only)) { console.error('unknown scene', only); process.exit(2); }
 
 const durFile = resolve(VIDEO, 'build/durations.json');
 const durations = existsSync(durFile) ? JSON.parse(readFileSync(durFile, 'utf8')) : {};
 const beatsFile = resolve(VIDEO, 'script/beats.json');
 const onscreenFor = {};
-if (existsSync(beatsFile)) {
+if (existsSync(beatsFile) && !args.includes('--no-beats')) {
   try {
     const b = JSON.parse(readFileSync(beatsFile, 'utf8'));
-    for (const beat of b.beats || []) if (beat.kind === 'motion' && SCENES.includes(beat.source)) onscreenFor[beat.source] = beat.onscreen || {};
+    for (const beat of b.beats || []) {
+      const srcs = Array.isArray(beat.visuals) && beat.visuals.length ? beat.visuals.map((v) => v.source) : [beat.source];
+      for (const src of srcs) if (SCENES.includes(src)) {
+        // per-visual onscreen (onscreen[<scene id>]) wins over the beat's onscreen
+        const o = beat.onscreen || {};
+        onscreenFor[src] = o[src] && typeof o[src] === 'object' ? o[src] : o;
+      }
+    }
   } catch (e) { console.warn('beats.json unreadable, using scene defaults:', e.message); }
 }
 
@@ -122,7 +134,7 @@ try {
       renameSync(outTmp, outFinal);
       if (external.length) console.warn(id, 'made network requests:', external);
       const clip = { id, path: relative(VIDEO, outFinal), duration: +(frames / FPS).toFixed(3), description: DESCRIPTIONS[id], events, onscreen_sha256: shaOf(id) };
-      manifest.clips = manifest.clips.filter((c) => c.id !== id);
+      manifest.clips = manifest.clips.filter((c) => c.id !== id && (!inUse.length || inUse.includes(c.id)));
       manifest.clips.push(clip);
       manifest.clips.sort((a, b) => SCENES.indexOf(a.id) - SCENES.indexOf(b.id));
       const tmpMan = manifestPath + '.tmp';

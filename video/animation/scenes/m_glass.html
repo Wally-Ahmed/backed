@@ -108,6 +108,8 @@
   S.to('.kicker', 0.2, 0.5, { opacity: [0, 1], y: [12, 0] })
    .to('#head', 0.28, 0.6, { opacity: [0, 1], y: [18, 0] });
   S.to('#lanePp', 1.0, 0.6, { opacity: [0, 1], y: [20, 0] });
+  // the service-design footnote shows with the People lane and stays to the end
+  S.to('#foot', 1.0, 0.6, { opacity: [0, 1] });
   S.to('#laneSw', 3.1, 0.6, { opacity: [0, 1], y: [20, 0] });
   S.event(1.0, 'people lane');
   S.event(3.1, 'software lane');
@@ -131,7 +133,7 @@
   const marks = Array.from(steps[1].querySelectorAll('.ck b'));
   S.stagger(marks, 7.3, 0.35, 0.25, { opacity: [0, 1], scale: [0.6, 1] });
   S.event(7.3, 'six checks ticked one by one');
-  S.to('#foot', 9.1, 0.6, { opacity: [0, 1] });
+
   connIn(1, 9.9);
   stepIn(2, 10.4); S.event(10.4, T.flow[2]);
   connIn(2, 11.0);

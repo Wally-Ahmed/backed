@@ -73,3 +73,29 @@ Footnotes read at full size: b01 source line (at 640 px, legible), b02, b03, b04
 Personal data: none seen in the 86 sampled frames plus the full-size stills. Names on screen: Marisol Quade and Gideon Marchetti-Hale (fictional, tagged "fictional" in the app), the typed Whop usernames "whop" and "wallydev" (expected), demo points balance 12,400 (labeled demo). Frames between the 2 s samples were not all inspected.
 
 Captions: every beat's caption chunks match the narration word for word (digits as "$147"-style where spoken as dollars), checked by script. No spelling errors seen.
+
+## Rework script check (story-first beats.json, 15 beats; text only, about 5:45 AM)
+
+I read script/beats.json, script/broll.json, and the badge logic in edit/build.py (lines 899-940). When a picture has its own badge, that badge replaces the beat badge. B-roll always gets "ILLUSTRATIVE · AI-GENERATED" plus the beat badge. Motion scenes draw only their own on-screen labels. Sources are the same as above. Nothing was rendered or watched.
+
+Verdict: no false claim. Two required one-line fixes; the rest is optional.
+
+| Beat | Status | Notes, and the exact replacement where needed |
+|---|---|---|
+| b01 | PASS | General statement. The b-roll carries the AI badge. |
+| b02 | PASS | "more than 1 million Bilt Points in about five weeks, to three national nonprofits" matches P lines 67-71 word for word. The source line is in onscreen. |
+| b03 | PASS | Opinion framing ("no simple way"). B-roll carries the AI badge. |
+| b04-b05 | PASS | "Here is an example" is said, and EXAMPLE STORY · FICTIONAL plus the AI badge are on screen. Every shot keeps Marisol seen from behind or hands only. Not checked: whether a real business named "Christopher Street Pantry" or "Bleecker Market" exists (both use real West Village street names). The on-screen labels cover it, but a 1-minute web check is optional. |
+| b06 | PASS | "Backed reviews every campaign before it goes live" is the service design (T line 39). The reviewer screen is built and labeled DEMO DATA. No staff, no turnaround time, and nothing says points are transferred. |
+| b07 | PASS | "back it with Bilt Points they already earned" is inside the example. The c_discover picture shows DEMO DATA and the app shows "fictional sponsor". |
+| b08 | PASS | 49 supporters and "$147 of $150" match S step 5. The beat badge is DEMO DATA, which also labels the story line. |
+| b09 | PASS | "gives 100 points ... 50th supporter ... last 3 dollars of the grocer's 150 dollar match" matches S step 6. SIMULATED is on both pictures, and the footnote "Giving is simulated. No points move." is on the capture. |
+| b10 | PASS | The onscreen example_badge is EXAMPLE STORY · FICTIONAL, the numbers match S, and the br4 b-roll carries AI + EXAMPLE STORY. |
+| b11 | PASS, one OPTIONAL | Inside EXAMPLE STORY, and nothing says points buy groceries or money moved. The weak spot is continuity: b08's demo screen shows the pantry at 34,300 of 50,000, and per T, funds release "once its milestone is met". OPTIONAL: "Days later the goal is met. The bags come in, the shelves fill, and Marisol's pantry is ready for the holidays." |
+| b12 | OPTIONAL | As an example outcome under the badge it is acceptable. But b13 then moves to the real calculator, so it reads as a general promise. OPTIONAL: "The grocer can gain too. Neighbors may walk in because they saw it backing the block." |
+| b13 | REQUIRED (1 word) | "And sponsors can check that it pays off, ..." takes the payoff as given, yet the same calculator turns red at a higher match (S step 8). REPLACE: "And sponsors can check whether it pays off, with a calculator that comes with a Backed Partners membership on Whop." OPTIONAL note: "Calculator: illustrative assumptions. Whop check run live on localhost; a paying customer and the public demo's gate were not checked." Nothing says the public site does a live Whop check. |
+| b14 | PASS | VISION badge plus "Vision. Not built." in onscreen. "A few taps, and the pantry ... is full again" is inside the vision. |
+| b15 spoken | REQUIRED (check) | "...and the details are in our docs and repo." This is true only if the repo is public when the video is seen. TALLY-ANSWERS Decision A: github.com/Wally-Ahmed/backed is still private. If it stays private, REPLACE: "...giving is simulated, and the details are in our project write-up." Make the same change to the card's "Details in the docs and repo". |
+| b15 card | PASS | Each line is checked against its source: staging purchase with the test card, verified once on localhost:45454 (S); Member MCP sign-in verified once on localhost (S); Whop check live on localhost (W); simulated items (T); settlement and payouts proposed (F); "Public demo, demo mode"; AI narration and AI footage both disclosed. No points-funded purchase is implied anywhere. OPTIONAL: "...staging guest checkout with the test card..." (S: guest checkout). |
+
+Points-funded purchase or money moved: not implied in any beat. Public Netlify site doing a live Whop check: not implied. The first film's MAJOR #1 (c_bag showing $147 after the give) no longer applies, because c_bag and c_funded are no longer used.
