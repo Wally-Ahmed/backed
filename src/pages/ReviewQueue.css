@@ -1,0 +1,29 @@
+.bk-review { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--bk-space-3); }
+.bk-review-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bk-space-2) var(--bk-space-3); }
+.bk-review-title h1 { margin: 0; }
+.bk-review .bk-l4-lede { margin: 0; }
+.bk-review-item { display: flex; flex-direction: column; gap: var(--bk-space-4); }
+.bk-review-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--bk-space-2); }
+.bk-review-head h2 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+
+.bk-review-checklist { border: 1px solid var(--bk-line); border-radius: var(--bk-radius-md); padding: var(--bk-space-2) var(--bk-space-3) var(--bk-space-3); margin: 0; min-width: 0; }
+.bk-review-checklist legend { font-weight: 700; padding: 0 var(--bk-space-1); }
+.bk-review-check { display: flex; align-items: flex-start; gap: var(--bk-space-3); min-height: 44px; padding: var(--bk-space-1) 0; }
+.bk-review-check input { width: 22px; height: 22px; margin: 11px 0 0; flex: 0 0 auto; accent-color: var(--bk-forest-700); cursor: pointer; }
+.bk-review-check label { display: flex; flex-direction: column; justify-content: center; min-height: 44px; flex: 1; cursor: pointer; min-width: 0; }
+.bk-review-check input:focus-visible { outline: 3px solid var(--bk-gold-500); outline-offset: 2px; }
+.bk-review-hint { font-size: 0.8rem; }
+.bk-review-hint-ok { color: var(--bk-forest-500); }
+.bk-review-hint-bad { color: var(--bk-danger); }
+
+.bk-review-actions > .bk-btn { flex: 1 1 140px; }
+.bk-review-reject { color: var(--bk-danger); border-color: var(--bk-danger); }
+.bk-review-reject:hover:not(:disabled) { background: var(--bk-danger-bg); }
+.bk-review-approve-hint { margin: calc(-1 * var(--bk-space-2)) 0 0; }
+
+.bk-review-outcome { border-radius: var(--bk-radius-md); padding: var(--bk-space-3) var(--bk-space-4); background: var(--bk-surface); border: 1px solid var(--bk-line); display: flex; flex-direction: column; gap: var(--bk-space-2); }
+.bk-review-outcome p { margin: 0; }
+.bk-review-outcome-ok { background: var(--bk-forest-100); border-color: var(--bk-forest-500); }
+.bk-review-dismiss { align-self: flex-start; font: inherit; font-weight: 600; background: none; border: 0; padding: 0; min-height: 44px; color: inherit; text-decoration: underline; cursor: pointer; }
+.bk-review-dismiss:focus-visible { outline: 3px solid var(--bk-gold-500); outline-offset: 2px; }
+.bk-review-empty p { margin: 0 0 var(--bk-space-2); }
