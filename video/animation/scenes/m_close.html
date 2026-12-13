@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>m_close</title>
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  .head { left: 160px; top: 140px; width: 1600px; }
+  .col { top: 270px; width: 780px; height: 430px; padding: 32px 44px; }
+  .prop { left: 160px; top: 718px; width: 1600px; height: 92px; padding: 0 44px; display: flex; align-items: center; gap: 28px; }
+  .prop .item { font-size: 34px; }
+  .prop .item i { background: var(--bk-ink-soft); }
+  .pill-line { background: #fff; color: var(--bk-ink-soft); border: 2px solid var(--bk-line); }
+  .col.real { left: 160px; }
+  .col.sim { left: 980px; background: #fbf8ee; }
+  .items { margin-top: 26px; display: flex; flex-direction: column; gap: 22px; }
+  .item { display: flex; gap: 20px; align-items: flex-start; font-size: 34px; line-height: 1.25; color: var(--bk-ink); }
+  .item i { flex: none; width: 16px; height: 16px; border-radius: 50%; margin-top: 13px; background: var(--bk-forest-500); }
+  .sim .item i { background: var(--bk-gold-500); }
+  .end { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 80% at 50% 35%, #1b4430 0%, var(--bk-forest-900) 70%); }
+  .end-inner { position: absolute; left: 0; right: 0; top: 190px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .brand { display: flex; align-items: center; gap: 40px; }
+  .brand .mark { width: 150px; height: 150px; font-size: 92px; box-shadow: inset 0 0 0 6px var(--bk-forest-900), 0 0 0 6px var(--bk-gold-500); }
+  .brand .wordmark { font-size: 150px; line-height: 1; color: #fff; }
+  .tagline { font-size: 54px; margin-top: 18px; }
+  .url { margin-top: 64px; font-size: 52px; font-weight: 650; color: #fff; letter-spacing: 0.005em; }
+  .urllabel { margin-top: 10px; font-size: 34px; color: #cfe0d5; }
+  .event { margin-top: 34px; font-size: 34px; font-weight: 700; color: var(--bk-gold-500); letter-spacing: 0.04em; }
+  .disc { position: absolute; left: 0; right: 0; top: 806px; text-align: center; font-size: 26px; color: #9fb8a8; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1 class="abs display head" id="head"></h1>
+  <div class="abs card col real" id="real"><span class="pill pill-forest" id="pReal">Real</span><div class="items" id="realItems"></div></div>
+  <div class="abs card col sim" id="sim"><span class="pill pill-gold" id="pSim">Simulated</span><div class="items" id="simItems"></div></div>
+  <div class="abs card prop" id="prop"><span class="pill pill-line" id="pProp">Proposed</span><div id="propItems" style="display:flex;flex-direction:column;gap:8px"></div></div>
+  <div class="end" id="end">
+    <div class="end-inner">
+      <div class="brand" id="brand"><span class="mark">B</span><span class="wordmark">Backed</span></div>
+      <div class="tagline" id="tag"><span class="tagline">give where you live</span></div>
+      <div class="url" id="url"></div>
+      <div class="urllabel" id="urllabel"></div>
+      <div class="event" id="event"></div>
+    </div>
+    <div class="disc" id="disc"></div>
+  </div>
+</div>
+<script src="../lib/timeline.js"></script>
+<script>
+(function () {
+  const T = BK.text({
+    headline: 'What is real, what is simulated',
+    real: [
+      'Bilt sign-in (Member MCP): verified once on localhost, not shown',
+      'Bilt staging checkout, test card: verified once, not shown',
+      'Whop access check: live',
+    ],
+    simulated: [
+      'Campaigns, sponsors, points: fictional or simulated',
+      'Giving: simulated, no points move',
+    ],
+    proposed: ['Settlement and payouts: proposed, to confirm with Bilt'],
+    labels: ['Real', 'Simulated', 'Proposed'],
+    url: 'backed-bilt.netlify.app',
+    url_label: 'Public demo, demo mode',
+    event: 'eeg/hack @ Bilt HQ',
+    disclosure: 'Narration: AI-generated voice.',
+  });
+  const $ = BK.qs;
+  $('#head').textContent = T.headline;
+  const fill = (sel, arr) => arr.forEach((s) => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML = '<i></i><span></span>';
+    d.querySelector('span').textContent = s;
+    $(sel).appendChild(d);
+  });
+  fill('#realItems', T.real);
+  fill('#simItems', T.simulated);
+  fill('#propItems', T.proposed || []);
+  ['#pReal', '#pSim', '#pProp'].forEach((sel, i) => { if (T.labels && T.labels[i]) $(sel).textContent = T.labels[i]; });
+  $('#url').textContent = T.url;
+  $('#urllabel').textContent = T.url_label;
+  $('#event').textContent = T.event;
+  $('#disc').textContent = T.disclosure;
+
+  // cues follow narration b14: simulated 2.0-7.1 s, real 7.4-12.3 s, proposed 12.6-15.8 s, "Public demo ... url" 16.2-21.1 s
+  const S = BK.Scene({ duration: 22.6, tailWeight: 1 });
+  S.to('#head', 0.2, 0.6, { opacity: [0, 1], y: [18, 0] });
+  S.to('#real', 0.55, 0.6, { opacity: [0, 1], y: [24, 0] });
+  S.to('#sim', 0.7, 0.6, { opacity: [0, 1], y: [24, 0] });
+  S.stagger(BK.qsa('#simItems .item'), 2.1, 0.5, 0.9, { opacity: [0, 1], x: [-12, 0] });
+  S.stagger(BK.qsa('#realItems .item'), 7.5, 0.5, 1.4, { opacity: [0, 1], x: [-12, 0] });
+  S.to('#prop', 12.6, 0.6, { opacity: [0, 1], y: [16, 0] });
+  S.event(0.55, 'real and simulated columns');
+  S.event(2.1, 'simulated items');
+  S.event(7.5, 'real items');
+  S.event(12.6, 'proposed: settlement and payouts');
+
+  // end card
+  S.to('#end', 15.95, 0.7, { opacity: [0, 1] }, 'inout');
+  S.to('#brand', 16.3, 0.7, { opacity: [0, 1], y: [18, 0] });
+  S.to('#tag', 16.55, 0.6, { opacity: [0, 1] });
+  S.to('#url', 16.8, 0.6, { opacity: [0, 1], y: [12, 0] });
+  S.to('#urllabel', 16.9, 0.6, { opacity: [0, 1] });
+  S.to('#event', 17.05, 0.6, { opacity: [0, 1] });
+  S.to('#disc', 17.25, 0.6, { opacity: [0, 1] });
+  S.event(15.95, 'end card');
+  S.event(16.8, 'url: ' + T.url);
+  S.mount();
+})();
+</script>
+</body>
+</html>

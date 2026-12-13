@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>m_before</title>
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  .head { left: 160px; top: 140px; width: 1040px; }
+  .source { left: 160px; top: 318px; }
+  .blk { position: absolute; width: 124px; height: 84px; border-radius: 12px; background: #e3e6d8; border: 2px solid #d3d8c4; }
+  .blk.mine { background: var(--bk-forest-900); border-color: var(--bk-forest-900); }
+  .blk .gold { position: absolute; inset: -2px; border-radius: 12px; background: var(--bk-gold-500); box-shadow: 0 0 0 8px rgba(212, 162, 42, 0.28), 0 0 60px rgba(212, 162, 42, 0.55); }
+  .ring { position: absolute; border-radius: 18px; border: 4px dashed var(--bk-gold-600); }
+  .nd { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: var(--bk-gold-500); box-shadow: inset 0 0 0 4px var(--bk-forest-900); }
+  .l1 { left: 1300px; top: 760px; width: 460px; font-size: 34px; line-height: 1.25; color: var(--bk-ink); }
+  .l2 { left: 160px; top: 760px; width: 900px; font-size: 34px; line-height: 1.25; font-weight: 700; color: var(--bk-forest-900); }
+  .brand { left: 1180px; top: 470px; display: flex; align-items: center; gap: 34px; }
+  .brand .mark { width: 128px; height: 128px; font-size: 76px; }
+  .brand .wordmark { font-size: 112px; line-height: 1; color: var(--bk-forest-900); }
+  .brand .tagline { font-size: 44px; color: var(--bk-gold-700); margin-top: 8px; }
+  svg { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <h1 class="abs display head" id="head"></h1>
+  <p class="abs label-plain source" id="source"></p>
+  <div id="blocks"></div>
+  <div class="ring" id="ring"></div>
+  <svg width="1920" height="1080" id="svg"></svg>
+  <div class="nd" id="d0"></div><div class="nd" id="d1"></div><div class="nd" id="d2"></div>
+  <p class="abs l1" id="l1"></p>
+  <p class="abs l2" id="l2"></p>
+  <div class="abs brand" id="brand">
+    <span class="mark">B</span>
+    <div><div class="wordmark">Backed</div><div class="tagline" id="tag">give where you live</div></div>
+  </div>
+</div>
+<script src="../lib/timeline.js"></script>
+<script>
+(function () {
+  const T = BK.text({
+    headline: 'More than 1 million Bilt Points in about five weeks',
+    labels: ['Given to three national nonprofits', 'Nothing for your own block'],
+    source_line: 'Source: Bilt Rewards newsroom, "The First Million"',
+  });
+  const $ = BK.qs;
+  $('#head').textContent = T.headline;
+  $('#source').textContent = T.source_line;
+  $('#l1').textContent = T.labels[0] || '';
+  $('#l2').textContent = T.labels[1] || '';
+
+  // neighborhood: 6 x 3 blocks
+  const GX = 160, GY = 430, CW = 148, RH = 108;
+  const blocks = [];
+  const MINE = { c: 2, r: 1 };
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+    const b = document.createElement('div');
+    b.className = 'blk' + (c === MINE.c && r === MINE.r ? ' mine' : '');
+    b.style.left = GX + c * CW + 'px';
+    b.style.top = GY + r * RH + 'px';
+    if (b.classList.contains('mine')) { const g = document.createElement('div'); g.className = 'gold'; g.id = 'gold'; b.appendChild(g); }
+    $('#blocks').appendChild(b);
+    blocks.push(b);
+  }
+  const mx = GX + MINE.c * CW, my = GY + MINE.r * RH;
+  const ring = $('#ring');
+  Object.assign(ring.style, { left: mx - 14 + 'px', top: my - 14 + 'px', width: 124 + 28 + 'px', height: 84 + 28 + 'px' });
+
+  // three far-away dots + lines from the neighborhood
+  const dots = [{ x: 1640, y: 470 }, { x: 1720, y: 580 }, { x: 1610, y: 680 }];
+  const sx = GX + 6 * CW - 24, sy = GY + 150;
+  const NS = 'http://www.w3.org/2000/svg';
+  const paths = dots.map((d, i) => {
+    $('#d' + i).style.left = d.x - 22 + 'px';
+    $('#d' + i).style.top = d.y - 22 + 'px';
+    const p = document.createElementNS(NS, 'path');
+    const c1x = sx + 220, c2x = d.x - 260;
+    p.setAttribute('d', `M ${sx} ${sy} C ${c1x} ${sy}, ${c2x} ${d.y}, ${d.x - 26} ${d.y}`);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', '#b8861b');
+    p.setAttribute('stroke-width', '4');
+    p.setAttribute('stroke-linecap', 'round');
+    $('#svg').appendChild(p);
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = len + ' ' + len;
+    p.dataset.len = len;
+    return p;
+  });
+
+  // cues follow narration b01: sentence 1 0-5.9 s, 2: 6.3-8.7 s, 3 ("nothing ... own block"): 9.05-11.5 s
+  const S = BK.Scene({ duration: 12.2, tailWeight: 1 });
+  S.to('#head', 0.2, 0.6, { opacity: [0, 1], y: [18, 0] })
+   .to('#source', 0.55, 0.5, { opacity: [0, 1] });
+  S.event(0.2, 'headline: 1 million points in about five weeks');
+  S.stagger(blocks, 1.4, 0.5, 0.04, { opacity: [0, 1], y: [14, 0] });
+  paths.forEach((p, i) => S.to(p, 4.0 + i * 0.1, 0.8, { dash: [+p.dataset.len, 0], opacity: [1, 1] }, 'inout'));
+  [0, 1, 2].forEach((i) => S.to('#d' + i, 4.6 + i * 0.08, 0.45, { opacity: [0, 1], scale: [0.6, 1] }));
+  S.to('#l1', 4.9, 0.55, { opacity: [0, 1], y: [12, 0] });
+  S.event(4.0, 'three national nonprofits');
+
+  // gap: nothing for your own block
+  S.to(paths, 9.0, 0.5, { opacity: [1, 0.3] }, 'lin');
+  S.to(['#d0', '#d1', '#d2'], 9.0, 0.5, { opacity: [1, 0.45] }, 'lin');
+  S.to('#ring', 9.05, 0.5, { opacity: [0, 1], scale: [1.08, 1] });
+  S.to('#l2', 9.2, 0.55, { opacity: [0, 1], y: [12, 0] });
+  S.event(9.05, 'nothing for your own block');
+
+  // Backed arrives at the very end, the block lights up (the gap label stays)
+  S.to([...paths], 10.95, 0.35, { opacity: [0.3, 0] }, 'lin');
+  S.to(['#d0', '#d1', '#d2', '#l1'], 10.95, 0.35, { opacity: [null, 0] }, 'lin');
+  S.to('#gold', 11.0, 0.5, { opacity: [0, 1] });
+  S.to('#brand', 11.05, 0.6, { opacity: [0, 1], x: [-24, 0] });
+  S.to('#tag', 11.25, 0.5, { opacity: [0, 1] });
+  S.event(11.0, 'Backed arrives, the block lights up');
+  S.mount();
+})();
+</script>
+</body>
+</html>

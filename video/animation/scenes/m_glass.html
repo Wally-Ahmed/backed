@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>m_glass</title>
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  .kicker { left: 160px; top: 120px; }
+  .head { left: 160px; top: 160px; width: 1600px; }
+  .lane { position: absolute; left: 160px; width: 1600px; height: 250px; border-radius: 24px; }
+  .lane.sw { top: 276px; background: rgba(255, 255, 255, 0.55); border: 2px solid var(--bk-line); }
+  .lane.pp { top: 542px; background: rgba(247, 236, 201, 0.55); border: 2px solid rgba(184, 134, 27, 0.35); }
+  .lane-label { position: absolute; left: 36px; top: 16px; display: flex; align-items: center; gap: 16px; font-size: 34px; color: var(--bk-ink); white-space: nowrap; }
+  .lane-label i { width: 16px; height: 16px; border-radius: 4px; background: var(--bk-forest-500); flex: none; }
+  .lane.pp .lane-label i { border-radius: 50%; background: var(--bk-gold-500); }
+  .step { position: absolute; padding: 18px 24px; }
+  .lane.pp .lane-label { top: auto; bottom: 16px; }
+  .nrow { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .step .n { font-size: 26px; font-weight: 700; letter-spacing: 0.08em; color: var(--bk-gold-700); }
+  .step .t { font-size: 34px; line-height: 1.22; color: var(--bk-forest-900); font-weight: 600; margin-top: 2px; }
+  .checks { display: flex; gap: 10px; }
+  .ck { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 2px dashed rgba(138, 100, 16, 0.5); }
+  .ck b { position: absolute; inset: -2px; border-radius: 50%; background: var(--bk-forest-700); display: grid; place-items: center; }
+  .ck b::after { content: ''; width: 12px; height: 7px; border-left: 3px solid var(--bk-gold-500); border-bottom: 3px solid var(--bk-gold-500); transform: translateY(-2px) rotate(-45deg); }
+  .foot { left: 160px; top: 806px; width: 1600px; }
+  svg { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <p class="abs label kicker">Behind the glass</p>
+  <h1 class="abs display head" id="head"></h1>
+  <div class="lane sw" id="laneSw"><div class="lane-label"><i></i><span id="swLabel"></span></div></div>
+  <div class="lane pp" id="lanePp"><div class="lane-label"><i></i><span id="ppLabel"></span></div></div>
+  <svg width="1920" height="1080" id="svg"></svg>
+  <div id="token" style="position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:var(--bk-gold-500);box-shadow:inset 0 0 0 4px var(--bk-forest-900),0 4px 10px rgba(18,48,31,.25);z-index:5;opacity:0"></div>
+  <div id="steps"></div>
+  <p class="abs label-plain foot" id="foot"></p>
+</div>
+<script src="../lib/timeline.js"></script>
+<script>
+(function () {
+  const T = BK.text({
+    headline: 'Software and people, in one service',
+    software_label: 'Software: campaign page, points, match math',
+    people_label: 'People: review every campaign, pair a local sponsor',
+    flow: ['Member starts a campaign', 'Backed reviews it: six checks', 'Local sponsor paired', 'Neighbors back it'],
+    footnote: 'Review and sponsor pairing are part of the service design.',
+  });
+  const $ = BK.qs;
+  $('#head').textContent = T.headline;
+  $('#swLabel').textContent = T.software_label;
+  $('#ppLabel').textContent = T.people_label;
+  $('#foot').textContent = T.footnote;
+
+  // lanes: step 1 software, 2 and 3 people, 4 software
+  const laneOf = ['sw', 'pp', 'pp', 'sw'];
+  const geo = [
+    { x: 200, y: 276 + 66, w: 400 },
+    { x: 640, y: 542 + 18, w: 470 },
+    { x: 1160, y: 542 + 18, w: 330 },
+    { x: 1480, y: 276 + 66, w: 260 },
+  ];
+  const steps = T.flow.slice(0, 4).map((txt, i) => {
+    const d = document.createElement('div');
+    d.className = 'card step';
+    Object.assign(d.style, { left: geo[i].x + 'px', top: geo[i].y + 'px', width: geo[i].w + 'px' });
+    d.innerHTML = `<div class="nrow"><span class="n">${String(i + 1).padStart(2, '0')}</span></div><div class="t">${BK.esc(txt)}</div>`;
+    if (i === 1) {
+      const c = document.createElement('div');
+      c.className = 'checks';
+      for (let k = 0; k < 6; k++) c.insertAdjacentHTML('beforeend', '<span class="ck"><b></b></span>');
+      d.querySelector('.nrow').appendChild(c);
+    }
+    $('#steps').appendChild(d);
+    return d;
+  });
+  // equal card heights
+  const hMax = Math.max(...steps.map((d) => d.offsetHeight));
+  steps.forEach((d) => { d.style.height = hMax + 'px'; });
+
+  // connectors: 1 bottom -> 2 left, 2 right -> 3 left, 3 right -> 4 bottom
+  const box = (d) => ({ l: d.offsetLeft, t: d.offsetTop, r: d.offsetLeft + d.offsetWidth, b: d.offsetTop + d.offsetHeight, cx: d.offsetLeft + d.offsetWidth / 2, cy: d.offsetTop + d.offsetHeight / 2 });
+  const [b1, b2, b3, b4] = steps.map(box);
+  const defs = [
+    `M ${b1.cx} ${b1.b + 8} C ${b1.cx} ${b2.cy}, ${b1.cx} ${b2.cy}, ${b2.l - 12} ${b2.cy}`,
+    `M ${b2.r + 12} ${b2.cy} L ${b3.l - 12} ${b3.cy}`,
+    `M ${b3.r + 12} ${b3.cy} C ${b4.cx} ${b3.cy}, ${b4.cx} ${b3.cy}, ${b4.cx} ${b4.b + 8}`,
+  ];
+  const NS = 'http://www.w3.org/2000/svg';
+  const conns = defs.map((dstr) => {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', dstr);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', '#2f7a52');
+    p.setAttribute('stroke-width', '4');
+    p.setAttribute('stroke-linecap', 'round');
+    $('#svg').appendChild(p);
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = len + ' ' + len;
+    p.dataset.len = len;
+    return p;
+  });
+
+  // cues follow narration b04: "people, not screens" 0-2.75 s, "Software runs ..." 3.1-5.9 s,
+  // "By design, Backed reviews every campaign ... pairs it with a local sponsor" 6.3-12.0 s
+  const S = BK.Scene({ duration: 12.5, tailWeight: 1 });
+  S.to('.kicker', 0.2, 0.5, { opacity: [0, 1], y: [12, 0] })
+   .to('#head', 0.28, 0.6, { opacity: [0, 1], y: [18, 0] });
+  S.to('#lanePp', 1.0, 0.6, { opacity: [0, 1], y: [20, 0] });
+  S.to('#laneSw', 3.1, 0.6, { opacity: [0, 1], y: [20, 0] });
+  S.event(1.0, 'people lane');
+  S.event(3.1, 'software lane');
+
+  const stepIn = (i, t) => S.to(steps[i], t, 0.55, { opacity: [0, 1], y: [16, 0] });
+  // a gold token (the campaign) rides the head of each connector as it draws
+  const tok = $('#token');
+  const connIn = (i, t) => {
+    const p = conns[i], len = +p.dataset.len;
+    S.to(p, t, 0.6, { dash: [len, 0] }, 'inout');
+    S.custom(t, 0.6, (e) => {
+      const pt = p.getPointAtLength(len * e);
+      tok.style.transform = `translate(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px)`;
+    }, 'inout');
+    S.to(tok, t - 0.05, 0.15, { opacity: [0, 1] }, 'lin');
+    S.to(tok, t + 0.6, 0.2, { opacity: [1, 0] }, 'lin');
+  };
+  stepIn(0, 4.3); S.event(4.3, T.flow[0]);
+  connIn(0, 6.3);
+  stepIn(1, 6.8); S.event(6.8, T.flow[1]);
+  const marks = Array.from(steps[1].querySelectorAll('.ck b'));
+  S.stagger(marks, 7.3, 0.35, 0.25, { opacity: [0, 1], scale: [0.6, 1] });
+  S.event(7.3, 'six checks ticked one by one');
+  S.to('#foot', 9.1, 0.6, { opacity: [0, 1] });
+  connIn(1, 9.9);
+  stepIn(2, 10.4); S.event(10.4, T.flow[2]);
+  connIn(2, 11.0);
+  stepIn(3, 11.5); S.event(11.5, T.flow[3]);
+  S.mount();
+})();
+</script>
+</body>
+</html>

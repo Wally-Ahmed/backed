@@ -1,0 +1,54 @@
+/* Shared stage for the Backed motion scenes. Tokens copied from src/styles/tokens.css. */
+:root {
+  --bk-forest-900: #12301f;
+  --bk-forest-700: #1e4d33;
+  --bk-forest-500: #2f7a52;
+  --bk-forest-100: #dcebe1;
+  --bk-gold-700: #8a6410;
+  --bk-gold-600: #b8861b;
+  --bk-gold-500: #d4a22a;
+  --bk-gold-100: #f7ecc9;
+  --bk-paper: #f3f4ec;
+  --bk-paper-deep: #e8ebdf;
+  --bk-surface: #ffffff;
+  --bk-ink: #1b2a22;
+  --bk-ink-soft: #55655b;
+  --bk-line: #d9ddcc;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --shadow: 0 2px 4px rgba(18, 48, 31, 0.06), 0 18px 40px rgba(18, 48, 31, 0.10);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bk-paper); }
+body { font-family: var(--sans); color: var(--bk-ink); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.stage {
+  position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  background: radial-gradient(ellipse 120% 90% at 70% 10%, #f8f8f1 0%, var(--bk-paper) 55%, #eceee3 100%);
+}
+.abs { position: absolute; }
+p { margin: 0; }
+/* Type: display serif 68 px, body sans 38 px, label 26 px. */
+.display { font-family: var(--serif); font-weight: 700; font-size: 68px; line-height: 1.08; letter-spacing: -0.015em; color: var(--bk-forest-900); margin: 0; }
+.body { font-size: 38px; line-height: 1.3; color: var(--bk-ink); margin: 0; }
+.label { font-size: 26px; line-height: 1.3; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bk-gold-700); margin: 0; }
+.label-plain { font-size: 26px; line-height: 1.35; color: var(--bk-ink-soft); margin: 0; }
+.serifnum { font-family: var(--serif); font-weight: 700; color: var(--bk-forest-900); letter-spacing: -0.01em; }
+.card { background: var(--bk-surface); border: 1px solid var(--bk-line); border-radius: 22px; box-shadow: var(--shadow); }
+.pill {
+  display: inline-flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; border-radius: 999px; padding: 10px 24px; white-space: nowrap;
+}
+.pill-gold { background: var(--bk-gold-100); color: #6b4d07; border: 2px solid rgba(184, 134, 27, 0.45); }
+.pill-forest { background: var(--bk-forest-100); color: var(--bk-forest-900); }
+.pill-dark { background: var(--bk-forest-900); color: #fff; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: currentColor; display: inline-block; }
+/* top-right scene tag (outside the reserved top-left badge zone) */
+.tag-tr { position: absolute; top: 56px; right: 96px; }
+/* Brand mark, same construction as .bk-brand-mark in the app */
+.mark {
+  display: inline-grid; place-items: center; border-radius: 50%; background: var(--bk-gold-500); color: var(--bk-forest-900);
+  font-family: var(--serif); font-weight: 700;
+  box-shadow: inset 0 0 0 5px var(--bk-forest-900), 0 0 0 5px var(--bk-gold-500);
+}
+.wordmark { font-family: var(--serif); font-weight: 700; letter-spacing: -0.015em; }
+.tagline { font-family: var(--serif); font-style: italic; color: var(--bk-gold-500); }
