@@ -103,6 +103,87 @@ describe('adapter selection', () => {
     }
   });
 
+  // The three staging URLs printed in the Checkout spec (docs/bilt/SPEC-NOTES.md section A).
+  // Written out here on purpose, not taken from the harness: this is the allowlist under test.
+  const SPEC_STAGING = {
+    BILT_TOKEN_URL: 'https://staging.biltrewards.com/realms/enterprise-partner/protocol/openid-connect/token',
+    BILT_API_BASE_URL: 'https://staging.partnerapi.biltrewards.com',
+    BILT_CHECKOUT_HOST: 'https://staging.biltrewards.com',
+  };
+  const specEnv = (patch: Record<string, string> = {}) => ({ ...stagingValues(), ...SPEC_STAGING, ...patch });
+
+  it('turns staging on for the three staging URLs in the spec', () => {
+    const env = specEnv();
+    expect(biltConfigDetails(env)).toEqual([]);
+    expect(getBiltAdapter(env).mode).toBe('staging');
+    expect(biltInfo(env)).toEqual({ mode: 'staging', label: STAGING_LABEL });
+  });
+
+  it('accepts the staging hosts in mixed case, with a trailing slash, or with the default port', () => {
+    const variants: Array<Record<string, string>> = [
+      { BILT_TOKEN_URL: 'HTTPS://Staging.BiltRewards.COM/realms/enterprise-partner/protocol/openid-connect/token' },
+      { BILT_API_BASE_URL: 'https://STAGING.PartnerApi.biltrewards.com/' },
+      { BILT_CHECKOUT_HOST: 'https://Staging.Biltrewards.Com' },
+      { BILT_CHECKOUT_HOST: '  https://staging.biltrewards.com:443/  ' },
+    ];
+    for (const patch of variants) {
+      const env = specEnv(patch);
+      expect(biltConfigDetails(env)).toEqual([]);
+      expect(getBiltAdapter(env).mode).toBe('staging');
+    }
+  });
+
+  it.each([
+    // trailing-dot hosts (the same machines to DNS, but not the hosts the spec prints)
+    ['BILT_TOKEN_URL', 'https://staging.biltrewards.com./realms/enterprise-partner/protocol/openid-connect/token'],
+    ['BILT_TOKEN_URL', 'https://www.bilt.com./realms/enterprise-partner/protocol/openid-connect/token'],
+    ['BILT_API_BASE_URL', 'https://staging.partnerapi.biltrewards.com.'],
+    ['BILT_API_BASE_URL', 'https://partnerapi.biltrewards.com.'],
+    ['BILT_CHECKOUT_HOST', 'https://staging.biltrewards.com.'],
+    // unrelated hosts, and look-alikes
+    ['BILT_TOKEN_URL', 'https://example.com/realms/enterprise-partner/protocol/openid-connect/token'],
+    ['BILT_API_BASE_URL', 'https://example.com'],
+    ['BILT_CHECKOUT_HOST', 'https://example.com'],
+    ['BILT_CHECKOUT_HOST', 'https://staging.biltrewards.com.evil.example'],
+    ['BILT_API_BASE_URL', 'https://evil-staging.partnerapi.biltrewards.com'],
+    ['BILT_CHECKOUT_HOST', 'https://biltrewards.com'],
+    // a staging host, but the wrong one for this variable
+    ['BILT_API_BASE_URL', 'https://staging.biltrewards.com'],
+    ['BILT_TOKEN_URL', 'https://staging.partnerapi.biltrewards.com/realms/enterprise-partner/protocol/openid-connect/token'],
+    ['BILT_CHECKOUT_HOST', 'https://staging.partnerapi.biltrewards.com'],
+    ['BILT_API_BASE_URL', 'https://api.staging.biltrewards.com'],
+    // a port
+    ['BILT_TOKEN_URL', 'https://staging.biltrewards.com:8443/realms/enterprise-partner/protocol/openid-connect/token'],
+    ['BILT_API_BASE_URL', 'https://staging.partnerapi.biltrewards.com:444'],
+    ['BILT_CHECKOUT_HOST', 'https://staging.biltrewards.com:80'],
+    // userinfo: the real host is what follows the @
+    ['BILT_TOKEN_URL', 'https://staging.biltrewards.com@evil.example/realms/enterprise-partner/protocol/openid-connect/token'],
+    ['BILT_API_BASE_URL', 'https://staging.partnerapi.biltrewards.com@evil.example'],
+    ['BILT_CHECKOUT_HOST', 'https://staging.biltrewards.com@evil.example'],
+    ['BILT_CHECKOUT_HOST', 'https://user:pass@staging.biltrewards.com'],
+    // not https
+    ['BILT_CHECKOUT_HOST', 'http://staging.biltrewards.com'],
+    ['BILT_API_BASE_URL', 'staging.partnerapi.biltrewards.com'],
+  ])('stays the stub and names %s for %s', (name, value) => {
+    const env = specEnv({ [name]: value });
+    const adapter = getBiltAdapter(env);
+    expect(adapter.mode).toBe('stub');
+    expect(adapter.label).toBe(STUB_LABEL); // never "no real charge" for a host that is not Bilt staging
+    expect(biltInfo(env)).toEqual({ mode: 'stub', label: STUB_LABEL });
+    expect(biltWebhookEnabled({ ...env, BILT_WEBHOOK_PUBLIC_KEY: makeWebhookKeys().publicKey })).toBe(false);
+    expect(biltConfigProblems(env)).toEqual([name]);
+    expect(JSON.stringify(biltConfigDetails(env))).not.toContain(value);
+  });
+
+  it('says why: not https, a production host, or not the staging host', () => {
+    const why = (patch: Record<string, string>) => biltConfigDetails(specEnv(patch));
+    expect(why({ BILT_CHECKOUT_HOST: 'https://example.com' })).toEqual([{ name: 'BILT_CHECKOUT_HOST', problem: 'not_staging_host' }]);
+    expect(why({ BILT_CHECKOUT_HOST: 'https://staging.biltrewards.com.' })).toEqual([{ name: 'BILT_CHECKOUT_HOST', problem: 'not_staging_host' }]);
+    expect(why({ BILT_CHECKOUT_HOST: 'https://staging.biltrewards.com:8443' })).toEqual([{ name: 'BILT_CHECKOUT_HOST', problem: 'not_staging_host' }]);
+    expect(why({ BILT_CHECKOUT_HOST: 'https://www.bilt.com' })).toEqual([{ name: 'BILT_CHECKOUT_HOST', problem: 'production_host' }]);
+    expect(why({ BILT_CHECKOUT_HOST: 'https://staging.biltrewards.com@evil.example' })).toEqual([{ name: 'BILT_CHECKOUT_HOST', problem: 'not_https_url' }]);
+  });
+
   it('enables the webhook receiver only in staging with a verification key', () => {
     const key = makeWebhookKeys().publicKey;
     expect(biltWebhookEnabled({})).toBe(false);
@@ -112,8 +193,14 @@ describe('adapter selection', () => {
     expect(biltWebhookEnabled({ ...stagingValues({ BILT_WEBHOOK_PUBLIC_KEY: key }), BILT_CLIENT_SECRET: '' })).toBe(false);
   });
 
-  it('gates the bilt-stub endpoint on stub mode', () => {
-    expect(stubEndpointEnabled('stub')).toBe(true);
+  it('gates the bilt-stub endpoint: every action in stub mode, only signin in staging', () => {
+    for (const action of [undefined, 'signin', 'complete-checkout', 'cancel-checkout', 'anything']) {
+      expect(stubEndpointEnabled('stub', action)).toBe(true);
+    }
+    expect(stubEndpointEnabled('staging', 'signin')).toBe(true);
+    for (const action of [undefined, null, '', 'complete-checkout', 'cancel-checkout', 'anything', 'SIGNIN', ' signin', ['signin'], { action: 'signin' }, true]) {
+      expect(stubEndpointEnabled('staging', action)).toBe(false);
+    }
     expect(stubEndpointEnabled('staging')).toBe(false);
   });
 });

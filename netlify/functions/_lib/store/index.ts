@@ -237,7 +237,11 @@ function enqueue<T>(sessionId: string, task: () => Promise<T>): Promise<T> {
 /**
  * Load the session document (or seed it), run `fn`, save the state it returns, return its result.
  * Calls for one session run one after another. If `fn` throws, nothing is saved.
- * A missing, corrupt or wrong-version document is replaced by a fresh seed.
+ * A missing, corrupt or wrong-version document is read as a fresh seed. That seed is saved
+ * only once `fn` changes it: a read of a session id nobody has used writes nothing (on a
+ * public deploy that would be one write per random id), and the first real change writes the
+ * whole document. Until then every read builds the same seed again (same numbers; `seededAt`
+ * and the seeded `endsAt` values follow the time of the read).
  */
 export function withState<T>(
   sessionId: string,
@@ -249,11 +253,14 @@ export function withState<T>(
     const raw = await store.get(key);
     const loaded = parseState(raw);
     const state = loaded ?? seedState(new Date());
+    // What "unchanged" is measured against: the stored document, or the fresh seed when there
+    // is no usable one. Taken before `fn` runs, because `fn` may change the state in place.
+    const before = loaded === null ? JSON.stringify(state) : raw;
     const out = await fn(state);
     if (!out || !isDemoState(out.state)) throw new Error('withState: fn must return { state, result } with a valid state');
     // Compare serialised documents, so a change made in place is saved too, and a pure read writes nothing.
     const nextRaw = JSON.stringify(out.state);
-    if (loaded === null || nextRaw !== raw) await store.set(key, nextRaw);
+    if (nextRaw !== before) await store.set(key, nextRaw);
     return out.result;
   });
 }

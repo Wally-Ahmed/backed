@@ -172,18 +172,98 @@ describe('getStore selection', () => {
 });
 
 describe('withState', () => {
-  it('seeds a new session once and keeps it', async () => {
+  /** Everything in a state except the clock-based values of a seed (`seededAt`, each `endsAt`). */
+  const numbers = (state: DemoState) => ({ ...state, seededAt: '', campaigns: state.campaigns.map((c) => ({ ...c, endsAt: '' })) });
+
+  it('a read of a new session returns the seed and writes nothing', async () => {
     const store = slowStore(1);
     setStoreForTests(store);
     const first = await read('session-one');
     expect(first.campaigns).toHaveLength(6);
+    expect(first.campaigns[0].pointsRaised).toBe(34300);
     expect(first.member).toBeNull();
-    expect(store.sets).toBe(1); // the fresh seed is saved
+    expect(store.sets).toBe(0); // a fresh seed that nobody changed is not saved
+    expect(await store.get(sessionKey('session-one'))).toBeNull();
+
+    // Seeded in memory but never written: the next read is the same seed again.
+    const again = await read('session-one');
+    expect(numbers(again)).toEqual(numbers(first));
+    expect(store.sets).toBe(0);
+
+    // Many different new ids: still nothing written.
+    for (let i = 0; i < 5; i += 1) await read(`session-random-${i}`);
+    expect(store.sets).toBe(0);
+  });
+
+  it('the first real change of a new session writes the full document once, and it is kept', async () => {
+    const store = slowStore(1);
+    setStoreForTests(store);
+    await read('session-one');
+    await connect('session-one');
+    expect(store.sets).toBe(1);
+    const saved = JSON.parse((await store.get(sessionKey('session-one'))) as string) as DemoState;
+    expect(saved.version).toBe(1);
+    expect(saved.campaigns).toHaveLength(6);
+    expect(saved.member?.id).toBe('demo-member');
+
+    const first = await read('session-one');
     const again = await read('session-one');
     expect(again.seededAt).toBe(first.seededAt);
     expect(again).toEqual(first);
+    expect(again).toEqual(saved);
     expect(store.sets).toBe(1); // a pure read writes nothing
-    expect(JSON.parse((await store.get(sessionKey('session-one'))) as string).version).toBe(1);
+  });
+
+  it('a donate on a new session writes once and the next read sees it', async () => {
+    const store = slowStore(1);
+    setStoreForTests(store);
+    const raised = await withState('session-new', (state) => {
+      const out = donate({ ...state, member: stubMember() }, { campaignId: PANTRY, memberId: 'demo-member', points: 100, idempotencyKey: key(1) }, new Date());
+      return { state: out.state, result: out.campaign.pointsRaised };
+    });
+    expect(raised).toBe(34400);
+    expect(store.sets).toBe(1);
+    const after = await read('session-new');
+    expect(after.campaigns[0].pointsRaised).toBe(34400);
+    expect(after.donations).toHaveLength(1);
+    expect(after.member?.pointsBalance).toBe(12300);
+    expect(store.sets).toBe(1);
+  });
+
+  it('a change made in place to a fresh seed is saved', async () => {
+    const store = slowStore(1);
+    setStoreForTests(store);
+    await withState('session-new', (state) => {
+      state.auth.pendingState = 'nonce-1';
+      return { state, result: null };
+    });
+    expect(store.sets).toBe(1);
+    expect((await read('session-new')).auth.pendingState).toBe('nonce-1');
+  });
+
+  it('overlapping first writes of a new session both land', async () => {
+    const store = slowStore();
+    setStoreForTests(store);
+    await Promise.all([
+      withState('session-new', (state) => ({ state: { ...state, member: stubMember() }, result: null })),
+      withState('session-new', (state) => ({ state: { ...state, auth: { ...state.auth, returnTo: '/second' } }, result: null })),
+      read('session-new'),
+    ]);
+    const after = await read('session-new');
+    expect(after.member?.id).toBe('demo-member');
+    expect(after.auth.returnTo).toBe('/second');
+    expect(store.sets).toBe(2);
+  });
+
+  it('a new session whose function throws writes nothing', async () => {
+    const store = slowStore(1);
+    setStoreForTests(store);
+    await expect(
+      withState('session-new', () => {
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expect(store.sets).toBe(0);
   });
 
   it('saves the state the function returns and returns its result', async () => {
@@ -288,18 +368,31 @@ describe('withState', () => {
     expect((await read('session-one')).auth.pendingState).toBe('nonce-1');
   });
 
-  it('replaces a corrupt or wrong-version document with a fresh seed', async () => {
-    const store = createMemoryStore();
+  it('reads a corrupt or wrong-version document as a fresh seed, and replaces it at the next change', async () => {
+    const inner = createMemoryStore();
+    let sets = 0;
+    const store: Store = { get: (k) => inner.get(k), set: (k, v) => ((sets += 1), inner.set(k, v)), delete: (k) => inner.delete(k) };
     setStoreForTests(store);
     const bad = ['{not json', '"a string"', 'null', '[]', JSON.stringify({ version: 2, campaigns: [] }), JSON.stringify({ version: 1, campaigns: 'x' })];
     for (const [i, doc] of bad.entries()) {
       const id = `session-bad-${i}`;
-      await store.set(sessionKey(id), doc);
+      await inner.set(sessionKey(id), doc);
       const state = await read(id);
       expect(state.version).toBe(1);
       expect(state.campaigns).toHaveLength(6);
       expect(state.campaigns[0].pointsRaised).toBe(34300);
-      expect(JSON.parse((await store.get(sessionKey(id))) as string).campaigns).toHaveLength(6); // the seed was written back
+      expect(state.member).toBeNull();
+      expect(sets).toBe(0); // a read never writes, even over a bad document
+
+      await connect(id); // the next change replaces the bad document with a full, valid one
+      expect(sets).toBe(1);
+      const saved = JSON.parse((await inner.get(sessionKey(id))) as string) as DemoState;
+      expect(saved.version).toBe(1);
+      expect(saved.campaigns).toHaveLength(6);
+      expect(saved.campaigns[0].pointsRaised).toBe(34300);
+      expect(saved.member?.id).toBe('demo-member');
+      expect(await read(id)).toEqual(saved);
+      sets = 0;
     }
   });
 });

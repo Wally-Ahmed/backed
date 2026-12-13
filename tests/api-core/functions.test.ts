@@ -338,6 +338,53 @@ describe('create and review', () => {
   });
 });
 
+describe('a new session id', () => {
+  function countingStore(): Store & { sets: string[] } {
+    const inner = createMemoryStore();
+    const sets: string[] = [];
+    return { sets, get: (k) => inner.get(k), set: (k, v) => (sets.push(k), inner.set(k, v)), delete: (k) => inner.delete(k) };
+  }
+
+  it('reading campaigns, the review queue or a refused donation writes nothing to the store', async () => {
+    const store = countingStore();
+    setStoreForTests(store);
+    for (let i = 0; i < 4; i += 1) {
+      const session = `brand-new-session-${i}`;
+      const list = await call(campaignsHandler, { session });
+      expect(list.status).toBe(200);
+      expect(list.body.campaigns).toHaveLength(6);
+      expect(pantryOf(list.body.campaigns).pointsRaised).toBe(34300);
+      expect((await call(campaignsHandler, { session, query: `?id=${PANTRY}` })).status).toBe(200);
+      expect((await call(reviewHandler, { session })).body.queue).toEqual([]);
+      expect((await call(donateHandler, { method: 'POST', session, body: donateBody(100) })).status).toBe(401);
+    }
+    expect(store.sets).toEqual([]);
+  });
+
+  it('the first change writes the document once, and the next read sees it', async () => {
+    const store = countingStore();
+    setStoreForTests(store);
+    await call(campaignsHandler);
+    await connect();
+    expect(store.sets).toEqual([`session/${SESSION}`]);
+    const given = await call(donateHandler, { method: 'POST', body: donateBody(100) });
+    expect(given.status).toBe(200);
+    expect(store.sets).toHaveLength(2);
+    const list = await call(campaignsHandler);
+    expect(pantryOf(list.body.campaigns).pointsRaised).toBe(34400);
+    expect(list.body.member.pointsBalance).toBe(12300);
+    expect(store.sets).toHaveLength(2);
+  });
+
+  it('reset-demo still writes the fresh seed', async () => {
+    const store = countingStore();
+    setStoreForTests(store);
+    expect((await call(resetHandler, { method: 'POST' })).status).toBe(200);
+    expect(store.sets).toEqual([`session/${SESSION}`]);
+    expect(JSON.parse((await store.get(`session/${SESSION}`)) as string).campaigns).toHaveLength(6);
+  });
+});
+
 describe('reset-demo', () => {
   it('restores the seed numbers and disconnects the member', async () => {
     await connect();

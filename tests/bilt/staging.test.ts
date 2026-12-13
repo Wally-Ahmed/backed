@@ -235,7 +235,8 @@ describe('staging: create checkout session', () => {
           currency: 'USD',
         },
       ],
-      redirectOverrides: { paymentSuccess: returnUrl, sessionCancel: returnUrl },
+      // All three pages the spec defines (checkout-sdk.yml:2783-2795), the same return URL for each.
+      redirectOverrides: { paymentSuccess: returnUrl, sessionExpired: returnUrl, sessionCancel: returnUrl },
     });
   });
 
@@ -273,7 +274,7 @@ describe('staging: create checkout session', () => {
       createCtx({ origin: 'http://127.0.0.1:5283', returnUrl: `http://127.0.0.1:5283/campaign/x?checkout=${CHECKOUT_ID}` }),
     );
     const url = `https://backed-demo.invalid/campaign/x?checkout=${CHECKOUT_ID}`;
-    expect(JSON.parse(bilt.apiCalls()[0].body).redirectOverrides).toEqual({ paymentSuccess: url, sessionCancel: url });
+    expect(JSON.parse(bilt.apiCalls()[0].body).redirectOverrides).toEqual({ paymentSuccess: url, sessionExpired: url, sessionCancel: url });
   });
 
   it('omits the redirect overrides when our URL does not fit the spec pattern', async () => {
@@ -284,6 +285,8 @@ describe('staging: create checkout session', () => {
     }
     for (const call of bilt.apiCalls()) {
       expect(Object.keys(JSON.parse(call.body)).sort()).toEqual(['integratorCustomerId', 'lineItems', 'orderId']);
+      expect(call.body).not.toContain('redirectOverrides');
+      expect(call.body).not.toContain('sessionExpired');
     }
   });
 

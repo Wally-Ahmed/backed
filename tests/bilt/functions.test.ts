@@ -7,6 +7,8 @@ import callbackHandler from '../../netlify/functions/bilt-oauth-callback';
 import startHandler from '../../netlify/functions/bilt-oauth-start';
 import stubHandler from '../../netlify/functions/bilt-stub';
 import webhookHandler from '../../netlify/functions/bilt-webhook';
+import donateHandler from '../../netlify/functions/donate';
+import resetHandler from '../../netlify/functions/reset-demo';
 import { withState } from '../../netlify/functions/_lib/store/index';
 import type { Campaign, DemoState } from '../../shared/types';
 import {
@@ -139,6 +141,8 @@ describe('sign-in (demo stub)', () => {
     const res = await callback(`${OTHER_SESSION}.${'a'.repeat(32)}`);
     expect(res.headers.get('location')).toBe('/?bilt=error&reason=state_mismatch');
     expect((await readState(OTHER_SESSION)).member).toBeNull();
+    // No header is needed to reach the callback, so a made-up session id must not cost a store write.
+    expect(currentStore.writes).toEqual([]);
   });
 
   it('a callback without code=stub fails, uses up the nonce and connects nobody', async () => {
@@ -212,6 +216,72 @@ describe('sign-in (demo stub)', () => {
     expect(gone.body).toEqual({ member: null, bilt: { mode: 'stub', label: STUB_LABEL } });
     expect((await readState()).member).toBeNull();
     expect((await call(memberHandler, { method: 'POST' })).status).toBe(405);
+  });
+});
+
+describe('the demo balance across disconnect and reconnect', () => {
+  const give = (points: number, key: string, campaignId = PANTRY) =>
+    call(donateHandler, { method: 'POST', body: { campaignId, points, idempotencyKey: key } });
+  const disconnect = () => call(memberHandler, { method: 'DELETE' });
+  const member = async () => (await call(memberHandler)).body.member;
+
+  it('donate, disconnect, reconnect: the balance and the shown field are unchanged', async () => {
+    await signIn();
+    expect((await give(1000, 'reconnect-key-0001')).body.member).toMatchObject({ pointsBalance: 11400, fieldValue: '11,400 pts' });
+
+    expect((await disconnect()).body.member).toBeNull();
+    await signIn();
+    expect(await member()).toEqual({ ...DEMO_MEMBER, pointsBalance: 11400, fieldValue: '11,400 pts' });
+
+    // Again, with a second donation to another campaign: the balance follows the whole ledger.
+    expect((await give(400, 'reconnect-key-0002', NO_OFFER)).body.member.pointsBalance).toBe(11000);
+    await disconnect();
+    await signIn();
+    expect(await member()).toEqual({ ...DEMO_MEMBER, pointsBalance: 11000, fieldValue: '11,000 pts' });
+    expect((await readState()).member).toEqual({ ...DEMO_MEMBER, pointsBalance: 11000, fieldValue: '11,000 pts' });
+
+    // Reconnecting gives nothing back, so the points cannot be given twice.
+    const tooMuch = await give(11001, 'reconnect-key-0003', NO_OFFER);
+    expect(tooMuch.status).toBe(400);
+    expect(tooMuch.body.error.code).toBe('INSUFFICIENT_POINTS');
+  });
+
+  it('connecting again without disconnecting does not restore the balance either', async () => {
+    await signIn();
+    await give(1000, 'reconnect-key-0001');
+    await signIn();
+    expect(await member()).toMatchObject({ pointsBalance: 11400, fieldValue: '11,400 pts' });
+  });
+
+  it('a number sent by the browser is ignored', async () => {
+    await signIn();
+    await give(1000, 'reconnect-key-0001');
+    await disconnect();
+    const { state } = await start('/');
+    await call(callbackHandler, { session: null, query: `?code=stub&state=${encodeURIComponent(state)}&pointsBalance=99999&balance=99999` });
+    expect(await member()).toMatchObject({ pointsBalance: 11400, fieldValue: '11,400 pts' });
+  });
+
+  it('only Reset demo restores 12,400', async () => {
+    await signIn();
+    await give(1000, 'reconnect-key-0001');
+    expect((await call(resetHandler, { method: 'POST' })).body.member).toBeNull();
+    await signIn();
+    expect(await member()).toEqual(DEMO_MEMBER);
+    expect((await readState()).donations).toEqual([]);
+  });
+
+  it('holds in staging mode too, where sign-in is the same demo stub', async () => {
+    useStagingEnv();
+    const connect = async () => {
+      const { state } = await start('/');
+      await callback(state);
+    };
+    await connect();
+    await give(1400, 'reconnect-key-0001');
+    await disconnect();
+    await connect();
+    expect(await member()).toMatchObject({ pointsBalance: 11000, fieldValue: '11,000 pts' });
   });
 });
 
@@ -394,33 +464,80 @@ describe('staging mode', () => {
     return { ...mock, accessToken, launchCode, apiCalls: () => mock.calls.filter((c) => c.url !== TOKEN_URL) };
   }
 
-  /** In staging the demo page action is closed, so the test drives the callback directly. */
+  /** Sign-in is the demo stub in staging too: start, the demo page action, then the callback. */
   async function stagingSignIn(session = SESSION) {
     const { res, state } = await start(`/campaign/${PANTRY}`, session);
     expect(res.body.mode).toBe('staging');
-    const done = await callback(state);
+    const stub = await call(stubHandler, { method: 'POST', session, body: { action: 'signin', state } });
+    expect(stub.status).toBe(200);
+    const url = new URL(stub.body.url);
+    expect(url.origin + url.pathname).toBe(`${ORIGIN}/.netlify/functions/bilt-oauth-callback`);
+    const done = await call(callbackHandler, { session: null, query: url.search });
+    expect(done.status).toBe(302);
     expect(done.headers.get('location')).toBe(`/campaign/${PANTRY}?bilt=connected`);
   }
 
-  it('bilt-stub is 404 for every action, and cannot fake a payment', async () => {
+  it('Connect finishes from the demo sign-in page: start, bilt-stub signin, then the callback connect the member', async () => {
+    useStagingEnv();
+    biltMock();
+    expect((await call(memberHandler)).body).toEqual({ member: null, bilt: { mode: 'staging', label: STAGING_LABEL } });
+
+    const { res, state } = await start(`/campaign/${PANTRY}`);
+    expect(res.body.mode).toBe('staging');
+    expect(new URL(res.body.url).pathname).toBe('/demo/bilt-signin');
+
+    const stub = await call(stubHandler, { method: 'POST', body: { action: 'signin', state } });
+    expect(stub.status).toBe(200);
+    expect(stub.body).toEqual({ url: `${ORIGIN}/.netlify/functions/bilt-oauth-callback?code=stub&state=${encodeURIComponent(state)}` });
+    expect((await readState()).member).toBeNull(); // the page action connects nobody by itself
+
+    const done = await call(callbackHandler, { session: null, query: new URL(stub.body.url).search });
+    expect(done.headers.get('location')).toBe(`/campaign/${PANTRY}?bilt=connected`);
+    expect((await call(memberHandler)).body).toEqual({ member: DEMO_MEMBER, bilt: { mode: 'staging', label: STAGING_LABEL } });
+    expect((await readState()).auth.serverOnly?.integratorCustomerId).toMatch(/^backed_[0-9a-f]{32}$/);
+  });
+
+  it('the signin action keeps its checks in staging: only this session’s own pending state, POST only, a session header', async () => {
+    useStagingEnv();
+    const mine = await start('/');
+    const theirs = await start('/', OTHER_SESSION);
+    for (const state of [theirs.state, `${SESSION}.${'0'.repeat(32)}`, 'garbage', `${OTHER_SESSION}.${mine.state.split('.')[1]}`]) {
+      const res = await call(stubHandler, { method: 'POST', body: { action: 'signin', state } });
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('BAD_STATE');
+    }
+    expect((await call(stubHandler, { method: 'POST', body: { action: 'signin' } })).status).toBe(400);
+    expect((await call(stubHandler, { method: 'POST', session: null, body: { action: 'signin', state: mine.state } })).status).toBe(400);
+    // Anything that is not a readable POST naming `signin` does not exist in staging.
+    expect((await call(stubHandler, { method: 'GET' })).status).toBe(404);
+    expect((await call(stubHandler, { method: 'POST', rawBody: '{not json' })).status).toBe(404);
+    expect((await call(stubHandler, { method: 'POST', rawBody: '["signin"]' })).status).toBe(404);
+    expect((await call(stubHandler, { method: 'POST' })).status).toBe(404);
+    expect((await call(stubHandler, { method: 'POST', body: { action: ['signin'] } })).status).toBe(404);
+    expect((await call(stubHandler, { method: 'POST', body: { action: 'SIGNIN', state: mine.state } })).status).toBe(404);
+    expect((await readState()).member).toBeNull();
+  });
+
+  it('bilt-stub complete-checkout and cancel-checkout are still 404, and cannot fake a payment', async () => {
     // A stub-mode checkout exists from before the switch.
     await signIn();
     const { body } = await createCheckout();
-    const pending = await start('/');
 
     useStagingEnv();
     biltMock();
     for (const payload of [
       { action: 'complete-checkout', checkoutId: body.checkoutId },
       { action: 'cancel-checkout', checkoutId: body.checkoutId },
-      { action: 'signin', state: pending.state },
+      { action: 'complete-checkout', checkoutId: body.checkoutId, state: (await start('/')).state },
       { action: 'anything' },
+      {},
     ]) {
       const res = await call(stubHandler, { method: 'POST', body: payload });
       expect(res.status).toBe(404);
       expect(res.body.error.code).toBe('NOT_FOUND');
     }
     expect((await call(stubHandler, { method: 'POST', session: null, body: {} })).status).toBe(404);
+    expect((await call(stubHandler, { method: 'POST', session: null, body: { action: 'complete-checkout', checkoutId: body.checkoutId } })).status).toBe(404);
     const state = await readState();
     expect(state.checkouts[0].stubOutcome).toBeUndefined();
 
@@ -462,7 +579,7 @@ describe('staging mode', () => {
       { integratorSkuId: `backed-bag-${PANTRY}`, title: '$12 holiday grocery bag', lineItemType: 'PRODUCT', quantity: 1, unitPriceCents: 1200, amountCents: 1200, currency: 'USD' },
     ]);
     const returnUrl = `${ORIGIN}/campaign/${PANTRY}?checkout=${res.body.checkoutId}`;
-    expect(sent.redirectOverrides).toEqual({ paymentSuccess: returnUrl, sessionCancel: returnUrl });
+    expect(sent.redirectOverrides).toEqual({ paymentSuccess: returnUrl, sessionExpired: returnUrl, sessionCancel: returnUrl });
 
     expect(state.checkouts[0]).toMatchObject({ id: res.body.checkoutId, status: 'pending', credited: false, mode: 'staging', providerRef: TEST_SESSION_ID, amountCents: 1200 });
 

@@ -32,14 +32,15 @@ export function stubCheckoutStatus(checkout: Checkout): Checkout['status'] {
 }
 
 /**
- * Gate for the `bilt-stub` function: every action answers 404 unless the
- * checkout adapter is the stub (BUILD-PLAN.md HTTP API table). This is the one
- * place to change if the `signin` action must also work in staging mode, where
- * sign-in is still this stub flow (Addendum 1 item 1): add an `action`
- * parameter and return true for 'signin'.
+ * Gate for the `bilt-stub` function.
+ * - Stub mode: every action exists.
+ * - Staging: only `signin`, because sign-in is this same stub flow in both
+ *   modes (BUILD-PLAN.md Addendum 1 item 1) and the app's sign-in page calls
+ *   it. `complete-checkout` and `cancel-checkout` stand in for Bilt's hosted
+ *   page, which is real in staging, so there they do not exist (404).
  */
-export function stubEndpointEnabled(mode: BiltMode): boolean {
-  return mode === 'stub';
+export function stubEndpointEnabled(mode: BiltMode, action?: unknown): boolean {
+  return mode === 'stub' || action === 'signin';
 }
 
 export function createStubAdapter(): BiltAdapter {

@@ -6,6 +6,7 @@
 import { getBiltAdapter } from './_lib/bilt/adapter';
 import { methodNotAllowed, redirectTo } from './_lib/bilt/fn';
 import { constantTimeEqual, parseSignInState, safeReturnTo, withQuery } from './_lib/bilt/util';
+import { memberWithLedgerBalance } from './_lib/core/index';
 import { withState } from './_lib/store/index';
 
 type Reason = 'bad_state' | 'state_mismatch' | 'signin_failed' | 'server_error';
@@ -47,10 +48,12 @@ export default async function handler(req: Request): Promise<Response> {
     }
 
     // 3. Save the member; server-only values stay under `auth` (never sent to the browser).
+    //    The shown balance comes from this session's ledger, not from the sign-in alone, so
+    //    connecting again does not give back points that were already given.
     await withState(parsed.sessionId, (state) => ({
       state: {
         ...state,
-        member: signedIn.member,
+        member: memberWithLedgerBalance(state, signedIn.member),
         auth: signedIn.serverOnly ? { ...state.auth, serverOnly: { ...signedIn.serverOnly } } : state.auth,
       },
       result: null,

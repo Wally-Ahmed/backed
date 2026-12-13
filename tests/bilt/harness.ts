@@ -1,6 +1,8 @@
 // Shared test harness for the Bilt suites. No network: the global fetch and the
-// Bilt-layer fetch both throw unless a test installs a mock. Hosts are
-// `.invalid`; client values are random per run; nothing here is a real secret.
+// Bilt-layer fetch both throw unless a test installs a mock. The staging URLs
+// are the public ones printed in the Checkout spec (the only hosts that turn
+// staging on); they are only ever handed to the mock. Client values are random
+// per run; nothing here is a real secret.
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { setBiltFetchForTests, setBiltTimeoutForTests } from '../../netlify/functions/_lib/bilt/http';
@@ -16,9 +18,9 @@ export const SESSION = 'bilt-test-session-0001';
 export const OTHER_SESSION = 'bilt-test-session-0002';
 export const PANTRY = 'christopher-street-pantry';
 
-export const TOKEN_URL = 'https://auth.bilt.invalid/realms/test/protocol/openid-connect/token';
-export const API_BASE = 'https://partner.bilt.invalid';
-export const CHECKOUT_HOST = 'https://pay.bilt.invalid';
+export const TOKEN_URL = 'https://staging.biltrewards.com/realms/enterprise-partner/protocol/openid-connect/token';
+export const API_BASE = 'https://staging.partnerapi.biltrewards.com';
+export const CHECKOUT_HOST = 'https://staging.biltrewards.com';
 export const SESSIONS_URL = `${API_BASE}/partner/checkout/v1/checkout-sessions`;
 
 const BILT_VARS = [

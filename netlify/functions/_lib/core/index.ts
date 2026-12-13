@@ -9,7 +9,8 @@
 //  4. A repeated idempotency key returns the first result and changes nothing.
 //  5. `pointsRaised` never exceeds `goalPoints`; reaching the goal sets `funded`.
 //  6. A bag purchase is credited at most once per checkout, only when its stored status is `paid`.
-//  7. Goal is 1 to 50,000 points; category is one of three; a campaign ends 30 days after approval.
+//  7. Goal is 1 to 50,000 points; category is one of three; a campaign ends 30 days after approval
+//     and takes no points after its end date.
 //  8. Points only leave the member's own shown balance and go to the campaign total.
 import { randomUUID } from 'node:crypto';
 import { seedCampaigns } from '../../../../shared/seed';
@@ -116,6 +117,20 @@ export function findCheckout(state: DemoState, id: string): Checkout | undefined
   return state.checkouts.find((c) => c.id === id);
 }
 
+/**
+ * The member to store when a sign-in connects it. A shown points balance is not taken as
+ * given: it is the sign-in's starting balance minus every point this member id has already
+ * given in this session's ledger, rendered the way `donate` renders it. So disconnecting and
+ * connecting again never gives points back (rule 8); only a reset, which empties the ledger,
+ * restores the starting balance. A member without a numeric balance is returned unchanged.
+ */
+export function memberWithLedgerBalance(state: DemoState, member: Member): Member {
+  if (typeof member.pointsBalance !== 'number') return member;
+  const given = state.donations.reduce((sum, d) => (d.memberId === member.id ? sum + d.points : sum), 0);
+  const pointsBalance = Math.max(0, member.pointsBalance - given);
+  return { ...member, pointsBalance, fieldValue: formatPoints(pointsBalance) };
+}
+
 // ---------------------------------------------------------------- donate
 
 export function donate(
@@ -176,6 +191,11 @@ export function donate(
   const remaining = campaign.goalPoints - campaign.pointsRaised;
   if (remaining <= 0) {
     throw new DomainError('CAMPAIGN_FUNDED', 'This campaign has reached its goal and is not taking more points.', 409);
+  }
+  // Rule 7: a campaign takes points only until its end date. (A replay of an earlier
+  // donation was already answered above, so it still gets its first result.)
+  if (now.getTime() > new Date(campaign.endsAt).getTime()) {
+    throw new DomainError('CAMPAIGN_ENDED', 'This campaign has ended.', 409);
   }
 
   // Rule 8. The balance check uses the points asked for; the deduction uses the points given.

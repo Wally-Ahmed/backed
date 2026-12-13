@@ -252,9 +252,10 @@ export function createStagingAdapter(env: BiltEnv = process.env): BiltAdapter {
         ],
       };
       const redirect = redirectUrlFor(env, ctx.origin, ctx.returnUrl);
-      // paymentSuccess / sessionCancel (checkout-sdk.yml:2783-2795). Bilt adds
+      // paymentSuccess / sessionExpired / sessionCancel (checkout-sdk.yml:2783-2795),
+      // all to the same return page, which asks the server what happened. Bilt adds
       // `sessionId` (and its own `orderId`) to the query (:499-501).
-      if (redirect) body.redirectOverrides = { paymentSuccess: redirect, sessionCancel: redirect };
+      if (redirect) body.redirectOverrides = { paymentSuccess: redirect, sessionExpired: redirect, sessionCancel: redirect };
 
       const res = await authorized('create checkout session', cfg, `${cfg.apiBase}${SESSIONS_PATH}`, (token) => ({
         method: 'POST',

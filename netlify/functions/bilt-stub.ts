@@ -1,6 +1,9 @@
 // POST bilt-stub { action, state? , checkoutId? }
-// Stands in for Bilt's hosted pages in the demo. 404 unless the adapter is the
-// stub. It never credits anything: `complete-checkout` only records the outcome
+// Stands in for Bilt's pages in the demo. `signin` works in both modes, because
+// sign-in is the demo stub in both. `complete-checkout` and `cancel-checkout`
+// stand in for Bilt's hosted checkout page, so they exist only when the adapter
+// is the stub: in staging they, and anything that is not `signin`, answer 404.
+// It never credits anything: `complete-checkout` only records the outcome
 // the stub adapter will report, and `bilt-checkout-verify` does the crediting.
 import type { BiltStubResponse } from '../../shared/types';
 import { getBiltAdapter } from './_lib/bilt/adapter';
@@ -15,10 +18,17 @@ const badState = () => new DomainError('BAD_STATE', 'This sign-in link is not va
 
 export default async function handler(req: Request): Promise<Response> {
   try {
-    if (!stubEndpointEnabled(getBiltAdapter().mode)) return notFound();
+    const mode = getBiltAdapter().mode;
+    let input: Record<string, unknown> | null = null;
+    if (!stubEndpointEnabled(mode)) {
+      // Staging: the action decides, so the body is read before the gate. Whatever
+      // is not a readable POST naming `signin` is 404, as if the endpoint were absent.
+      input = req.method === 'POST' ? await readObject(req).catch(() => null) : null;
+      if (!input || !stubEndpointEnabled(mode, input.action)) return notFound();
+    }
     const sessionId = sessionIdFrom(req);
     if (req.method !== 'POST') return methodNotAllowed(['POST']);
-    const input = await readObject(req);
+    input ??= await readObject(req);
     const action = input.action;
 
     if (action === 'signin') {

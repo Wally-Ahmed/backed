@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { donate, publicCampaigns, seedState } from '../../netlify/functions/_lib/core/index';
+import { donate, memberWithLedgerBalance, publicCampaigns, seedState } from '../../netlify/functions/_lib/core/index';
 import type { DemoState } from '../../shared/types';
-import { campaignOf, catchErr, connectedState, deepFreeze, FRIDGE, key, LATER, NOW, PANTRY, ROBOTICS, SHELTER, stubMember } from './helpers';
+import { campaignOf, catchErr, connectedState, DAY_MS, deepFreeze, FRIDGE, key, LATER, NOW, PANTRY, ROBOTICS, SHELTER, stubMember } from './helpers';
 
 const give = (state: DemoState, campaignId: string, points: number, k: string, memberId = 'demo-member') =>
   donate(state, { campaignId, memberId, points, idempotencyKey: k }, LATER);
@@ -262,6 +262,58 @@ describe('donate: refusals', () => {
   });
 });
 
+describe('donate: campaign end date', () => {
+  const endOf = (state: DemoState, id: string) => new Date(campaignOf(state, id).endsAt).getTime();
+  const at = (state: DemoState, ms: number, k: string, points = 100) =>
+    donate(state, { campaignId: PANTRY, memberId: 'demo-member', points, idempotencyKey: k }, new Date(ms));
+
+  it('a donation one second after endsAt is refused and changes nothing', () => {
+    const s = connectedState();
+    const err = catchErr(() => at(s, endOf(s, PANTRY) + 1000, key(1)));
+    expect(err.code).toBe('CAMPAIGN_ENDED');
+    expect(err.status).toBe(409);
+    expect(err.message).toBe('This campaign has ended.');
+    expect(err.name).toBe('DomainError');
+    // deep-frozen input: nothing was changed, and nothing was recorded
+    expect(campaignOf(s, PANTRY).pointsRaised).toBe(34300);
+    expect(campaignOf(s, PANTRY).supporterCount).toBe(49);
+    expect(campaignOf(s, PANTRY).sponsor?.matchUsedCents).toBe(14700);
+    expect(s.donations).toEqual([]);
+    expect(s.sponsorContributions).toEqual([]);
+    expect(s.member?.pointsBalance).toBe(12400);
+  });
+
+  it('a donation one second before endsAt, and at endsAt exactly, is accepted', () => {
+    const s = connectedState();
+    const before = at(s, endOf(s, PANTRY) - 1000, key(1));
+    expect(before.donation.points).toBe(100);
+    expect(before.campaign.pointsRaised).toBe(34400);
+    const exact = at(s, endOf(s, PANTRY), key(2));
+    expect(exact.campaign.pointsRaised).toBe(34400);
+  });
+
+  it('a replay after the end returns the first result and changes nothing', () => {
+    const s = connectedState();
+    const first = at(s, endOf(s, PANTRY) - 1000, key(1));
+    const s1 = deepFreeze(first.state);
+    const replay = at(s1, endOf(s, PANTRY) + 1000, key(1), 1400);
+    expect(replay.state).toBe(s1);
+    expect(replay.donation).toEqual(first.donation);
+    expect(replay.match).toEqual(first.match);
+    // a new key after the end is still refused
+    expect(catchErr(() => at(s1, endOf(s, PANTRY) + 1000, key(2))).code).toBe('CAMPAIGN_ENDED');
+  });
+
+  it('a funded or unapproved campaign past its end keeps its own refusal', () => {
+    const s = seedState(NOW);
+    s.member = stubMember();
+    const late = new Date(endOf(s, SHELTER) + 400 * DAY_MS);
+    expect(catchErr(() => donate(s, { campaignId: SHELTER, memberId: 'demo-member', points: 100, idempotencyKey: key(1) }, late)).code).toBe('CAMPAIGN_FUNDED');
+    campaignOf(s, ROBOTICS).status = 'pending';
+    expect(catchErr(() => donate(s, { campaignId: ROBOTICS, memberId: 'demo-member', points: 100, idempotencyKey: key(2) }, late)).code).toBe('CAMPAIGN_NOT_APPROVED');
+  });
+});
+
 describe('donate: member balance', () => {
   it('reduces the balance by the points given and re-renders fieldValue', () => {
     const out = give(connectedState(), ROBOTICS, 1400, key(1));
@@ -286,5 +338,31 @@ describe('donate: member balance', () => {
     expect(after - before).toBe(2900);
     expect(s.member?.pointsBalance).toBe(12400 - 2900);
     expect(s.donations.reduce((sum, d) => sum + d.points, 0)).toBe(2900);
+  });
+});
+
+describe('memberWithLedgerBalance', () => {
+  it('is the starting balance minus what this member id has given in this ledger', () => {
+    const fresh = connectedState();
+    expect(memberWithLedgerBalance(fresh, stubMember())).toEqual(stubMember());
+    let s = give(fresh, PANTRY, 1000, key(1)).state;
+    s = give(s, ROBOTICS, 400, key(2)).state;
+    s = give(s, ROBOTICS, 250, key(3), 'someone-else').state; // another member id does not count
+    expect(memberWithLedgerBalance(deepFreeze(s), stubMember())).toEqual(stubMember({ pointsBalance: 11000, fieldValue: '11,000 pts' }));
+  });
+
+  it('counts the points given, not the points asked for, and never goes below zero', () => {
+    const s = seedState(NOW);
+    s.member = stubMember();
+    campaignOf(s, ROBOTICS).pointsRaised = 11500; // 500 left
+    const out = give(s, ROBOTICS, 1400, key(1)); // clamped to 500
+    expect(memberWithLedgerBalance(out.state, stubMember()).pointsBalance).toBe(11900);
+    expect(memberWithLedgerBalance(out.state, stubMember({ pointsBalance: 100 }))).toMatchObject({ pointsBalance: 0, fieldValue: '0 pts' });
+  });
+
+  it('leaves a member without a numeric balance alone', () => {
+    const s = give(connectedState(), PANTRY, 1000, key(1)).state;
+    const member = stubMember({ pointsBalance: undefined, fieldValue: 'Gold' });
+    expect(memberWithLedgerBalance(s, member)).toBe(member);
   });
 });
