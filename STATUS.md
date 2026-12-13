@@ -1,6 +1,6 @@
 # Backed: build status
 
-Updated Sun 12/13, 2:56 AM.
+Updated Sun 12/13, about 4:00 AM (Whop gate added).
 
 ## What works (checked)
 
@@ -42,6 +42,14 @@ After these fixes the simulator path was clicked again in a real browser at abou
 - `.env` values are set and checked by name only (`npm run env:set`, `npm run env:check`), and the dev server loads `.env`.
 
 The simulator stays the labeled fallback and the default (`npm run dev`).
+
+## Whop: Backed Partners gate (branch whop-gate, about 4:00 AM)
+
+- The Sponsor view is gated by one server-side Whop access check (`whop-access` function). Non-members see a $29/mo "Backed Partners" upsell with the Whop checkout link; members see the calculator. See docs/WHOP.md.
+- Fail open: with no `WHOP_API_KEY` the calculator shows as before. A Whop error, timeout or bad key also leaves it open.
+- Demo: `/sponsor?whop=demo` (no key) shows the upsell labeled "Whop sandbox/demo", and "Simulate membership" unlocks the calculator. Both were clicked in a real browser on localhost:5274.
+- Key path: checked on localhost:5274 with a deliberately fake key. The upsell and checkout link show, and the real Whop API answered 401, so the gate opened. Not run with a real key yet (none exists).
+- Checks: typecheck clean, 473 tests pass (24 new), build passes.
 
 ## Open review items (minor, not fixed)
 

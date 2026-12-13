@@ -93,8 +93,25 @@ Names only. See `.env.example`. None are needed for the simulator. Never read or
 - `BILT_MEMBER_SIGNIN`: set to `mcp` to turn on the live Member MCP sign-in. `npm run dev:bilt` sets it and the port.
 - `BILT_MCP_MEMBER_TOOL`, `BILT_MCP_DEBUG`, `BILT_MCP_SCOPE`, `BILT_MCP_RESOURCE`: optional Member MCP settings. See `.env.example`.
 - `BILT_INTEGRATOR_CUSTOMER_ID`: optional customer id Bilt already knows. Normally unset: each demo session makes its own random guest id.
+- `WHOP_API_KEY`: server-only Whop API key. Unset = the Backed Partners gate is off and the calculator is open. See docs/WHOP.md.
+- `WHOP_PRODUCT_ID`: optional; the product the access check runs against. Default `prod_2PCORG3flyaME` (Backed Partners).
+- `WHOP_PLAN_ID`: optional; the $29/mo plan. Default `plan_tD1dEZgxhF9bG`, so the checkout link is `https://whop.com/checkout/plan_tD1dEZgxhF9bG`.
+- `WHOP_CHECKOUT_URL`, `WHOP_API_BASE_URL`: optional overrides (https on whop.com only).
 - `BACKED_STORE`: optional store override: `memory`, `file` or `blobs`.
 - `BACKED_DATA_DIR`: optional folder for the `file` store.
+
+## Whop: Backed Partners (sponsor gate)
+
+The Sponsor view is gated by one server-side Whop access check (`netlify/functions/whop-access.ts`,
+`GET https://api.whop.com/api/v1/users/{user}/access/{WHOP_PRODUCT_ID}` with the API key). A non-member sees a
+"Backed Partners, $29/mo" card with the Whop checkout link and a "Check my membership" box; a member sees the calculator.
+
+- No key: the gate is off and the calculator shows as before (a small "Whop gate off (no key)" note in dev only).
+- Whop error, timeout or a bad key: the calculator stays open. A Whop problem never locks the page.
+- Demo: open `/sponsor?whop=demo` with no key set. The upsell is labeled "Whop sandbox/demo" and "Simulate membership"
+  unlocks the calculator through the same function (`?demo=member`). The server ignores `demo` once a key is set.
+
+Details, what was verified and what is not: docs/WHOP.md.
 
 ## What is verified, mocked, stubbed, assumed
 

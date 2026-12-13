@@ -1,8 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import PageShell from '../components/PageShell';
 import Card from '../components/Card';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import WhopUpsell from '../components/WhopUpsell';
+import { ApiClientError, getWhopAccess } from '../lib/api';
+import { sponsorView, WHOP_DEMO_LABEL, WHOP_PLAN_NAME } from '../../shared/whop';
+import type { WhopClientState } from '../../shared/whop';
 import { DEFAULT_SPONSOR_INPUTS, sponsorImpact } from '../../shared/calculator';
 import type { SponsorInputs } from '../../shared/calculator';
 import './demo/l4-shared.css';
@@ -32,7 +37,59 @@ function pct(fraction: number): string {
 
 const toStrings = (i: SponsorInputs) => Object.fromEntries(Object.entries(i).map(([k, v]) => [k, String(v)])) as Record<Key, string>;
 
+/** The Backed Partners gate state. Any failure here leaves the calculator open. */
+function useWhopGate(demo: boolean) {
+  const [state, setState] = useState<WhopClientState>({ status: 'loading' });
+  const [userInput, setUserInput] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async (q: { user?: string; demo?: 'member' | 'none' }) => {
+    try {
+      const response = await getWhopAccess(q);
+      setState({ status: 'ready', response });
+      setError(null);
+    } catch (err) {
+      if (err instanceof ApiClientError && err.code === 'BAD_WHOP_USER') {
+        setError(err.message);
+        return;
+      }
+      setState({ status: 'failed' });
+    }
+  }, []);
+
+  useEffect(() => {
+    void load(demo ? { demo: 'none' } : {});
+  }, [demo, load]);
+
+  const run = async (q: { user?: string; demo?: 'member' | 'none' }) => {
+    setChecking(true);
+    try {
+      await load(q);
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  return {
+    state,
+    userInput,
+    setUserInput,
+    checking,
+    error,
+    check: () => run({ user: userInput.trim() }),
+    simulate: () => run({ demo: 'member' }),
+  };
+}
+
 export default function SponsorCalculator() {
+  const [params] = useSearchParams();
+  const gate = useWhopGate(params.get('whop') === 'demo');
+  const view = sponsorView(gate.state);
+  const gateResponse = gate.state.status === 'ready' ? gate.state.response : null;
+  const member = gateResponse?.reason === 'member' || gateResponse?.reason === 'demo_member';
+  const gateOffNote = import.meta.env.DEV && gateResponse?.source === 'off';
+
   const [raw, setRaw] = useState<Record<Key, string>>(() => toStrings(DEFAULT_SPONSOR_INPUTS));
 
   const inputs = useMemo(() => {
@@ -66,6 +123,25 @@ export default function SponsorCalculator() {
           itself. These are illustrative assumptions, not real sponsor data.
         </p>
 
+        {view === 'upsell' && gateResponse ? (
+          <WhopUpsell
+            response={gateResponse}
+            userInput={gate.userInput}
+            onUserInput={gate.setUserInput}
+            onCheck={() => void gate.check()}
+            onSimulate={() => void gate.simulate()}
+            checking={gate.checking}
+            error={gate.error}
+          />
+        ) : (
+          <>
+        {member ? (
+          <p className="bk-whop-member" role="status">
+            <Badge tone="gold">{WHOP_PLAN_NAME} member</Badge>
+            {gateResponse?.source === 'demo' ? <Badge tone="dark">{WHOP_DEMO_LABEL}</Badge> : <span className="bk-l4-muted">Checked with Whop</span>}
+          </p>
+        ) : null}
+        {gateOffNote ? <p className="bk-l4-muted bk-whop-dev-note">Whop gate off (no key)</p> : null}
         {/* Phone only: keeps the two key numbers in view while the inputs below are edited. */}
         <div className="bk-sponsor-summary" aria-hidden="true">
           <div>
@@ -175,6 +251,8 @@ export default function SponsorCalculator() {
             </Card>
           </div>
         </div>
+          </>
+        )}
       </div>
     </PageShell>
   );

@@ -50,3 +50,14 @@
 .bk-sponsor-summary-label { font-size: 0.75rem; font-weight: 600; color: var(--bk-ink-soft); }
 .bk-sponsor-summary-value { font-family: var(--bk-font-serif); font-size: 1.2rem; font-weight: 700; color: var(--bk-forest-900); overflow-wrap: anywhere; }
 @media (min-width: 820px) { .bk-sponsor-summary { display: none; } }
+
+/* Backed Partners (Whop) gate */
+.bk-whop-upsell { display: flex; flex-direction: column; gap: var(--bk-space-3); max-width: 62ch; }
+.bk-whop-upsell h2 { margin: 0; }
+.bk-whop-upsell p { margin: 0; }
+.bk-whop-upsell > a.bk-btn { align-self: flex-start; text-decoration: none; }
+.bk-whop-badges { display: flex; flex-wrap: wrap; gap: var(--bk-space-2); }
+.bk-whop-form, .bk-whop-demo { display: flex; flex-direction: column; gap: var(--bk-space-2); align-items: flex-start; }
+.bk-whop-form .bk-field { align-self: stretch; }
+.bk-whop-member { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bk-space-2); margin: 0; }
+.bk-whop-dev-note { margin: 0; font-size: 0.8rem; }
