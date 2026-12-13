@@ -2,7 +2,7 @@
 
 Written Sun 12/13, about 4:00 AM.
 
-Status: built from Whop's docs. The real Whop endpoint has been called once, with a fake key. It is not tested yet with a real key (none exists yet).
+Status: verified live with the real key at about 4:05 AM on localhost:5274, Sun 12/13. The key is Whop's "Read-only" preset (view payments, customers and products). The key is in the git-ignored .env only and was never printed.
 
 ## What it does
 
@@ -29,9 +29,34 @@ Status: built from Whop's docs. The real Whop endpoint has been called once, wit
 
 **Live probe, about 3:53 AM.** We called the endpoint with a deliberately fake key (`/users/whop/access/prod_test1234`). It answered **401**, so the route exists and wants auth. Through our function, that 401 opened the gate as designed ("fail open").
 
+**Live with the real key, about 4:05 AM.**
+
+Whop API, called directly:
+
+| Call | Answer |
+|---|---|
+| `GET /products/prod_2PCORG3flyaME` | 200, "Backed Partners", visibility hidden |
+| `GET /companies/biz_Lry0wvM36dB4fT` | 200; the owner is `wallydev` (`user_H13ETkZ6O4Y74`) |
+| access check, `wallydev` | 200, `{"has_access":true,"access_level":"admin"}` (the owner, not a paying customer) |
+| access check, `whop` (a real user who is not a member) | 200, `{"has_access":false,"access_level":"no_access"}` |
+| access check, a made-up username | 404, "User not found" |
+
+Our `whop-access` function, through the dev server with the key loaded:
+
+| Query | Answer |
+|---|---|
+| (none) | `upsell`, `no_user`, with the real checkout link |
+| `?user=wallydev` | `open`, `member`, `accessLevel: admin` |
+| `?user=whop` | `upsell`, `not_member` |
+| made-up username | `upsell`, `unknown_user` |
+| `?demo=member` | ignored once a key is set: `upsell`, `no_user` |
+
+The checkout link https://whop.com/checkout/plan_tD1dEZgxhF9bG resolves (HTTP 200 after a trailing-slash redirect).
+
 ## Not verified
 
-- **Which key permission the check needs.** The endpoint page lists none. It says only "the caller can reach" the resource. An Account (company) API key from the business that owns the product should qualify, but this is not confirmed. Test it with the real key: a member should get `has_access: true`.
+- **A paying customer** (`access_level: customer`). Only the owner (`admin`) and non-members were checked. Nobody has bought the plan.
+- **The deployed site.** No Netlify env vars are set, so the gate is off there and only `/sponsor?whop=demo` shows it.
 - **Sandbox API host.** We do not know it. `WHOP_API_BASE_URL` can be set to any https whop.com host if needed.
 
 ## Identity (the honest limit)

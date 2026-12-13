@@ -48,8 +48,8 @@ The simulator stays the labeled fallback and the default (`npm run dev`).
 - The Sponsor view is gated by one server-side Whop access check (`whop-access` function). Non-members see a $29/mo "Backed Partners" upsell with the Whop checkout link; members see the calculator. See docs/WHOP.md.
 - Fail open: with no `WHOP_API_KEY` the calculator shows as before. A Whop error, timeout or bad key also leaves it open.
 - Demo: `/sponsor?whop=demo` (no key) shows the upsell labeled "Whop sandbox/demo", and "Simulate membership" unlocks the calculator. Both were clicked in a real browser on localhost:5274.
-- Key path: checked on localhost:5274 with a deliberately fake key. The upsell and checkout link show, and the real Whop API answered 401, so the gate opened. Not run with a real key yet (none exists).
-- Checks: typecheck clean, 473 tests pass (24 new), build passes.
+- Real key (Read-only preset), about 4:05 AM on localhost:5274: the owner `wallydev` unlocks the calculator (`admin`), a real non-member (`whop`) gets the upsell, and an unknown username gets the upsell with "no user". With a fake key, Whop answers 401 and the calculator stays open. Not checked: a paying customer, and the deployed site (no Netlify env vars set). See docs/WHOP.md.
+- Checks: typecheck clean, 473 tests pass (24 new), build passes. While the first answer loads (at most 1.5 s), the page shows the title only, so the paid calculator never flashes.
 
 ## Open review items (minor, not fixed)
 
