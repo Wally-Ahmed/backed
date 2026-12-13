@@ -1,0 +1,36 @@
+{
+  "shots": [
+    {
+      "id": "br1",
+      "beat": "b01",
+      "at": 0.7,
+      "seconds_used": 4,
+      "prompt": "A quiet New York City residential block at dusk, brick walk-ups and brownstone stoops lining both sides of the street, warm light glowing in many apartment windows against a deep blue sky, bare winter trees, a few distant pedestrians walking away from camera as small silhouettes. Slow, steady dolly forward down the middle of the sidewalk. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or a real named business; no Bilt logo or card. Style: photoreal, cinematic, 16:9 landscape, natural light, shallow depth of field, 24 fps film look, about 8 seconds, no audio.",
+      "why": "Plays under \"But nothing lets them give on their own block\", after the newsroom numbers have been read, so it never covers a figure. It shows the block the whole story is about."
+    },
+    {
+      "id": "br2",
+      "beat": "b07",
+      "at": "start",
+      "seconds_used": 3,
+      "prompt": "Close view of a small neighborhood food pantry shelf being stocked, hands only: a pair of hands places canned goods, pasta and rice bags onto plain wooden shelves, with blank, unlabeled packaging and soft window light from the side. Locked-off camera, shallow depth of field, a warm and calm mood. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or a real named business; no Bilt logo or card. Style: photoreal, cinematic, 16:9 landscape, natural light, shallow depth of field, 24 fps film look, about 8 seconds, no audio.",
+      "why": "Covers \"Here is the pantry campaign, stocking up for the holidays\", before the numbers come in (about the first 35% of the beat). Hands only, so it implies no staff."
+    },
+    {
+      "id": "br3",
+      "beat": "b09",
+      "at": "start",
+      "seconds_used": 3,
+      "prompt": "A small corner grocery storefront on a New York side street in late afternoon, wooden crates of apples, oranges and greens stacked on the sidewalk under an awning with no lettering, the window lit warmly, the shop name and any signs out of frame or completely blank. Slow lateral dolly past the produce crates, shallow depth of field. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or a real named business; no Bilt logo or card. Style: photoreal, cinematic, 16:9 landscape, natural light, shallow depth of field, 24 fps film look, about 8 seconds, no audio.",
+      "why": "Covers \"A backer can also buy a 12 dollar holiday grocery bag from the sponsor\" while the caption carries the $12. The checkout capture follows for the +$2."
+    },
+    {
+      "id": "br4",
+      "beat": "b11",
+      "at": "start",
+      "seconds_used": 5,
+      "prompt": "Two or three neighbors seen from behind at a distance, walking home along a tree-lined New York residential street at dusk, each carrying a plain brown paper grocery bag with no printing, lit windows and stoops around them, a gentle breeze in the bare branches. Slow dolly following from far behind, faces never visible. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or a real named business; no Bilt logo or card. Style: photoreal, cinematic, 16:9 landscape, natural light, shallow depth of field, 24 fps film look, about 8 seconds, no audio.",
+      "why": "Opens the Rent Day vision beat (already labeled VISION): neighbors on their own block. No product screen or number is on screen in this beat."
+    }
+  ]
+}
