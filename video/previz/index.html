@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#f3e6cf;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { SHOTS } from './scenes.js';
+const q = new URLSearchParams(location.search); const s = SHOTS[q.get('shot')]; const end = q.get('pose') === 'end';
+try {
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  r.setSize(1920, 1080); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+  document.body.appendChild(r.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf3e6cf);
+  scene.fog = new THREE.Fog(0xf3e6cf, 30, 70);
+  s.build(scene);
+  const cam = new THREE.PerspectiveCamera(40, 1920 / 1080, 0.05, 200); cam.setFocalLength(s.mm);
+  const t = new THREE.Vector3(...s.target); const p = new THREE.Vector3(...s.cam);
+  if (end) p.sub(t).multiplyScalar(0.94).add(t);
+  cam.position.copy(p); cam.lookAt(t);
+  r.render(scene, cam); window.__done = 'ok';
+} catch (e) { window.__done = 'err:' + e.message; }
+</script></body></html>
