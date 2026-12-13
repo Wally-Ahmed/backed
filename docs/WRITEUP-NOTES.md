@@ -1,6 +1,6 @@
 # Backed: notes for the Tally submission
 
-Written Sun 12/13, about 2:00 AM. Use these as raw material. Check each claim against the app and the Bilt notes before pasting it into the form.
+Written Sun 12/13, about 2:00 AM. Updated about 2:56 AM. Use these as raw material. Check each claim against the app and the Bilt notes before pasting it into the form.
 
 ## What it is, and the Bilt member problem
 
@@ -26,7 +26,11 @@ Checked in a real browser at phone and desktop widths, on the simulator (9 steps
 
 At 2:39 AM: typecheck clean, 449 tests passing, build passing. Re-run `npm test` before submitting and update this line.
 
-Verified live against Bilt staging (about 1:40 AM): token, create a checkout session with our own line item, read the session. Not verified: paying, because of the password wall (below). If that changes before submission, update this section and the next.
+Verified live against Bilt staging (about 1:40 AM): token, create a checkout session with our own line item, read the session.
+
+Verified live against Bilt staging, a real purchase (Sun 12/13, about 2:55 AM, `npm run dev:bilt:staging` on `localhost:45454`): "Buy the bag, $12" opened Bilt's hosted page, which asked for a phone number, and "Continue as guest" was chosen. The total was $12.00, paid with the spec's test Visa, so no real money. Back in the app it said "+$2 sponsor contribution added". After a reload the campaign shows "Plus $2 from grocery purchases" and nothing was added twice. The sponsor match meter did not change ($147 of $150 used in that session). The server confirmed it by reading the checkout session (the poll path). The stored demo session shows one staging checkout, status paid, credited once, 1,200 cents, and one $2 sponsor contribution tied to it. No webhook was received, as expected on the shared credentials. The dev server log prints no checkout lines, so the confirmation comes from the stored session. This worked only after a person unlocked the page password wall (gap 1 below). The purchase was made in a session that was also signed in with a real Bilt account through the Member MCP, but the checkout itself was a guest checkout.
+
+Not verified: anything on Netlify (nothing is deployed), webhooks, a points-funded purchase, and a member (non-guest) checkout.
 
 Verified live against Bilt production: a real Member MCP sign-in. Run once with a real account at about 2:45 AM on `localhost:45454`: Bilt showed its consent screen, Allow was pressed, and no code or password was asked for. The app came back signed in, showing an offers count as the one live field. The server log (fixed codes only) reads `source=offers; a=declined b=no_given_name c=ok`: one tool that Bilt annotates as read-only was picked and called and answered with a declined result, the tokens carried no first name, and `get_offers` then gave the count. The log does not name the first tool (that needs `BILT_MCP_DEBUG=1`).
 
@@ -66,11 +70,11 @@ Each item: what we hit, why it matters, a suggested fix.
 
 Paste-ready summary (about 75 words):
 
-Five gaps blocked us most. Bilt's staging checkout page sits behind an undocumented password, so we could create a session but not pay. The guide has two rows both labeled "Client ID", and the wrong one fails with a vague error. The guide says "guest mode" but the spec never mentions guests. Shared credentials mean no per-team webhook, so we expect to poll. The create response has no checkout URL, only a launch code that lasts about 5 minutes.
+Five gaps blocked us most. Bilt's staging checkout page sits behind an undocumented password that we got only from an organizer's Discord post, not from the guide. The guide has two rows both labeled "Client ID", and the wrong one fails with a vague error. The guide says "guest mode" but the spec never mentions guests. Shared credentials mean no per-team webhook, so we expect to poll. The create response has no checkout URL, only a launch code that lasts about 5 minutes.
 
 1. **The hosted staging checkout page is behind an undocumented password wall.**
-   - What we hit: `https://staging.biltrewards.com/checkout/<id>` answered 401 with a "Protected Page" password prompt before any Bilt page loaded, while the token and API hosts were fine. We saw this from one machine on one network, and neither the track guide nor the Checkout spec mentions a password.
-   - Why it matters: a team can create a session but cannot see the page or pay, so "end to end" is impossible without it.
+   - What we hit: `https://staging.biltrewards.com/checkout/<id>` answered 401 with a "Protected Page" password prompt before any Bilt page loaded, while the token and API hosts were fine. We saw this from one machine on one network, and neither the track guide nor the Checkout spec mentions a password. The shared event password was posted by an organizer in the hackathon Discord (#bilt-track). We got through only after a person typed it, and then the purchase worked.
+   - Why it matters: without a password from somewhere outside the docs, a team can create a session but cannot see the page or pay. A team that does not read the Discord would never find it.
    - Suggested fix: give hackathon teams the page password or a share link, or lift the wall for sessions made with hackathon credentials, and mention it in the track guide.
 
 2. **The track guide has two rows labeled just "Client ID", and the MCP one fails on the Checkout token call.**
@@ -97,6 +101,7 @@ Five gaps blocked us most. Bilt's staging checkout page sits behind an undocumen
 
 Checkout:
 
+- The card fields on the hosted page are in an iframe that drops characters when they are typed fast. What we hit: the number has to be entered key by key, so a fast paste or an automated fill fails. Why it matters: it breaks automated tests, password managers and paste. Fix: say so in the guide, or accept paste and fast input in the staging card fields.
 - The token lifetime is marked unconfirmed in the spec. We saw `expires_in` of 900 seconds (15 minutes) once.
 - The session read has no points and card split. `allocation.pointsAmount` appears only on the `checkout.session.completed` webhook, which shared credentials do not get. So a points-funded purchase cannot be told from a card purchase.
 - Return URLs must be `https` or `http://localhost`. `http://127.0.0.1` is rejected, while the MCP guide allows `127.0.0.1`. If our URL does not fit, Bilt falls back to default pages it has on file. ASSUMED: on a shared account those are not ours.

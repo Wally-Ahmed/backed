@@ -9,9 +9,10 @@ comment next to it.
 
 The staging checkout has been run against real Bilt staging once (Sunday
 12/13/2026, about 1:40 AM ET) with the hackathon's shared staging credentials:
-the token, the session create and the session read work. The purchase itself is
-not done: Bilt's hosted staging page is behind a password wall (see "Verified
-on the first staging run" and "Blocked" below).
+the token, the session create and the session read work. A real purchase then
+worked end to end on staging (Sunday 12/13/2026, about 2:55 AM ET, guest
+checkout, test card), once a person had typed the page password on Bilt's
+hosted page (see "Verified on the first staging run" and "Blocked" below).
 
 ## What is stubbed
 
@@ -124,6 +125,28 @@ code is recorded here.
 - **Redirect.** The app sent the browser to
   `https://staging.biltrewards.com/checkout/<id>#launchCode=...`.
 
+## Verified purchase (Sunday 12/13/2026, about 2:55 AM ET)
+
+Run with `npm run dev:bilt:staging` on `http://localhost:45454`. No secret, id
+or code is recorded here.
+
+- "Buy the bag, $12" opened the hosted page. After the password wall was
+  unlocked, the page asked for a phone number and "Continue as guest" was
+  chosen. The total was $12.00. The spec's test Visa was used, so no real
+  money moved.
+- The card fields are in an iframe that drops characters when they are typed
+  fast. Enter the number key by key. This matters for automated tests, and for
+  password managers or paste.
+- Back in the app: "+$2 sponsor contribution added". After a reload the
+  campaign shows "Plus $2 from grocery purchases" and nothing was added twice.
+- Confirmed by our server reading the checkout session (the poll path). The
+  stored demo session shows one staging checkout, status paid, credited once,
+  1,200 cents, and one $2 sponsor contribution tied to it. No webhook was
+  received, as expected on the shared credentials. The dev server log prints
+  no checkout lines, so the confirmation comes from the stored session.
+- The purchase was made in a browser session that was also signed in through
+  the Member MCP. The checkout itself was a guest checkout.
+
 ## Blocked: the hosted staging page asks for a password
 
 `https://staging.biltrewards.com/checkout/<id>` answered `401` with Vercel's
@@ -135,12 +158,12 @@ Another network or a browser already signed in to Bilt's Vercel team may be
 let through; that was not tested. The track guide and the Checkout spec do not
 mention a password.
 
-Until Bilt gives hackathon teams that password (or a share link, or lifts the
-wall), nothing after this point has been seen: the hosted page itself, the
-payment options offered to a guest, the merchant label, the return URL,
-`COMPLETED` with `checkoutPaymentId`.
+The wall is still real and undocumented. The shared event password came from
+an organizer's post in the hackathon Discord (#bilt-track), not from the guide.
+A person unlocked the page with it at about 2:55 AM and the purchase above
+went through. Without that password, nothing after the wall can be reached.
 
-When someone has the password: the launch code is single-use and lasts 5
+With the password: the launch code is single-use and lasts 5
 minutes, so unlock first and buy second. In the browser that will pay, with
 the app open on `http://localhost:<port>`, press "Buy the bag" once to reach
 the wall and enter the password there. If Bilt's page then loads, pay. If it
@@ -160,11 +183,13 @@ press "Buy the bag" again: each press makes a fresh session and launch code.
 
 ## Still ASSUMED (not seen on the first staging run)
 
-- Everything on and after Bilt's hosted page (blocked, see above): that a
-  guest can pay with the spec's test cards, that Bilt returns the browser to
-  our `paymentSuccess` URL with our `?checkout=<id>` query kept and `sessionId`
-  added, and that a paid session reads `COMPLETED` with `checkoutPaymentId`
-  and the same `amounts`.
+- Settled by the 2:55 AM purchase: a guest can pay with the spec's test Visa,
+  the app picked up the purchase after the return, and our verify counted the
+  session as paid and credited once. The exact return URL and the raw
+  `COMPLETED` and `checkoutPaymentId` values were not logged, because the dev
+  server prints no checkout lines.
+- Not verified: webhooks, a points-funded purchase, a member (non-guest)
+  checkout, and anything on Netlify.
 - The page consumes the launch code and a replay of the create call then
   returns no launch code (`BILT_LAUNCH_UNAVAILABLE`).
 - The statuses `CANCELLED`, `EXPIRED`, `FAILED`, `REVERSED` appear on the read

@@ -40,7 +40,7 @@ Full steps: `netlify/functions/_lib/bilt/README.md`. In short:
 4. Return redirects must be `https` (or `http://localhost`), so the deployed origin works; set `BILT_REDIRECT_BASE_URL` if needed.
 5. Only Bilt onboarding can grant the credentials, the webhook key and the `self-contained` setup.
 6. Sign-in in staging mode is the demo stub, and it works: the stub sign-in action runs in both modes. The old gap (Connect not finishing in staging) is fixed. Guest checkout needs no sign-in: each demo session makes its own random guest customer id.
-7. The hosted staging checkout page is behind a password wall that Bilt's docs do not mention. Paying has not been verified. Someone on the team must type the page password. See "Blocked" in `netlify/functions/_lib/bilt/README.md`.
+7. The hosted staging checkout page is behind a "Protected Page" password wall that Bilt's docs do not mention. The shared event password came from an organizer's post in the hackathon Discord, not from the guide. Someone on the team must type it first. Once it is typed, paying is verified locally (Sun 12/13, about 2:55 AM, `localhost:45454`, guest checkout, test card, +$2 credited once). Netlify, webhooks, a points-funded purchase and a member checkout are not verified. See "Blocked" in `netlify/functions/_lib/bilt/README.md`.
 
 ## Member MCP sign-in cannot be deployed
 

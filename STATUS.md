@@ -1,6 +1,6 @@
 # Backed: build status
 
-Updated Sun 12/13, 2:46 AM.
+Updated Sun 12/13, 2:56 AM.
 
 ## What works (checked)
 
@@ -31,7 +31,13 @@ After these fixes the simulator path was clicked again in a real browser at abou
 
 ## Bilt, live
 
-- Real Bilt Checkout on staging (`npm run dev:staging`). Verified live: token, create a session, read a session. Paying is not verified yet.
+- Real Bilt Checkout on staging (`npm run dev:bilt:staging`). Verified live: token, create a session, read a session, and one real purchase end to end, at about 2:55 AM on `localhost:45454`.
+  - Bilt's hosted staging page sits behind a "Protected Page" password wall. A person unlocked it first with the shared event password that an organizer posted in the hackathon Discord (#bilt-track). The track guide and the Checkout spec still do not mention the wall.
+  - "Buy the bag, $12" opened the hosted page. It asked for a phone number and "Continue as guest" was chosen. The total was $12.00. The test Visa from the spec was used, so no real money moved.
+  - The card fields sit in an iframe that drops characters when they are typed fast. The number has to be entered key by key. This matters for automated tests and for password managers or paste.
+  - Back in the app: "+$2 sponsor contribution added". After a reload the campaign shows "Plus $2 from grocery purchases" and nothing was added twice. The sponsor match meter did not change ($147 of $150 used in that session).
+  - Confirmed by the server reading the checkout session (the poll path). The stored demo session shows one staging checkout, status paid, credited once, 1,200 cents, and one $2 sponsor contribution tied to it. No webhook was received, as expected on the shared credentials. The dev server log prints no checkout lines, so the confirmation comes from the stored session, not the log.
+  - The purchase was made in a session that was also signed in with a real Bilt account through the Member MCP. The checkout itself was a guest checkout.
 - "Sign in with Bilt" through the Member MCP on `localhost:45454` (`npm run dev:bilt`) works end to end. Run once with a real account at about 2:45 AM on `localhost:45454`: Bilt showed its consent screen, Allow was pressed, and no code or password was asked for. The app came back signed in, showing an offers count as the one live field. The server log (fixed codes only) reads `source=offers; a=declined b=no_given_name c=ok`: one tool that Bilt annotates as read-only was picked and called and answered with a declined result, the tokens carried no first name, and `get_offers` then gave the count. The log does not name the first tool (that needs `BILT_MCP_DEBUG=1`). The give button read "Give 100 points (simulated)". Nobody pressed it in that run, so the live confirmation wording is checked by its render test only.
 - `.env` values are set and checked by name only (`npm run env:set`, `npm run env:check`), and the dev server loads `.env`.
 
@@ -55,7 +61,9 @@ npm test
 ## Not verified
 
 - Anything on Netlify (not deployed).
-- Paying on Bilt's hosted staging page (it needs the page password, typed by a person).
+- Webhooks from Bilt.
+- A points-funded purchase.
+- A member (non-guest) checkout.
 
 ## Known limits
 

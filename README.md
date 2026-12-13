@@ -43,8 +43,10 @@ Staging credentials go in a git-ignored `.env`. Set them without printing them: 
 ### Real Bilt staging checkout (run mode 2)
 
 - Verified live against Bilt staging: the client-credentials token, creating a checkout session with our own $12 holiday grocery bag line item, and reading the session status back.
-- Not verified: paying. Bilt's hosted staging checkout page sits behind a password wall, and someone on the team must type the page password themselves. Payment, the return to our site, and the +$2 credit from a live session have not been seen.
-- Pay with Bilt's staging test card from the track guide.
+- Verified once (Sun 12/13, about 2:55 AM, `npm run dev:bilt:staging` on `http://localhost:45454`): a real purchase through Bilt Checkout on staging, end to end. The hosted page sits behind a "Protected Page" password wall that Bilt's docs do not mention. A person unlocked it with the shared event password an organizer posted in the hackathon Discord (#bilt-track). The page asked for a phone number and "Continue as guest" was chosen. The total was $12.00, paid with the staging test Visa from the Checkout spec. The app then showed "+$2 sponsor contribution added", and after a reload it showed "Plus $2 from grocery purchases" with nothing added twice. The server confirmed it by reading the checkout session (the poll path). The stored session shows one staging checkout, status paid, credited once, 1,200 cents, and one $2 sponsor contribution. No webhook was received, as expected on the shared credentials.
+- The card fields are in an iframe that drops characters when they are typed fast. Enter the number key by key. Paste and fast input can fail.
+- Not verified: Netlify, webhooks, a points-funded purchase, and a member (non-guest) checkout.
+- Pay with Bilt's staging test card from the Checkout spec.
 - The launch code in the redirect is single use and lasts 5 minutes. Unlock the page first, then buy.
 
 ### Sign in with Bilt (run mode 3)
@@ -101,6 +103,7 @@ Verified live (Sun 12/13, about 1:40 AM, against Bilt staging):
 - Client-credentials token.
 - Create a checkout session with our own $12 line item and a random guest customer id.
 - Read the session status back. It shows `OPEN` and unpaid.
+- Pay through the hosted staging page, return to the app, and get the +$2 credit once (Sun 12/13, about 2:55 AM, guest checkout, test card). Confirmed by reading the session, which showed it paid.
 
 Built here and tested with unit tests (mocked network, no Bilt call):
 
@@ -117,7 +120,8 @@ Stubbed (labeled demo data in the app):
 
 ASSUMED (not verified):
 
-- Everything after Bilt's password wall: paying with the staging test card, the return to our campaign page, and a paid session reading `COMPLETED` with a payment id.
+- Webhooks from Bilt (none were received on the shared credentials).
+- A points-funded purchase and a member (non-guest) checkout.
 - The Member MCP: that Bilt accepts our scope and `resource` values, that a read-only member tool exists, and what it returns.
 - Netlify Blobs as the deployed store, function bundling, and the public origin in redirects.
 - `netlify dev`.

@@ -8,15 +8,15 @@ Everything here follows the verified simulator path in `STATUS.md`. A line that 
 
 - [ ] `npm install` is done and `npm run dev` is running. Open `http://localhost:5273` (not `127.0.0.1`).
 - [ ] Only if you will speak OPTIONAL insert A (real sign-in): use `npm run dev:bilt` and open `http://localhost:45454` instead. The live sign-in works on that origin only. `npm run dev:bilt:staging` runs insert A and insert B together on 45454.
-- [ ] Only if you will speak OPTIONAL insert B (real staging purchase): `.env` has the staging values (`npm run env:check` shows names only), the server was restarted after changing it, and someone has already typed the staging page password in this browser. The launch code is single use and lasts 5 minutes, so press "Buy the bag" only when the page is ready.
-- [ ] In our one real sign-in Bilt showed only a consent screen, because the browser was already signed in to bilt.com. In a browser that is not signed in, expect a phone number and a one-time code first (not seen by us). A real checkout means typing a card. Do both off camera first (sign in, or reach the unlocked pay page) and cut the waiting in the edit.
+- [ ] Only if you will speak insert B (real staging purchase, VERIFIED at about 2:55 AM): use `npm run dev:bilt:staging` on `http://localhost:45454`. `.env` has the staging values (`npm run env:check` shows names only) and the server was restarted after changing it. The hosted page sits behind a "Protected Page" password wall. Unlock it first, in this same browser, with the shared event password from the hackathon Discord (#bilt-track). The launch code is single use and lasts 5 minutes, so press "Buy the bag" only when you are ready. On the hosted page, choose "Continue as guest" when it asks for a phone number. Type the test Visa key by key, because the card iframe drops characters typed fast. No real money moves.
+- [ ] In our one real sign-in Bilt showed only a consent screen, because the browser was already signed in to bilt.com. In a browser that is not signed in, expect a phone number and a one-time code first (not seen by us). A real checkout means typing a card, slowly, key by key. Do both off camera first (sign in, or unlock the wall and reach the pay page) and cut the waiting in the edit.
 - [ ] Keep the phone number, the one-time code, the card and any member field you do not want shown out of frame. If a live field shows on the page, check it before you publish the video.
 - [ ] Press "Reset demo" in the header (it asks to confirm, and it signs the member out), then reload. Check that the pantry campaign reads 34,300 of 50,000 points and $147 of $150.
 - [ ] Browser at 1280 px wide, zoom 100%. Bookmarks bar and extensions hidden. Notifications off.
 - [ ] Tabs, in this order: (1) Backed Discover, (2) for insert B only, Bilt's staging checkout page after it is unlocked. Close everything else.
 - [ ] Do one dry run of the whole path, then press "Reset demo" again before the real take.
 - [ ] Rehearse insert A as a live member once if you plan to use it. The verified path used the demo member, so check that the pantry numbers still read the same as a live member. If they differ, record the sign-in beat on its own and do the rest as the demo member.
-- [ ] Do not speak an OPTIONAL insert unless the coordinator has marked it verified in `STATUS.md`. If not, say the fallback line.
+- [ ] Both inserts are marked verified in `STATUS.md`. Speak one only if you actually ran it on the take. If you did not, say its fallback line.
 
 ## The beats
 
@@ -56,8 +56,8 @@ Everything here follows the verified simulator path in `STATUS.md`. A line that 
 
 - Screen: the "Buy the bag, $12" button, then the checkout page, then back to the campaign.
 - Click: "Buy the bag, $12". On the demo checkout page, click "Complete test purchase". Back on the campaign, point at the +$2. Optionally open the return link again to show nothing is added twice.
-- Say (fallback, true if insert B is not verified): "A backer can also buy a 12 dollar holiday grocery bag from the sponsor. In this run it is the demo checkout, so there is no payment. The purchase gives nothing back, like a donation, and the campaign gets two dollars from the sponsor, once. If I open the return link again, nothing is added a second time."
-- OPTIONAL insert B. Say this instead of everything after the first sentence, only if a real staging purchase is verified: "This one goes through Bilt Checkout on staging, with Bilt's test card, and no real charge. We confirm by reading the checkout session on the server, never from the browser. The campaign gets two dollars from the sponsor, once." The real page needs the unlocked staging page and the test card typed, so cut that wait in the edit.
+- Say (fallback, true if you do not run insert B on the take): "A backer can also buy a 12 dollar holiday grocery bag from the sponsor. In this run it is the demo checkout, so there is no payment. The purchase gives nothing back, like a donation, and the campaign gets two dollars from the sponsor, once. If I open the return link again, nothing is added a second time."
+- Insert B is VERIFIED (real staging purchase at about 2:55 AM, see `STATUS.md`). It works end to end: Bilt's hosted staging page, a guest checkout, the test Visa, and the +$2 credited once. You may say this instead of everything after the first sentence above: "This one goes through Bilt Checkout on staging, with Bilt's test card, and no real charge. We confirm by reading the checkout session on the server, never from the browser. The campaign gets two dollars from the sponsor, once." On screen, Bilt's hosted page replaces the demo checkout page. The wall must be unlocked in that browser first, choose "Continue as guest", and type the card key by key. Do it off camera and cut the wait in the edit.
 
 ### 7. The sponsor view (2:15 to 2:40)
 
@@ -76,14 +76,16 @@ Everything here follows the verified simulator path in `STATUS.md`. A line that 
 - Screen: Discover, back at the seed.
 - Click: nothing.
 - Say (base close, true on the verified path): "The bag purchase is built on Bilt Checkout, and sign-in on the Member MCP. We created a real checkout session on staging. What you saw is a simulator. The campaigns, sponsors and points are fictional or simulated, and the sign-in and checkout are labeled stubs."
-- If insert A was verified, change "and sign-in on the Member MCP" to "and sign-in on the Member MCP, which we ran with a real account on localhost". Say "localhost" because the guide allows only two redirect URIs for this client, both on port 45454.
-- If insert B was verified, change "We created a real checkout session on staging." to "We paid a real staging checkout with the test card."
-- Last clause: if only A was verified, change it to "and the checkout is a labeled stub". If only B was verified, change it to "and the sign-in is a labeled stub". If both were verified, leave the clause out.
+- If you ran insert A, change "and sign-in on the Member MCP" to "and sign-in on the Member MCP, which we ran with a real account on localhost". Say "localhost" because the guide allows only two redirect URIs for this client, both on port 45454.
+- If you ran insert B, change "We created a real checkout session on staging." to "We paid a real staging checkout with the test card."
+- Last clause: if you ran only A, change it to "and the checkout is a labeled stub". If you ran only B, change it to "and the sign-in is a labeled stub". If you ran both, leave the clause out.
+- Close for both inserts (both verified, use this when you ran A and B on the take): "The bag purchase is built on Bilt Checkout, and sign-in on the Member MCP, which we ran with a real account on localhost. We paid a real staging checkout with the test card. The campaigns, sponsors and points are fictional or simulated, and giving is labeled as simulated."
+
 - Do not claim a deployed site. Nothing has been deployed.
 
 ## Word count
 
-The main path with the fallback lines is 403 spoken words (the "Say" lines of beats 1 to 9, counted by splitting on spaces). Insert A adds about 7 words. Insert B changes the count by a few words. Re-count after any edit.
+The main path with the fallback lines is 403 spoken words (the "Say" lines of beats 1 to 9, counted by splitting on spaces). Insert A adds about 7 words. Insert B replaces 44 words with 39, so it is 5 words shorter. The close for both inserts is 48 words against 45 in the base close, so it adds 3. No spoken line on the main path was changed on 12/13 at 2:56 AM, so the main path count stays 403. Re-count after any edit.
 
 ## What is simulated, in one place (for the close and for questions)
 
