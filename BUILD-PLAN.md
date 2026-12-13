@@ -201,3 +201,21 @@ Whop (stretch; not assigned). Everything on v6's cut list. Real payouts, ID chec
 - Netlify Blobs store works from Functions v2 without extra config.
 - The functions bundle on Netlify as they run under the local shim.
 - `netlify dev` serves the same paths as the shim.
+
+## Addendum 1 (after LB, 12:25 AM): what the specs allow, and the contract changes that follow
+
+Findings (docs/bilt/SPEC-NOTES.md, every line cited):
+
+- **Member sign-in is NOT IN SPEC.** Neither spec defines a member login or any endpoint that returns a member's name, tier, points balance or id. So sign-in is the labeled demo stub in every mode. A real member field needs something Bilt has not published; that is Wally's to get from the Bilt engineers.
+- **Checkout is buildable from the Checkout spec (`checkout-sdk.yml`)**: client-credentials token, `POST /partner/checkout/v1/checkout-sessions`, redirect to the Bilt-hosted page `{BILT_CHECKOUT_HOST}/checkout/{sessionId}#launchCode=...`, confirm with the `checkout.session.*` webhook (Ed25519) or a `GET .../checkout-sessions/{sessionId}` read reaching `COMPLETED`. Credentials come only from Bilt onboarding.
+
+Contract changes:
+
+1. `BiltAdapter` sign-in methods run the stub flow in both modes. `Member.mode` is always `'stub'` until Bilt documents a member sign-in. `adapter.mode` describes the checkout.
+2. `bilt.label` (server-built, shown as is by the UI): stub = "Bilt: demo stub, not connected to Bilt"; staging = "Bilt Checkout staging, no real charge. Sign-in is a demo stub".
+3. `Checkout` gains optional `providerRef?: string` (Bilt `sessionId`) and `stubOutcome?: 'paid' | 'cancelled'`. L3 adds these two fields to `shared/types.ts`; no other leg edits that file. L1 keeps unknown fields when it copies a checkout.
+4. Verify flow (`bilt-checkout-verify`, L3): load the checkout, ask the adapter for its status, write that status to the checkout in state, then call `creditBagPurchase`. `creditBagPurchase` (L1) credits only when the stored status is `paid` and `credited` is false.
+5. Stub checkout: `bilt-stub` `complete-checkout` / `cancel-checkout` set `stubOutcome`; the stub adapter reports it. This stands in for Bilt's hosted page; the verify endpoint never takes a "paid" claim from the browser.
+6. New function `bilt-webhook` (L3, staging only): verifies the Standard Webhooks Ed25519 signature with `BILT_WEBHOOK_PUBLIC_KEY`, 5-minute window, dedupes on `webhook-id`, and records the session outcome under store key `bilt-session/<providerRef>` so a later verify can use it. Without the key configured it answers 404.
+7. Staging env vars (names only): `BILT_MODE`, `BILT_TOKEN_URL`, `BILT_API_BASE_URL`, `BILT_CHECKOUT_HOST`, `BILT_CLIENT_ID`, `BILT_CLIENT_SECRET`, `BILT_WEBHOOK_PUBLIC_KEY` (optional; poll is the fallback), `BILT_REDIRECT_BASE_URL` (optional).
+8. The launch code goes only into the URL fragment of the redirect, is never stored and never logged.
