@@ -32,7 +32,7 @@
 </head>
 <body>
 <div class="stage dark">
-  <div id="s1">
+  <div id="s1" style="display:none">
     <h1 class="abs display head" id="head"></h1>
     <div class="groups">
       <div class="grp g-real" id="gReal"><span class="pill pill-real" id="pReal"></span><div class="items" id="realItems"></div></div>
@@ -73,7 +73,7 @@
     url_label: 'Public demo, demo mode',
     repo_url: 'github.com/Wally-Ahmed/backed',
     event: 'eeg/hack @ Bilt HQ',
-    credits: 'Narration: AI-generated voice. Some footage: AI-generated, illustrative. Stock footage: Pexels.',
+    credits: 'Narration: AI-generated voice.',
   });
   const $ = BK.qs;
   const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
@@ -95,28 +95,23 @@
   $('#pReal').textContent = L[0] || 'Real';
   $('#pSim').textContent = L[1] || 'Simulated';
   $('#pProp').textContent = L[2] || 'Proposed';
-  $('#details').textContent = T.details || '';
+  $('#details').textContent = '';
   $('#url').textContent = T.url;
-  $('#urllabel').textContent = T.url_label ? '· ' + T.url_label : '';
+  $('#urllabel').textContent = '';
   $('#repo').textContent = T.repo_url || '';
   $('#event').textContent = T.event;
   $('#disc').textContent = T.credits || T.disclosure || '';
 
   // cues from b15.align.final.json: "fictional demo data" 5.4, "giving is simulated" 6.8, "the details are in our docs and repo" 8.5-10.4 s
-  const S = BK.Scene({ duration: 11.2, tailOnly: true });
-  S.to('#gReal', 0.3, 0.7, { opacity: [0, 1], y: [20, 0] });
-  S.to('#gSim', 0.45, 0.7, { opacity: [0, 1], y: [20, 0] });
-  S.to('#gProp', 0.6, 0.7, { opacity: [0, 1], y: [20, 0] });
-  S.event(0.3, 'real, simulated, proposed');
-  S.to('#s1', 7.95, 0.45, { opacity: [1, 0], y: [0, -12] }, 'inout');
-  S.to('#brand', 8.4, 0.8, { opacity: [0, 1], y: [18, 0] });
-  S.to('#tag', 8.6, 0.7, { opacity: [0, 1] });
-  S.to('#details', 8.85, 0.7, { opacity: [0, 1] });
-  S.to('#urlRow', 9.5, 0.7, { opacity: [0, 1], y: [12, 0] });
-  S.to('#repo', 9.65, 0.7, { opacity: [0, 1], y: [12, 0] });
-  S.to('#event', 9.9, 0.7, { opacity: [0, 1] });
-  S.to('#disc', 10.1, 0.7, { opacity: [0, 1] });
-  S.event(8.4, 'end card');
+  // final 2: end card from the first frame (Real / Simulated / Proposed stage removed)
+  const S = BK.Scene({ duration: 7.0, tailOnly: true });
+  S.to('#brand', 0.15, 0.8, { opacity: [0, 1], y: [18, 0] });
+  S.to('#tag', 0.4, 0.7, { opacity: [0, 1] });
+  S.to('#urlRow', 0.8, 0.7, { opacity: [0, 1], y: [12, 0] });
+  S.to('#repo', 0.95, 0.7, { opacity: [0, 1], y: [12, 0] });
+  S.to('#event', 1.2, 0.7, { opacity: [0, 1] });
+  S.to('#disc', 1.4, 0.7, { opacity: [0, 1] });
+  S.event(0.15, 'end card');
   S.mount();
 })();
 </script>

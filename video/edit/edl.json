@@ -2,44 +2,173 @@
  "_doc": "Edit decisions per beat (story rework). Per picture: visuals.<source> = {parts:[{in,out,speed}], zooms:[{t0,t1,z,cx,cy,ramp,hold_out,pad}] in the picture's own seconds, push (b-roll push-in fraction, default 0.045)}. extra: seconds added after the narration. _audio.swells: bed swells [{beat, at (fraction or s), dur, db}].",
  "_audio": {
   "bed": "assets/music/bed-warm.wav",
-  "bed_db": 0.0,
+  "bed_db": -5.0,
   "duck_ratio": 2.6,
-  "swells": [
+  "swells": [],
+  "bed_on": [
    {
-    "beat": "b01",
-    "at": 0.0,
-    "dur": 3.0,
-    "db": 2
+    "from": [
+     "b00",
+     0
+    ],
+    "to": [
+     "b03",
+     1.0
+    ],
+    "fade_out": 1.0
    },
    {
-    "beat": "b10",
-    "at": 0.0,
-    "dur": 3.0,
-    "db": 2
+    "from": [
+     "b09",
+     3.0
+    ],
+    "to": [
+     "b11",
+     "end"
+    ]
    },
    {
-    "beat": "b14",
-    "at": 0.1,
-    "dur": 9.0,
-    "db": 2.5
+    "from": [
+     "b14",
+     0
+    ],
+    "to": [
+     "b15",
+     "end"
+    ],
+    "fade_out": 3.0
    }
   ]
  },
- "b06": {
+ "_fallback": {},
+ "_cards": {
+  "card:points": {
+   "lines": [
+    {
+     "text": "Cash feels like spending.",
+     "y": 380,
+     "size": 92,
+     "at": {
+      "sent": 0,
+      "off": 0.2
+     },
+     "index": 0
+    },
+    {
+     "rule": 160,
+     "y": 520,
+     "at": {
+      "sent": 1,
+      "off": -0.2
+     }
+    },
+    {
+     "text": "Points don't.",
+     "y": 560,
+     "size": 110,
+     "at": {
+      "sent": 1,
+      "off": 0.1
+     },
+     "index": 3,
+     "color": [
+      176,
+      128,
+      24
+     ]
+    }
+   ]
+  }
+ },
+ "_badges": false,
+ "b00": {
+  "hold": 0.5,
+  "lead": 0.8,
+  "title": {
+   "lines": [
+    {
+     "text": "Back your block.",
+     "x": 120,
+     "y": 610,
+     "size": 124,
+     "at": 0.35,
+     "index": 1
+    },
+    {
+     "text": "With Bilt Points.",
+     "x": 124,
+     "y": 760,
+     "size": 76,
+     "at": 1.3,
+     "index": 3,
+     "color": [
+      224,
+      178,
+      62
+     ]
+    }
+   ]
+  },
   "visuals_list": [
    {
-    "source": "s05",
+    "source": "stock:st08",
+    "from": 0.0
+   }
+  ],
+  "visuals": {
+   "stock:st08": {
+    "in": 1.0,
+    "out": 4.8,
+    "push": 0.03
+   }
+  }
+ },
+ "b02b": {
+  "hold": 0.5,
+  "visuals_list": [
+   {
+    "source": "card:points",
+    "from": 0.0
+   }
+  ]
+ },
+ "b02": {
+  "hold": 0.5,
+  "visuals_list": [
+   {
+    "source": "m_before",
+    "from": 0.0
+   }
+  ]
+ },
+ "b04": {
+  "hold": 0.5,
+  "visuals_list": [
+   {
+    "source": "stock:st01",
+    "from": 0.0
+   }
+  ],
+  "visuals": {
+   "stock:st01": {
+    "in": 2.5,
+    "out": 9.0,
+    "push": 0.03
+   }
+  }
+ },
+ "b06": {
+  "hold": 0.5,
+  "visuals_list": [
+   {
+    "source": "c_start",
     "from": 0.0
    },
    {
-    "source": "c_start",
-    "at": 3.26,
-    "badge": "DEMO DATA"
-   },
-   {
     "source": "c_review",
-    "at": 8.22,
-    "badge": "DEMO DATA"
+    "at": {
+     "sent": 1
+    }
    }
   ],
   "visuals": {
@@ -78,85 +207,11 @@
      ],
      "width": 0.6
     }
-   },
-   "s05": {
-    "in": 0.2,
-    "out": 3.2,
-    "anchor": [
-     0,
-     1
-    ],
-    "base_z": 1.15,
-    "push": 0.03
-   }
-  }
- },
- "b07": {
-  "hold": 1.6,
-  "visuals_list": [
-   {
-    "source": "c_discover",
-    "from": 0.0,
-    "badge": "DEMO DATA"
-   },
-   {
-    "source": "s06",
-    "at": 3.58
-   },
-   {
-    "source": "c_pantry",
-    "at": 5.89,
-    "badge": "DEMO DATA"
-   }
-  ],
-  "visuals": {
-   "c_discover": {
-    "parts": [
-     {
-      "in": 6.1,
-      "out": 7.6,
-      "speed": 0.9
-     }
-    ],
-    "card": {
-     "box": [
-      150,
-      60,
-      1620,
-      620
-     ]
-    }
-   },
-   "s06": {
-    "in": 0.6,
-    "out": 2.91,
-    "anchor": [
-     0,
-     1
-    ],
-    "base_z": 1.06,
-    "push": 0.03
-   },
-   "c_pantry": {
-    "parts": [
-     {
-      "in": 6.5,
-      "out": 10.0,
-      "speed": 1.0
-     }
-    ],
-    "card": {
-     "box": [
-      1120,
-      0,
-      680,
-      830
-     ]
-    }
    }
   }
  },
  "b08": {
+  "hold": 0.5,
   "visuals": {
    "c_pantry": {
     "parts": [
@@ -235,14 +290,191 @@
    }
   }
  },
+ "b10": {
+  "hold": 0.5,
+  "visuals_list": [
+   {
+    "source": "m_match",
+    "from": 0.0
+   }
+  ]
+ },
+ "b13": {
+  "hold": 0.5,
+  "visuals": {
+   "c_calc": {
+    "parts": [
+     {
+      "in": 1.0,
+      "out": 6.2,
+      "speed": 1.0
+     }
+    ],
+    "card": {
+     "box": [
+      860,
+      380,
+      940,
+      520
+     ]
+    }
+   },
+   "c_whop": {
+    "parts": [
+     {
+      "in": 12.2,
+      "out": 17.6,
+      "speed": 1.0
+     }
+    ],
+    "card": {
+     "box": [
+      150,
+      190,
+      1620,
+      545
+     ]
+    }
+   }
+  }
+ },
+ "b03": {
+  "hold": 1.0,
+  "visuals_list": [
+   {
+    "source": "stock:st07",
+    "from": 0.0
+   }
+  ],
+  "visuals": {
+   "stock:st07": {
+    "in": 0.0,
+    "out": 12.0,
+    "push": 0.04
+   }
+  }
+ },
+ "b05": {
+  "hold": 1.0,
+  "visuals_list": [
+   {
+    "source": "stock:st01",
+    "from": 0.0
+   },
+   {
+    "source": "stock:st08",
+    "at": {
+     "sent": 1
+    }
+   }
+  ],
+  "visuals": {
+   "stock:st01": {
+    "in": 9.0,
+    "out": 13.0,
+    "push": 0.03
+   },
+   "stock:st08": {
+    "in": 5.0,
+    "out": 8.8,
+    "push": 0.03
+   }
+  }
+ },
+ "b07": {
+  "hold": 1.0,
+  "visuals_list": [
+   {
+    "source": "c_discover",
+    "from": 0.0
+   },
+   {
+    "source": "c_pantry",
+    "at": {
+     "sent": 1
+    }
+   }
+  ],
+  "visuals": {
+   "c_discover": {
+    "parts": [
+     {
+      "in": 6.1,
+      "out": 7.6,
+      "speed": 0.9
+     }
+    ],
+    "card": {
+     "box": [
+      150,
+      60,
+      1620,
+      620
+     ]
+    }
+   },
+   "c_pantry": {
+    "parts": [
+     {
+      "in": 5.5,
+      "out": 10.0,
+      "speed": 1.0
+     }
+    ],
+    "card": {
+     "box": [
+      1120,
+      0,
+      680,
+      830
+     ]
+    }
+   }
+  }
+ },
+ "b12": {
+  "hold": 1.0,
+  "visuals_list": [
+   {
+    "source": "c_pantry",
+    "from": 0.0
+   }
+  ],
+  "visuals": {
+   "c_pantry": {
+    "parts": [
+     {
+      "in": 6.5,
+      "out": 10.0,
+      "speed": 1.0
+     }
+    ],
+    "card": {
+     "box": [
+      1160,
+      640,
+      600,
+      430
+     ]
+    }
+   }
+  }
+ },
  "b09": {
+  "hold": 1.6,
+  "visuals_list": [
+   {
+    "source": "c_give",
+    "from": 0.0
+   }
+  ],
   "visuals": {
    "c_give": {
     "parts": [
      {
-      "in": 0.4,
+      "in": 0.0,
       "out": 1.57,
-      "speed": 1.0
+      "speed": 0.5
      },
      {
       "in": 1.57,
@@ -295,334 +527,138 @@
       830
      ]
     }
-   },
-   "s07": {
-    "in": 2.1,
-    "out": 3.8,
-    "anchor": [
-     0,
-     1
-    ],
-    "base_z": 1.6,
-    "push": 0.0
-   }
-  },
-  "hold": 2.2,
-  "note_pos": "tr",
-  "visuals_list": [
-   {
-    "source": "s07",
-    "from": 0.0
-   },
-   {
-    "source": "c_give",
-    "at": 1.9,
-    "badge": "SIMULATED"
-   }
-  ]
- },
- "b13": {
-  "visuals": {
-   "c_calc": {
-    "parts": [
-     {
-      "in": 1.0,
-      "out": 6.2,
-      "speed": 1.0
-     }
-    ],
-    "card": {
-     "box": [
-      860,
-      380,
-      940,
-      520
-     ]
-    }
-   },
-   "c_whop": {
-    "parts": [
-     {
-      "in": 12.2,
-      "out": 17.6,
-      "speed": 1.0
-     }
-    ],
-    "card": {
-     "box": [
-      150,
-      190,
-      1620,
-      545
-     ]
-    }
-   }
-  },
-  "note_pos": "bc"
- },
- "b03": {
-  "hold": 1.6,
-  "visuals_list": [
-   {
-    "source": "stock:st07",
-    "from": 0.0
-   }
-  ],
-  "visuals": {
-   "stock:st07": {
-    "in": 0.0,
-    "out": 9.0,
-    "push": 0.04
-   }
-  }
- },
- "b05": {
-  "hold": 1.6,
-  "visuals_list": [
-   {
-    "source": "s04",
-    "from": 0.0
-   },
-   {
-    "source": "stock:st08",
-    "at": 3.83
-   }
-  ],
-  "visuals": {
-   "s04": {
-    "parts": [
-     {
-      "in": 6.6,
-      "out": 8.0,
-      "speed": 1.0
-     }
-    ],
-    "anchor": [
-     0,
-     0.5
-    ],
-    "base_z": 1.12,
-    "push": 0.05
-   },
-   "stock:st08": {
-    "in": 1.0,
-    "out": 7.0,
-    "push": 0.03
-   }
-  }
- },
- "b12": {
-  "hold": 0.3,
-  "visuals_list": [
-   {
-    "source": "s10",
-    "from": 0.0
-   },
-   {
-    "source": "s13",
-    "at": 2.11
-   }
-  ],
-  "visuals": {
-   "s10": {
-    "in": 6.1,
-    "out": 7.8
-   },
-   "s13": {
-    "in": 2.1,
-    "out": 4.5
    }
   }
  },
  "b11": {
-  "hold": 1.8,
+  "hold": 1.2,
   "visuals_list": [
    {
     "source": "stock:st02",
     "from": 0.0
    },
    {
-    "source": "s08",
-    "at": 1.76
+    "source": "stock:st03",
+    "at": {
+     "sent": 1
+    }
    },
    {
-    "source": "p3_stock_shelf",
-    "at": 3.17
-   },
-   {
-    "source": "s09",
-    "at": 4.85
+    "source": "stock:st01",
+    "at": {
+     "word": 20
+    }
    }
   ],
   "visuals": {
    "stock:st02": {
     "in": 0.3,
-    "out": 2.06
+    "out": 4.0
    },
-   "s08": {
-    "in": 4.1,
-    "out": 5.51
-   },
-   "s09": {
-    "parts": [
-     {
-      "in": 0.0,
-      "out": 0.5,
-      "speed": 1.0
-     }
-    ],
-    "push": 0.05
-   },
-   "p3_stock_shelf": {
-    "in": 0.2,
-    "out": 1.88,
-    "anchor": [
-     0.4,
-     0.64
-    ],
-    "base_z": 1.25,
+   "stock:st03": {
+    "in": 5.5,
+    "out": 10.0,
     "push": 0.03,
-    "no_warm": true
+    "warm": true
+   },
+   "stock:st01": {
+    "in": 13.0,
+    "out": 17.4,
+    "push": 0.03
    }
   }
  },
  "b14": {
-  "hold": 2.0
- },
- "b15": {
-  "hold": 4.0
- },
- "b01": {
-  "lead": 1.8,
-  "hold": 0.8,
+  "hold": 1.2,
   "visuals_list": [
    {
-    "source": "stock:st02",
+    "source": "m_rentday",
+    "from": 0.0
+   }
+  ]
+ },
+ "b15": {
+  "hold": 4.0,
+  "visuals_list": [
+   {
+    "source": "m_close",
+    "from": 0.0
+   }
+  ]
+ },
+ "b02c": {
+  "hold": 0.5,
+  "visuals_list": [
+   {
+    "source": "c_start",
     "from": 0.0
    },
    {
-    "source": "s11",
-    "at": 4.26
-   },
-   {
     "source": "stock:st04",
-    "at": 6.41
+    "at": {
+     "word": 16
+    }
    },
    {
     "source": "stock:st03",
-    "at": 8.68
+    "at": {
+     "word": 22
+    }
+   },
+   {
+    "source": "c_pantry",
+    "at": {
+     "word": 25
+    }
    }
   ],
   "visuals": {
-   "stock:st02": {
-    "in": 4.0,
-    "out": 8.26
-   },
-   "s11": {
-    "in": 1.4,
-    "out": 3.55
+   "c_start": {
+    "parts": [
+     {
+      "in": 10.5,
+      "out": 18.5,
+      "speed": 1.6
+     }
+    ],
+    "card": {
+     "box": [
+      440,
+      200,
+      1040,
+      760
+     ],
+     "width": 0.6
+    }
    },
    "stock:st04": {
     "in": 0.5,
-    "out": 2.77,
+    "out": 2.7,
     "push": 0.03
    },
    "stock:st03": {
     "in": 0.3,
-    "out": 3.53,
+    "out": 3.0,
     "push": 0.03,
     "warm": true
-   }
-  }
- },
- "b04": {
-  "visuals_list": [
-   {
-    "source": "p1_hand_bag",
-    "from": 0.0
    },
-   {
-    "source": "stock:st01",
-    "at": 4.3
-   }
-  ],
-  "visuals": {
-   "p1_hand_bag": {
-    "in": 0.0,
-    "out": 3.6,
-    "anchor": [
-     0.29,
-     0.5
+   "c_pantry": {
+    "parts": [
+     {
+      "in": 6.5,
+      "out": 10.0,
+      "speed": 1.0
+     }
     ],
-    "base_z": 1.25,
-    "push": 0.03,
-    "no_warm": true
-   },
-   "stock:st01": {
-    "in": 2.5,
-    "out": 8.0,
-    "push": 0.03
-   }
-  }
- },
- "_fallback": {},
- "_cards": {
-  "t_b03": {
-   "lines": [
-    {
-     "text": "No simple way to give",
-     "y": 360,
-     "size": 86,
-     "at": 0.3,
-     "index": 0
-    },
-    {
-     "text": "on your own block.",
-     "y": 462,
-     "size": 86,
-     "at": 0.55,
-     "index": 2
-    },
-    {
-     "rule": 160,
-     "y": 590,
-     "at": 1.2
-    },
-    {
-     "text": "the pantry down the street",
-     "y": 632,
-     "size": 40,
-     "at": 3.85,
-     "style": "serif",
-     "index": 2,
-     "color": [
-      85,
-      101,
-      91
-     ]
-    },
-    {
-     "text": "the school around the corner",
-     "y": 690,
-     "size": 40,
-     "at": 5.7,
-     "style": "serif",
-     "index": 2,
-     "color": [
-      85,
-      101,
-      91
+    "card": {
+     "box": [
+      1120,
+      0,
+      680,
+      830
      ]
     }
-   ]
-  }
- },
- "b10": {
-  "visuals_list": [
-   {
-    "source": "m_match",
-    "from": 0.0
    }
-  ]
+  }
  }
 }

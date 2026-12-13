@@ -857,7 +857,13 @@ def stock_path(sid):
     return None
 
 
+NO_BADGES = (lambda d: d.get("_badges", True) is False)(
+    json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "edl.json"))))
+
+
 def source_kind(sid):
+    if sid.startswith("card:"):
+        return "text"
     if sid.startswith("stock:") or "/" in sid:
         return "stock"
     if sid.startswith("t_"):
@@ -900,14 +906,30 @@ def resolve_source(sid, clips, fb):
     return sid
 
 
+def resolve_at(beat, at, wt=None):
+    """seconds into the beat: a number, or {"sent": n} / {"word": n} (narration alignment, 0.12 s early)."""
+    if not isinstance(at, dict):
+        return float(at)
+    lead = float(beat.get("_lead", 0.25))
+    words = (beat.get("narration") or "").split()
+    if not wt:
+        return float(at.get("else", 0))
+    if "word" in at:
+        i = int(at["word"])
+    else:
+        sent = [0] + [i for i in range(1, len(words)) if words[i - 1].endswith((".", "!", "?", ":"))]
+        i = sent[min(int(at["sent"]), len(sent) - 1)]
+    return lead + wt[min(i, len(wt) - 1)][0] - 0.12 + float(at.get("off", 0))
+
+
 def visual_slots(beat, n_frames, voice=None, clips=None):
     """[(source, start_frame, end_frame, badge)] covering the beat. Cut points come from the
     'from' fractions, snapped to the nearest sentence start (else word start) of the narration
     when alignment exists. Missing b-roll falls back per script/broll.json; adjacent repeats merge."""
     vis = beat.get("visuals") or []
-    cuts = [0] + [int(round(float(v["at"]) * FPS)) if "at" in v else int(round(float(v.get("from", 0)) * n_frames))
-                  for v in vis[1:]]
     wt = word_times(beat, voice) if voice else None
+    cuts = [0] + [int(round(resolve_at(beat, v["at"], wt) * FPS)) if "at" in v else int(round(float(v.get("from", 0)) * n_frames))
+                  for v in vis[1:]]
     if wt:
         lead = float(beat.get("_lead", 0.25))
         words = (beat.get("narration") or "").split()
@@ -958,6 +980,7 @@ class Track:
         self.n_out = n_out
         if self.kind == "text" and self.path:
             self.card = (load_json(P("edit", "edl.json"), {}) or {}).get("_cards", {})[sid]
+            self.beat, self.wt, self.t0 = beat, ve.get("_wt"), float(ve.get("_t0", 0))
             self.path = None
             self.text_bg = None
             self.dec = None
@@ -1005,7 +1028,7 @@ class Track:
         img = self.text_bg.copy()
         d = ImageDraw.Draw(img, "RGBA")
         for ln in self.card["lines"]:
-            a0 = float(ln.get("at", 0))
+            a0 = resolve_at(self.beat, ln.get("at", 0), self.wt) - self.t0
             k = smooth((u - a0) / 0.7)
             if k <= 0:
                 continue
@@ -1131,6 +1154,8 @@ def render_segment_visuals(beat, n_frames, tail, e, clips, voice, out_path, draf
             ve["in"] = used[sid]
             ve.pop("align_end", None)
         used[sid] = float(ve.get("in", 0)) + (end - a) / FPS
+        ve["_wt"] = word_times(beat, voice) if voice else None
+        ve["_t0"] = a / FPS
         tr = Track(beat, sid, end - a, clips, ve, log)
         tr.badge = badge_png(vb) if vb else None
         tracks.append((tr, a, end))
@@ -1167,13 +1192,17 @@ def render_segment_visuals(beat, n_frames, tail, e, clips, voice, out_path, draf
                 broll_on = t.ai
             if (i < D and e.get("_prev_broll")) or (i >= n_frames and e.get("_next_broll")):
                 broll_on = True  # matching badge on both sides of a beat-to-beat dissolve
+            if e.get("title"):
+                img = title_overlay(img, e["title"], u)
+            if NO_BADGES:
+                broll_on = False
             if True:
                 x = 40
                 if broll_on:
                     paste_alpha(img, bbadge[0], x, bbadge[2], 1.0)
                     x += bbadge[0].width + 14
                 bd = dom.badge or (badge if dom.kind != "motion" else None)  # motion scenes carry their own labels
-                if bd:
+                if bd and not NO_BADGES:
                     paste_alpha(img, bd[0], x, bd[2], 1.0)
                 if note and dom.kind == "capture" and i < n_frames:
                     paste_alpha(img, note[0], note[1], note[2], 1.0)
@@ -1258,6 +1287,62 @@ def swell_expr(tl, swells):
     return "1+" + "+".join(terms) if terms else None
 
 
+TITLE_CACHE = {}
+
+
+def title_overlay(img, spec, u):
+    """large serif title lower-left over a soft dark gradient; lines fade/rise in at their `at` (s)."""
+    if "grad" not in TITLE_CACHE:
+        g = np.zeros((H, W), dtype=np.float32)
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        g = np.clip((yy - H * 0.35) / (H * 0.65), 0, 1) ** 1.3 * 0.62 + np.clip(1 - xx / (W * 0.75), 0, 1) * 0.22
+        TITLE_CACHE["grad"] = Image.fromarray((np.clip(g, 0, 0.75) * 255).astype(np.uint8))
+    k0 = smooth(u / 0.5)
+    img = img.convert("RGB")
+    dark = Image.new("RGB", (W, H), (8, 22, 14))
+    mask = TITLE_CACHE["grad"].point(lambda v: int(v * k0))
+    img = Image.composite(dark, img, mask)
+    d = ImageDraw.Draw(img, "RGBA")
+    for ln in spec["lines"]:
+        k = smooth((u - float(ln.get("at", 0))) / 0.6)
+        if k <= 0:
+            continue
+        key = ("t", int(ln["size"]), int(ln.get("index", 0)))
+        if key not in TITLE_CACHE:
+            try:
+                TITLE_CACHE[key] = ImageFont.truetype("/System/Library/Fonts/Supplemental/Iowan Old Style.ttc", key[1], index=key[2])
+            except Exception:
+                TITLE_CACHE[key] = serif(key[1])
+        col = tuple(ln.get("color", (246, 241, 228)))
+        y = float(ln["y"]) + (1 - k) * 16
+        d.text((float(ln.get("x", 120)) + 2, y + 3), ln["text"], font=TITLE_CACHE[key], fill=(0, 0, 0, int(110 * k)))
+        d.text((float(ln.get("x", 120)), y), ln["text"], font=TITLE_CACHE[key], fill=col + (int(255 * k),))
+    return img
+
+
+def gate_expr(tl, windows, fade=1.5):
+    """volume expression that plays the bed only inside windows [{from: [beat, s], to: [beat, s|"end"]}]."""
+    starts = {t["beat"]["id"]: t["start"] / FPS for t in tl}
+    lens = {t["beat"]["id"]: t["frames"] / FPS for t in tl}
+
+    def at(ref):
+        b, off = ref
+        if b not in starts:
+            return None
+        return starts[b] + (lens[b] if off == "end" else float(off))
+    terms = []
+    for w in windows or []:
+        a, b = at(w["from"]), at(w["to"])
+        if a is None or b is None:
+            continue
+        fi = 0.0 if a <= 0.01 else fade
+        fo = float(w.get("fade_out", fade))
+        up = "1" if fi == 0 else "st(0,clip((t-%.3f)/%.3f,0,1))*ld(0)*(3-2*ld(0))" % (a, fi)
+        dn = "st(1,clip((%.3f-t)/%.3f,0,1))*ld(1)*(3-2*ld(1))" % (b, fo)
+        terms.append("between(t,%.3f,%.3f)*%s*%s" % (a, b, up, dn))
+    return "+".join(terms) if terms else None
+
+
 def build_audio(tl, voice, total_frames, scratch, swells=None, bed_db=0.0):
     total = total_frames / FPS
     bed = os.path.join(scratch, "bed.wav")
@@ -1285,8 +1370,10 @@ def build_audio(tl, voice, total_frames, scratch, swells=None, bed_db=0.0):
               "apad=whole_dur=%.3f,asplit=2[vo][sc]" % (len(vo), total))
     # bed level: about 8 dB under narration in the gaps, ducked to about 12 dB under while speaking
     sx = swell_expr(tl, swells)
-    fc.append("[0:a]aresample=48000,volume=%.3f%s[bed0]" % (
-        10 ** (bed_db / 20), (",volume='%s':eval=frame" % sx) if sx else ""))
+    gx = gate_expr(tl, ((load_json(P("edit", "edl.json"), {}) or {}).get("_audio", {}) or {}).get("bed_on"))
+    fc.append("[0:a]aresample=48000,volume=%.3f%s%s[bed0]" % (
+        10 ** (bed_db / 20), (",volume='%s':eval=frame" % sx) if sx else "",
+        (",volume='%s':eval=frame" % gx) if gx else ""))
     duck = float(((load_json(P("edit", "edl.json"), {}) or {}).get("_audio", {}) or {}).get("duck_ratio", 2.2))
     fc.append("[bed0][sc]sidechaincompress=threshold=0.03:ratio=%.2f:attack=60:release=700[bedd]" % duck)
     fc.append("[vo][bedd]amix=inputs=2:normalize=0:duration=first[m]")

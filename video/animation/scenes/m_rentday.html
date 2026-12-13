@@ -23,7 +23,7 @@
 </head>
 <body>
 <div class="stage">
-  <div class="tag-tr"><span class="pill pill-dark" id="badge"></span></div>
+  <div class="tag-tr" style="display:none"><span class="pill pill-dark" id="badge"></span></div>
   <h1 class="abs display head" id="head"></h1>
   <div class="abs card cal" id="cal"></div>
   <div class="abs card map" id="map"><p class="label l2" id="l2"></p></div>
@@ -44,7 +44,7 @@
   $('#badge').textContent = T.badge || 'VISION';
   $('#l2').textContent = T.labels[1] || '';
   $('#l3').textContent = T.labels[2] || '';
-  $('#foot').textContent = T.footnote || '';
+  $('#foot').textContent = '';  // footnote removed for final 2 (owner, 12/13 6:56)
 
   const months = ['January', 'February', 'March'];
   const pages = months.map((m, i) => {

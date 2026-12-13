@@ -34,6 +34,73 @@
       ]
     },
     {
+      "id": "b02b",
+      "section": 1,
+      "kind": "card",
+      "source": "card:points",
+      "visuals": [
+        {
+          "source": "card:points",
+          "from": 0.0
+        }
+      ],
+      "narration": "Giving cash feels like spending money, so most of us hesitate. But points don't feel like money. Plenty of people never even spend them.",
+      "captions": [
+        "Giving cash feels like spending money, so\nmost of us hesitate.",
+        "But points don't feel like money. Plenty of\npeople never even spend them."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": {
+        "line1": "Cash feels like spending.",
+        "line2": "Points don't."
+      },
+      "claims": [
+        {
+          "text": "Cash feels like spending, points don't; many people never spend their points",
+          "source": "The pitch's argument (owner, 12/13 6:50 AM), not a measured fact; no statistic is stated"
+        }
+      ]
+    },
+    {
+      "id": "b02c",
+      "section": 1,
+      "kind": "card",
+      "source": "card:points",
+      "visuals": [
+        {
+          "source": "c_start",
+          "from": 0.0
+        },
+        {
+          "source": "stock:st04",
+          "from": 0.3
+        },
+        {
+          "source": "stock:st03",
+          "from": 0.45
+        },
+        {
+          "source": "c_discover",
+          "from": 0.6
+        }
+      ],
+      "narration": "Here is the idea. On Backed, any neighbor can start a campaign for a cause nearby: a school fundraiser, a coat drive, a food pantry. Neighbors back it with their points, and a local business matches each new supporter.",
+      "captions": [
+        "Here is the idea.",
+        "On Backed, any neighbor can start a campaign\nfor a cause nearby:",
+        "a school fundraiser, a coat drive,\na food pantry.",
+        "Neighbors back it with their points,\nand a local business matches",
+        "each new supporter."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": {},
+      "claims": [
+        "Product design statement: the Start a campaign flow, points giving (simulated in the demo) and sponsor match exist in the build; phrased as 'is built so'."
+      ]
+    },
+    {
       "id": "b02",
       "section": 1,
       "kind": "motion",
@@ -68,35 +135,6 @@
       ]
     },
     {
-      "id": "b02b",
-      "section": 1,
-      "kind": "card",
-      "source": "card:points",
-      "visuals": [
-        {
-          "source": "card:points",
-          "from": 0.0
-        }
-      ],
-      "narration": "Giving cash feels like spending money, so most of us hesitate. But points don't feel like money. Plenty of people never even spend them.",
-      "captions": [
-        "Giving cash feels like spending money, so\nmost of us hesitate.",
-        "But points don't feel like money. Plenty of\npeople never even spend them."
-      ],
-      "badge": null,
-      "note": null,
-      "onscreen": {
-        "line1": "Cash feels like spending.",
-        "line2": "Points don't."
-      },
-      "claims": [
-        {
-          "text": "Cash feels like spending, points don't; many people never spend their points",
-          "source": "The pitch's argument (owner, 12/13 6:50 AM), not a measured fact; no statistic is stated"
-        }
-      ]
-    },
-    {
       "id": "b03",
       "section": 1,
       "kind": "stock",
@@ -122,39 +160,6 @@
           "source": "TALLY-ANSWERS.md opening paragraph; DEMO-SCRIPT.md beat 1"
         }
       ]
-    },
-    {
-      "id": "b01",
-      "section": 1,
-      "kind": "broll",
-      "source": "s01",
-      "visuals": [
-        {
-          "source": "s01",
-          "from": 0.0
-        },
-        {
-          "source": "s11",
-          "from": 0.28
-        },
-        {
-          "source": "s12",
-          "from": 0.5
-        },
-        {
-          "source": "s02",
-          "from": 0.72
-        }
-      ],
-      "narration": "And most of us want to help our neighbors. We chip in for the school fundraiser. We bring a coat to the clothing drive. We drop a can in the pantry box.",
-      "captions": [
-        "And most of us want to help our neighbors.\nWe chip in for the school fundraiser.",
-        "We bring a coat to the clothing drive. We\ndrop a can in the pantry box."
-      ],
-      "badge": null,
-      "note": null,
-      "onscreen": null,
-      "claims": []
     },
     {
       "id": "b04",
@@ -578,5 +583,40 @@
         }
       ]
     }
-  ]
+  ],
+  "cut_beats": {
+    "b01": {
+      "id": "b01",
+      "section": 1,
+      "kind": "broll",
+      "source": "s01",
+      "visuals": [
+        {
+          "source": "s01",
+          "from": 0.0
+        },
+        {
+          "source": "s11",
+          "from": 0.28
+        },
+        {
+          "source": "s12",
+          "from": 0.5
+        },
+        {
+          "source": "s02",
+          "from": 0.72
+        }
+      ],
+      "narration": "And most of us want to help our neighbors. We chip in for the school fundraiser. We bring a coat to the clothing drive. We drop a can in the pantry box.",
+      "captions": [
+        "And most of us want to help our neighbors.\nWe chip in for the school fundraiser.",
+        "We bring a coat to the clothing drive. We\ndrop a can in the pantry box."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": null,
+      "claims": []
+    }
+  }
 }
