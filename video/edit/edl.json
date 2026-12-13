@@ -2,7 +2,7 @@
  "_doc": "Edit decisions per beat (story rework). Per picture: visuals.<source> = {parts:[{in,out,speed}], zooms:[{t0,t1,z,cx,cy,ramp,hold_out,pad}] in the picture's own seconds, push (b-roll push-in fraction, default 0.045)}. extra: seconds added after the narration. _audio.swells: bed swells [{beat, at (fraction or s), dur, db}].",
  "_audio": {
   "bed": "assets/music/bed-warm.wav",
-  "bed_db": -5.0,
+  "bed_db": -10.0,
   "duck_ratio": 2.6,
   "swells": [],
   "bed_on": [

@@ -162,3 +162,54 @@ Checks passed:
 - (h) AI shots: generation errors and idle people. Only #2 above; no warped faces were seen.
 - The old card-tap MAJOR in b07 is gone (b07 now shows the Discover card).
 - out/youtube.txt (file dated 06:36) discloses the AI voice and the AI footage. It credits Pexels, gives the demo link with "(demo mode)", says "not affiliated with or endorsed by Bilt", names no teammates, and gives the right repo link. It frames the giving as simulated and fictional demo data. PASS.
+
+## Final 2 check
+
+### Step A: narration text (script/beats.json, final-2 version, checked about 6:57 AM)
+
+The question for each sentence: with no on-screen labels left, does it state as fact something that is false or not built? The story is framed as hypothetical by "What if" (b00) and "Picture Marisol" (b04).
+
+- b03, CHANGE: "Backed turns those sitting points into something real, right where you live." This states as fact that Backed already converts points. It does not: giving is simulated, no points move (TALLY line 41), and settlement and payouts are only proposed. Fix: "Backed is built to turn those sitting points into something real, right where you live."
+- b00: PASS. A question.
+- b02b: PASS. It reads as argument. Optional: "Plenty of people never even spend them" is an unsourced claim; "Many points just sit unspent" is softer.
+- b01: PASS.
+- b02: PASS. Matches PROJECT-DRAFT lines 67-71. "Bilt members already give points" is true (donations launched in August).
+- b04-b11: PASS, inside "Picture Marisol". The 49 / $147 / 50th / $3 / $150 numbers match STATUS.md steps 5-6. b06's "reviews every campaign before it goes live" is a built feature (the review queue with six checks, STATUS step 4).
+- b12: PASS. It says "can" and "may".
+- b13: PASS. The calculator is built, and the $29/mo Backed Partners plan exists on Whop (WHOP.md).
+- b14: PASS. "Next up" presents Rent Day as a next step, not as something that exists.
+- b15: PASS.
+- Note: beats.json b10 onscreen still carries `example_badge: "EXAMPLE STORY · FICTIONAL"`. If the owner wants no labels, it has to be removed; the film is checked for it in step B.
+- Note: with every label gone, out/youtube.txt is the only place that says the story and data are fictional and that giving is simulated. Keep that sentence there.
+
+I sent this to the sub-conductor at about 6:57 AM.
+- b02c, added about 7:05 AM ("Here is the idea. On Backed, any neighbor can start a campaign for a cause nearby: a school fundraiser, a coat drive, a food pantry. Neighbors back it with their points, and a local business matches each new supporter."): PASS under "Here is the idea." Each clause matches the build: starting a campaign, the three categories, giving points (simulated, said here as the idea), and a fixed match per new supporter up to a cap (STATUS steps 3, 5, 6). Optional precision: starting a campaign requires Bilt sign-in, so "any Bilt member" is more exact than "any neighbor".
+- b03 after b02: it reads right with the "Backed is built to turn ..." fix.
+
+### Step B: out/backed-demo-final2.mp4 (2:32.8, written 07:08), checked 07:09-07:13
+
+I looked at one frame every 2 s (77 frames), plus frames at 4-10 per second around 1:00-1:08.
+
+Result: 0 BLOCKER, 0 MAJOR, 4 MINOR.
+
+| # | Sev | Time | Finding | Fix |
+|---|---|---|---|---|
+| 1 | MINOR | ~1:02 | One 2 s sample showed an empty white app card with no content where the campaign form belongs, under "So Marisol starts a campaign...". I could not reproduce it at 4-10 fps across 1:00-1:07.5, so it is probably a single blank frame where the c_start clip cuts in. | Trim the clip's first frame(s), or step through 1:01-1:03 frame by frame to confirm. |
+| 2 | MINOR | 0:00-0:04 (b00 title shot) and ~0:55-1:01 (b05) | Stock st08: a blue product box in the bag shows a partial word ("DON..."). It is not clearly a brand. | Accept, or trim to frames where the box is turned away. |
+| 3 | MINOR | out/youtube.txt | "Backed is a hackathon project that turns Bilt Points into neighborhood crowdfunding" states as fact what b03 now words as "built to turn". The next sentence does say giving is simulated. | "...a hackathon project built to turn Bilt Points into neighborhood crowdfunding..." |
+| 4 | MINOR | 2:26-2:32 (closing card) | The card shows backed-bilt.netlify.app with no "Public demo, demo mode" label. That is acceptable, since it claims nothing, and youtube.txt says "(demo mode)". | Optional: add " · Public demo" after the URL. |
+
+Confirmed:
+- No AI clip remains. Every frame is one of these: real stock (st08 title shot, the masked volunteers, food box, VOLUNTEER/FOOD van, brownstone street with a SPEED BUMP sign), app cards, motion scenes, or text cards.
+- No badge or footnote remains. The app screens' own text stays, as accepted.
+- No placeholder, black frame or frozen stretch (check.py).
+- The b00 title "Back your block. / With Bilt Points." and both text cards ("Cash feels like spending." / "Points don't.") are legible.
+- The 1M-points card keeps its source line "Source: Bilt Rewards newsroom, "The First Million"".
+- Numbers are continuous:
+  - pantry 34,300 / 50,000 and 49 supporters;
+  - $147 of $150 used, then +$3 unlocked, then $150 of $150, Match complete;
+  - match scene $135 → $138 → $150, ending "50th supporter: +$3, $150 of $150".
+- Closing card: the wordmark, "give where you live", backed-bilt.netlify.app, github.com/Wally-Ahmed/backed, eeg/hack @ Bilt HQ and "Narration: AI-generated voice." are all fully inside the frame.
+- Captions follow the 17-beat narration in play order (b00, b02b, b02c, b02, b03 ... b15). Whisper differs only on harmless words: "Bilt" heard as "built", spelled-out numbers, "Bleaker", "wap". None are clipped.
+- Narration fact-check: b03 now says "Backed is built to turn ...", and b02c passes (step A).
+- out/youtube.txt (06:57) discloses fictional demo data, simulated giving, the AI voice and Pexels. It says "not affiliated with or endorsed by Bilt", gives the demo link (demo mode) and the repo, and names no teammates. AI footage is no longer mentioned, which is correct now that none is used. See #3 for the one fix.

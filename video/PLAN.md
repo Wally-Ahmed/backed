@@ -173,3 +173,15 @@ Times: script 5:56; text fact-check 6:01; voice 6:10; inputs freeze 6:35; first 
 - Motion: m_before, m_match, m_rentday, m_close re-made; m_glass cut.
 - Frozen files in out/: backed-demo-plain-0524.mp4 (first cut, fallback), backed-demo-story-cut2-0613.mp4 (story cut shown to the owner).
 - Rework legs: B2 script (Opus, medium, creative), V2 voice (Opus, medium), R2 Flow shots (Sonnet, medium, browser), C2 motion (Opus, hard, creative), A2 capture (Opus, medium), D2 edit (Opus, medium, creative), F2 QC and fact-check (Opus, medium).
+
+## Final status (7:15 AM)
+
+Owner's 6:50 to 7:03 AM notes reshaped the film once more: no AI footage at all, no on-picture labels or footnotes, points hook first, the idea explained before the statistic, short upbeat close, music only at the opening, the match peak and the close.
+
+- Upload file: `out/backed-demo-final3.mp4` (2:32.8, -14.4 LUFS, true peak -2.0 dBTP). Same picture as `out/backed-demo-final2.mp4`, music bed 5 dB lower.
+- Play order: b00, b02b, b02c, b02, b03, b04 ... b15 (b01 parked under `cut_beats` in `script/beats.json`).
+- Pictures: Pexels stock (st01, st02, st03, st04, st07, st08), app cards, motion scenes, two text cards. No clip from `assets/broll` or `assets/yt` is used.
+- Disclosure now lives only in `out/youtube.txt` and the repo docs (owner's decision).
+- QC: `qc/QC-REPORT.md` "Final 2", `qc/FACTCHECK.md` "Final 2 check". Nobody has listened to the audio by ear.
+- Stale: `script/backed-demo.md` does not yet show b02c or the removal of b01; `script/beats.json` is the source of truth.
+- Fallbacks: `out/backed-demo-final2.mp4`, `out/backed-demo-final.mp4`, `out/backed-demo-cut3safe-0643.mp4`, `out/backed-demo-plain-0524.mp4`.
