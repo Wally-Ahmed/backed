@@ -79,7 +79,7 @@
   // the last neighbors arrive one by one; the count, the dollars and the dot change on the same frame
   const arrive = [2.2, 2.75, 3.3, 3.85];
   arrive.forEach((t, k) => {
-    S.to(dots[45 + k], t, 0.45, { opacity: [0, 1], scale: [1.4, 1] });
+    S.to(dots[45 + k], t - 0.04, 0.45, { opacity: [0, 1], scale: [1.4, 1] }); // already visible on the frame the count changes
     S.custom(t, 0, () => { $('#amt').textContent = money(138 + 3 * k); $('#count').textContent = String(46 + k); });
     S.to('#fill', t, 0.45, { w: [(135 + 3 * k) / 1.5, (138 + 3 * k) / 1.5] });
     S.event(t, `supporter ${46 + k} joins, ${money(138 + 3 * k)} of $150`);
@@ -88,7 +88,7 @@
 
   // the 50th lands the final $3 on "grocer": $150 of $150, then a quiet moment
   S.to('#state', 4.45, 0.25, { opacity: [1, 0] }, 'lin');
-  S.to(dots[49], 4.5, 0.5, { opacity: [0, 1], scale: [1.5, 1] });
+  S.to(dots[49], 4.46, 0.5, { opacity: [0, 1], scale: [1.5, 1] });
   S.custom(4.5, 0, () => { $('#amt').textContent = '$150'; $('#count').textContent = '50'; });
   S.to('#fill', 4.5, 0.6, { w: [98, 100] });
   S.to('#glow', 4.7, 1.0, { opacity: [0, 1] });

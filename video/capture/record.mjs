@@ -72,7 +72,9 @@ const clips = {
       await click(page, r, page.getByRole('button', { name: /Continue as Demo member/ }), 'clicked Continue as Demo member');
       await waitShow(page, page.locator('[name=title]'));
       await hold(r, 1.2, 'connected, form shown');
-      await type(page, r, page.locator('[name=title]'), 'Hot Cocoa Night for Grove Street Seniors', 'typed Title');
+      await type(page, r, page.locator('[name=title]'), 'Stock the Christopher Street Pantry for the Holidays', 'typed Title');
+      await page.locator('[name=category]').selectOption({ label: 'Food banks and pantries' });
+      await type(page, r, page.locator('[name=neighborhood]'), 'West Village', 'typed Neighborhood West Village', { clear: true });
       await type(page, r, page.locator('[name=goalPoints]'), '75000', 'typed Goal in points 75000 (over cap)');
       await waitShow(page, page.getByText('Campaigns are capped at 50,000 points'));
       const sb = page.getByRole('button', { name: 'Send for review' });
@@ -83,14 +85,14 @@ const clips = {
       const err = await page.getByText('Campaigns are capped at 50,000 points').boundingBox();
       await moveTo(page, err.x + err.width + 30, err.y + err.height / 2);
       await hold(r, 2.2, 'block message: Campaigns are capped at 50,000 points');
-      await type(page, r, page.locator('[name=goalPoints]'), '12000', 'changed Goal in points to 12000', { clear: true });
-      await type(page, r, page.locator('[name=paysFor]'), 'Cocoa, cookies and folding chairs for a December evening at the community room.', 'typed What the money pays for');
-      await type(page, r, page.locator('[name=payee]'), 'Grove Street Community Room', 'typed Payee');
+      await type(page, r, page.locator('[name=goalPoints]'), '50000', 'changed Goal in points to 50000', { clear: true });
+      await type(page, r, page.locator('[name=paysFor]'), 'Holiday grocery bags for neighbors on our block.', 'typed What the money pays for');
+      await type(page, r, page.locator('[name=payee]'), 'Christopher Street Pantry', 'typed Payee');
       await click(page, r, page.getByRole('button', { name: 'Send for review' }), 'clicked Send for review');
       await waitShow(page, page.getByText('Pending review'));
       const pr = await page.getByText('Pending review').first().boundingBox();
-      if (pr && (pr.y < 80 || pr.y > 690)) await ensureVisible(page, page.getByText('Pending review').first());
-      await hold(r, 3, 'Pending review');
+      await smoothScrollTo(page, 0, 700);
+      await hold(r, 3, 'Pending review with banner: Every campaign is reviewed before it goes live');
       await hold(r, 1, 'still');
       await finish(r, 'c_start', 'Start a campaign: connect prompt, labeled demo stub sign-in ("Continue as Demo member"), goal over 50,000 blocked inline, valid goal, Send for review, Pending review.', 'sim');
     }
@@ -100,7 +102,7 @@ const clips = {
       const r = new Recorder(page, 'c_review'); await r.start();
       await hold(r, 1, 'still');
       await click(page, r, page.locator('header').getByRole('link', { name: /Reviewer view/ }), 'clicked Reviewer view');
-      const item = page.getByText('Hot Cocoa Night for Grove Street Seniors').first();
+      const item = page.locator('main').getByText('Stock the Christopher Street Pantry for the Holidays').first();
       await waitShow(page, item);
       await hold(r, 1, 'review queue');
       await click(page, r, item, 'opened the new campaign');
@@ -117,16 +119,12 @@ const clips = {
       await hold(r, 0.6);
       await click(page, r, page.getByRole('button', { name: /^Approve/ }), 'clicked Approve', { after: 0.4 });
       await waitShow(page, page.getByText(/Approved/).first());
-      await hold(r, 1.5, 'approved confirmation');
-      await smoothScrollTo(page, 0, 500);
-      await click(page, r, page.locator('header').getByRole('link', { name: 'Discover' }), 'clicked Discover');
-      const card = page.locator('a').filter({ hasText: 'Hot Cocoa Night for Grove Street Seniors' }).first();
-      await waitShow(page, page.getByRole('heading', { name: 'Campaigns near you' }));
-      const cb = await ensureVisible(page, card, 1600);
-      await moveTo(page, cb.x + cb.width * 0.75, cb.y + cb.height * 0.3);
-      await hold(r, 2.2, 'new card on Discover');
+      const conf = page.getByText(/Approved and published to Discover/).first();
+      const cfb = await ensureVisible(page, conf, 700);
+      await moveTo(page, cfb.x + cfb.width + 40, cfb.y + cfb.height / 2);
+      await hold(r, 3, 'approved confirmation: Approved and published to Discover');
       await hold(r, 1, 'still');
-      await finish(r, 'c_review', 'Reviewer view: open the new campaign, Approve locked, tick the six checks, Approve, new card on Discover.', 'sim');
+      await finish(r, 'c_review', 'Reviewer view: open the new pantry campaign, Approve locked, tick the six checks, Approve, ends on "Approved and published to Discover" (no Discover shot, to avoid two identical cards).', 'sim');
     }
   },
 

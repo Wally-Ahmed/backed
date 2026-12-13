@@ -5,3 +5,4 @@ node_modules/
 *.wav
 *.m4a
 *.mp3
+assets/broll/*.mp4

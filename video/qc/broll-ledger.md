@@ -16,4 +16,23 @@ Flow credits: 1,050 before (derived), 1,002 after both clips and both 1080p upsc
 Not downloadable: the 30 s and 40 s cumulative Gemini videos ("Couldn't download video"), not needed.
 Prompts were used verbatim; Flow's agent was told to use the exact text. Flow's agent also chose 8 s.
 Files hold a quiet AAC audio track in all four clips; the prompts asked for none.
-| 05:42 | s09 | 24 | (read at end) |
+
+## Leg R2 (Flow, Omni 1.2 Flash, 8 s, 16:9, free 1080p upscale), 05:40-05:57
+Dollars spent: 0. Credits: 1,002 before R2 -> 666 after (14 generations x 24 = 336; upscales cost 0).
+
+| Approx time | Shot | Credits | Result |
+|---|---|---|---|
+| 05:38 | s04 (1st) | 24 | REJECTED: woman's face in profile at right edge + readable can labels (not downloaded; frame at scratchpad/faces/s04-rejected.jpg) |
+| 05:38 | s09 | 24 | accepted |
+| 05:39 | s03 | 24 | accepted (left-edge seam ~3.5-4.2 s) |
+| 05:40 | s08 | 24 | accepted (profile faces first ~2.5 s) |
+| 05:41 | s07 | 24 | accepted (awning pseudo-lettering) |
+| 05:42 | s05 | 24 | accepted (red street sign top-right first ~3 s) |
+| 05:43 | s06 | 24 | accepted (grocer's partial face 4-5.5 s) |
+| 05:47 | s04 (retry) | 24 | accepted, hands only |
+| 05:47 | s10 | 24 | accepted, clean |
+| 05:48 | s01 | 24 | accepted, clean |
+| 05:49 | s02 | 24 | accepted, clean |
+| 05:52 | s11 | 24 | accepted (banknote numerals faintly visible) |
+| 05:52 | s12 | 24 | accepted (faces natural) |
+| 05:53 | s13 | 24 | accepted (partial cheek, natural) |
