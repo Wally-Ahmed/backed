@@ -12,3 +12,7 @@
 .bk-start-done-head h2 { margin: 0; overflow-wrap: anywhere; }
 .bk-start-retry { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; min-height: 44px; color: var(--bk-danger); text-decoration: underline; cursor: pointer; }
 .bk-start-retry:focus-visible { outline: 3px solid var(--bk-gold-500); outline-offset: 2px; }
+.bk-start-notice { display: flex; align-items: center; justify-content: space-between; gap: var(--bk-space-3); padding-top: var(--bk-space-1); padding-bottom: var(--bk-space-1); }
+.bk-start-notice p { margin: 0; font-weight: 600; }
+.bk-start-notice-ok { border-radius: var(--bk-radius-md); padding-left: var(--bk-space-4); padding-right: var(--bk-space-2); background: var(--bk-forest-100); color: var(--bk-forest-900); }
+.bk-start-notice-x { font: inherit; font-size: 1.4rem; line-height: 1; width: 44px; height: 44px; flex: none; background: none; border: 0; color: inherit; cursor: pointer; border-radius: var(--bk-radius-sm); }

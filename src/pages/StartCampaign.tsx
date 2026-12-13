@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import PageShell from '../components/PageShell';
@@ -154,6 +154,26 @@ export default function StartCampaign() {
   const [topError, setTopError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<Campaign | null>(null);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const handledReturn = useRef(false);
+
+  // After the sign-in round trip the callback lands here with ?bilt=connected or ?bilt=error&reason=.
+  // Read it once (StrictMode-safe), show a notice, reload the member and strip the param, like the campaign page.
+  useEffect(() => {
+    if (handledReturn.current) return;
+    handledReturn.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const bilt = params.get('bilt');
+    if (!bilt) return;
+    const reason = params.get('reason');
+    params.delete('bilt');
+    params.delete('reason');
+    const qs = params.toString();
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+    if (bilt === 'connected') setNotice({ ok: true, text: 'Connected as Demo member. You can start a campaign now.' });
+    else setNotice({ ok: false, text: `Sign-in did not finish${reason ? ` (${reason})` : ''}. Try connecting again.` });
+    void refresh();
+  }, [refresh]);
 
   const local = localErrors(form);
   const goalNum = Number(form.goalPoints);
@@ -197,6 +217,7 @@ export default function StartCampaign() {
     try {
       const { campaign } = await createCampaign(input);
       setCreated(campaign);
+      setNotice(null);
       setForm(EMPTY);
       setTouched({});
       setAttempted(false);
@@ -360,6 +381,14 @@ export default function StartCampaign() {
         <div className="bk-l4-note" id="bk-start-review-note">
           <p>Every campaign is reviewed before it goes live. Campaigns run for 30 days.</p>
         </div>
+        {notice ? (
+          <div className={`bk-start-notice ${notice.ok ? 'bk-start-notice-ok' : 'bk-l4-alert'}`} role="status">
+            <p>{notice.text}</p>
+            <button type="button" className="bk-start-notice-x" onClick={() => setNotice(null)} aria-label="Dismiss notice">
+              ×
+            </button>
+          </div>
+        ) : null}
         {body}
       </div>
     </PageShell>

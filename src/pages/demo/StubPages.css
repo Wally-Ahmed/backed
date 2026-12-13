@@ -14,3 +14,5 @@
   .bk-stub-actions > .bk-btn { flex: 1 1 auto; }
 }
 .bk-stub-cancel-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 600; }
+.bk-stub-notice p + p { margin-top: var(--bk-space-2); }
+.bk-stub-external { font-weight: 500; }

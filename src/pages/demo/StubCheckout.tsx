@@ -38,7 +38,8 @@ export default function StubCheckout() {
     setError(null);
     try {
       await biltStub(kind === 'complete' ? { action: 'complete-checkout', checkoutId } : { action: 'cancel-checkout', checkoutId });
-      navigate(returnTo);
+      // replace, so Back from the campaign does not reopen this finished checkout
+      navigate(returnTo, { replace: true });
     } catch (err) {
       setError(messageOf(err));
       setBusy(null);
@@ -56,6 +57,13 @@ export default function StubCheckout() {
           <p>
             This is not Bilt&apos;s checkout. Nothing is charged and nothing is delivered. It stands in for Bilt&apos;s staging checkout until credentials
             are connected.
+          </p>
+          <p className="bk-stub-external">
+            Want to see Bilt&apos;s own simulated checkout? Try{' '}
+            <a href="https://developers.bilt.com/playground/" target="_blank" rel="noopener noreferrer">
+              Bilt&apos;s Checkout Studio
+            </a>
+            <span className="bk-visually-hidden"> (opens in a new tab)</span>
           </p>
         </div>
 

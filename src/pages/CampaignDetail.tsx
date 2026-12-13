@@ -32,7 +32,7 @@ type Notice = { tone: 'ok' | 'warn'; text: string } | null;
 type VerifyState =
   | { kind: 'idle' }
   | { kind: 'checking'; checkoutId: string }
-  | { kind: 'credited'; checkoutId: string; amountCents: number }
+  | { kind: 'credited'; checkoutId: string; amountCents: number; repeat: boolean }
   | { kind: 'paid'; checkoutId: string }
   | { kind: 'pending'; checkoutId: string }
   | { kind: 'ended'; checkoutId: string; status: 'cancelled' | 'failed' }
@@ -96,7 +96,7 @@ function CampaignView({ id }: { id: string }) {
       const res = await verifyCheckout(checkoutId);
       setData((d) => (d ? { ...d, campaign: res.campaign } : d));
       if (res.credited || res.alreadyCredited) {
-        setVerify({ kind: 'credited', checkoutId, amountCents: res.campaign.sponsor?.purchaseOffer?.contributionCents ?? 0 });
+        setVerify({ kind: 'credited', checkoutId, amountCents: res.campaign.sponsor?.purchaseOffer?.contributionCents ?? 0, repeat: !res.credited });
       } else if (res.status === 'pending') {
         setVerify({ kind: 'pending', checkoutId });
       } else if (res.status === 'cancelled' || res.status === 'failed') {
@@ -561,7 +561,9 @@ function VerifyMessage({ verify, onVerify }: { verify: VerifyState; onVerify(che
     case 'credited':
       return (
         <p className="bk-verify bk-verify-ok" role="status">
-          +{formatDollars(verify.amountCents)} sponsor contribution added
+          {verify.repeat
+            ? `This purchase was already counted. Its +${formatDollars(verify.amountCents)} sponsor contribution is added only once.`
+            : `+${formatDollars(verify.amountCents)} sponsor contribution added`}
         </p>
       );
     case 'paid':

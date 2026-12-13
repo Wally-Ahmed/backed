@@ -29,7 +29,8 @@ export default function StubSignIn() {
     try {
       const res = await biltStub({ action: 'signin', state });
       if ('url' in res && typeof res.url === 'string' && res.url) {
-        window.location.assign(res.url);
+        // replace, so Back after connecting does not land on this used sign-in page
+        window.location.replace(res.url);
         return;
       }
       throw new Error('The demo sign-in did not return a next step.');
