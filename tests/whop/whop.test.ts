@@ -44,8 +44,9 @@ describe('decideWhopGate', () => {
 
 describe('sponsorView (client)', () => {
   const resp = (gate: 'open' | 'upsell'): WhopAccessResponse => ({ gate, source: 'whop', reason: gate === 'open' ? 'member' : 'no_user', checkoutUrl: null });
-  it('shows the calculator while loading and when the call failed', () => {
-    expect(sponsorView({ status: 'loading' })).toBe('calculator');
+  it('holds briefly while loading, then shows the calculator; a failed call shows it', () => {
+    expect(sponsorView({ status: 'loading' })).toBe('pending');
+    expect(sponsorView({ status: 'loading', slow: true })).toBe('calculator');
     expect(sponsorView({ status: 'failed' })).toBe('calculator');
   });
   it('shows the upsell only on a clear upsell answer', () => {
