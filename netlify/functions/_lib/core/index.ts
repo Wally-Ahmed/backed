@@ -359,7 +359,7 @@ export function createCampaign(
     category: category as Category,
     neighborhood,
     story,
-    organizer: { name: member.mode === 'stub' ? 'Demo member' : member.fieldValue, vetted: false },
+    organizer: { name: member.mode === 'stub' ? 'Demo member' : 'Bilt member', vetted: false },
     payee,
     paysFor,
     goalPoints: goalPoints as number,

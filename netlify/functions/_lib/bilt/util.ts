@@ -46,15 +46,14 @@ export function withQuery(path: string, params: Record<string, string>): string 
   return parsed.pathname + parsed.search + parsed.hash;
 }
 
-/** `<sessionId>.<nonce>`: split at the last '.', both halves format-checked. */
-export function parseSignInState(state: unknown): { sessionId: string; nonce: string } | null {
-  if (typeof state !== 'string' || state.length > 128) return null;
-  const dot = state.lastIndexOf('.');
-  if (dot <= 0) return null;
-  const sessionId = state.slice(0, dot);
-  const nonce = state.slice(dot + 1);
-  if (!SESSION_ID_RE.test(sessionId) || !NONCE_RE.test(nonce)) return null;
-  return { sessionId, nonce };
+/**
+ * The sign-in `state` is the nonce alone: exactly 32 hex characters. It never
+ * carries the demo session id (the old `<sessionId>.<nonce>` form is refused);
+ * the server finds the session with `takeSignInSession` (signin-state.ts).
+ */
+export function parseSignInState(state: unknown): { nonce: string } | null {
+  if (typeof state !== 'string' || !NONCE_RE.test(state)) return null;
+  return { nonce: state };
 }
 
 /** The same-origin path (+query) of `url`, or '/' when it is on another origin or unparsable. */

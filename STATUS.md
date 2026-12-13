@@ -1,6 +1,6 @@
 # Backed: build status
 
-Updated Sun 12/13, 1:25 AM.
+Updated Sun 12/13, 2:39 AM.
 
 ## What works (checked)
 
@@ -16,16 +16,31 @@ The simulator path, end to end, in a real browser at 375 px and 1280 px (9 demo 
 8. Sponsor calculator: $250 cost, $30 profit, 12%, break-even 32; a higher match turns red.
 9. Reset demo restores the seed.
 
-Checks: `npm run typecheck` clean, `npm test` passes (313 tests), `npm run build` passes.
+Checks at 2:39 AM: `npm run typecheck` clean, `npm test` passes (449 tests), `npm run build` passes.
 An independent review found no blocker; six findings were fixed with tests.
 
-## In progress
+A second review, of the Bilt legs, found one major issue and two others. All three are fixed, with tests:
 
-- Real Bilt Checkout on staging with the hackathon credentials (first live test purchase).
-- "Sign in with Bilt" through the Member MCP on `localhost:45454`, reading one member field.
-- A script to set `.env` values without printing them, and `.env` loading for the dev server.
+- A member signed in with a real Bilt account now sees "(simulated)" on the give button and on the impact line, and the ledger note stays on the confirmation. Gifts are labeled, not capped: the app stores no real balance.
+- The sign-in `state` is the single-use nonce alone. The demo session id no longer appears in Bilt's authorize URL.
+- A Member MCP tool is picked automatically only when its own annotation says `readOnlyHint: true` and it passes the deny list. The deny list is longer. One sign-in can send at most 7 requests to the MCP server.
 
-The simulator stays the labeled fallback.
+Also fixed: the "Demo stub sign-in" note no longer shows before the page knows which sign-in it has.
+
+## Built, first live run pending
+
+- Real Bilt Checkout on staging (`npm run dev:staging`). Verified live: token, create a session, read a session. Paying is not verified yet.
+- "Sign in with Bilt" through the Member MCP on `localhost:45454` (`npm run dev:bilt`). Tested against mocks only. The first real sign-in has not happened yet.
+- `.env` values are set and checked by name only (`npm run env:set`, `npm run env:check`), and the dev server loads `.env`.
+
+The simulator stays the labeled fallback and the default (`npm run dev`).
+
+## Open review items (minor, not fixed)
+
+- On the `127.0.0.1:45454` origin the checkout return URLs are dropped, because Bilt accepts `http://localhost` only. Use `localhost`.
+- A webhook-recorded "paid" is matched on our order id but not on amount and currency. We expect no webhooks on the shared credentials; the session read does check both.
+- The Member MCP request limit is per sign-in. There is no process-wide throttle.
+- The phone layout edits from the last polish pass (Discover steps, the sticky calculator summary, the skip link) are covered by no test.
 
 ## How to run
 
@@ -38,7 +53,7 @@ npm test
 ## Not verified
 
 - Anything on Netlify (not deployed).
-- The staging checkout against Bilt, and the Member MCP sign-in (both being built now).
+- Paying on Bilt's hosted staging page, and a real Member MCP sign-in.
 
 ## Known limits
 

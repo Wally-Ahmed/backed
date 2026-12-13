@@ -407,7 +407,9 @@ describe('check-env', () => {
     let out = lines();
     expect(out).toMatch(/^Bilt mode: stub/m);
     expect(out).toMatch(/^\s+BILT_CLIENT_ID: missing$/m);
-    expect(out).toMatch(/^\s+BILT_API_BASE_URL: missing$/m);
+    // The three URLs default to the spec's staging hosts when unset, so they never block staging.
+    expect(out).not.toMatch(/^\s+BILT_API_BASE_URL:/m);
+    expect(out).not.toMatch(/^\s+BILT_CHECKOUT_HOST:/m);
     expect(out).toMatch(/^\s+BILT_TOKEN_URL: not an https URL$/m);
     expect(out).not.toMatch(/^\s+BILT_CLIENT_SECRET:/m);
     expect(out.includes(secret)).toBe(false);

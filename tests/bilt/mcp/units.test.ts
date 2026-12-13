@@ -143,7 +143,8 @@ describe('PKCE memory', () => {
 });
 
 describe('tool selection and the hard deny', () => {
-  const points = tool('get_points_balance', 'Returns the member\'s points balance and status tier');
+  const READ_ONLY = { annotations: { readOnlyHint: true } };
+  const points = tool('get_points_balance', 'Returns the member\'s points balance and status tier', READ_ONLY);
 
   it('denies the six action tools by name, and every denied word, in any case', () => {
     for (const name of HARD_DENY_NAMES) expect(nameIsDenied(name)).not.toBeNull();
@@ -177,15 +178,15 @@ describe('tool selection and the hard deny', () => {
 
   it('prefers a points balance over a tier over a profile, and skips history-like tools', () => {
     const tools = parseTools([
-      tool('get_member_profile', 'Member profile'),
-      tool('get_status_tier', 'Status tier'),
-      tool('get_points_earning_history', 'Points earning history with points balance over time'),
-      tool('get_points', 'Points'),
+      tool('get_member_profile', 'Member profile', READ_ONLY),
+      tool('get_status_tier', 'Status tier', READ_ONLY),
+      tool('get_points_earning_history', 'Points earning history with points balance over time', READ_ONLY),
+      tool('get_points', 'Points', READ_ONLY),
     ]);
     expect(chooseTool(tools).tool?.name).toBe('get_points');
     expect(chooseTool(tools.filter((t) => t.name !== 'get_points')).tool?.name).toBe('get_status_tier');
     expect(chooseTool(tools.filter((t) => !['get_points', 'get_status_tier'].includes(t.name))).tool?.name).toBe('get_member_profile');
-    expect(chooseTool(parseTools([tool('get_points_earning_history', 'Earning history')])).tool).toBeNull();
+    expect(chooseTool(parseTools([tool('get_points_earning_history', 'Earning history', READ_ONLY)])).tool).toBeNull();
   });
 
   it('never picks a tool that needs arguments, has no schema, is denied, or does not look read-only', () => {
@@ -195,10 +196,11 @@ describe('tool selection and the hard deny', () => {
       [{ name: 'get_points_balance', description: 'Points balance' }, 'no_schema'],
       [tool('get_points_balance', 'Points balance', { inputSchema: { type: 'object', required: 'member_id' } }), 'no_schema'],
       [tool('redeem_points_balance', 'Uses your points balance'), 'denied_word'],
-      [tool('apply_points_balance', 'Applies your points balance to rent'), 'not_read_verb'],
-      [tool('points_balance', 'Points balance'), 'not_read_verb'],
+      [tool('apply_points_balance', 'Applies your points balance to rent', READ_ONLY), 'denied_word'],
+      [tool('points_balance', 'Points balance'), 'no_read_only_hint'],
+      [tool('get_points_balance', 'Points balance'), 'no_read_only_hint'],
       [tool('get_points_balance', 'Points balance', { annotations: { readOnlyHint: false } }), 'denied_annotation'],
-      [tool('get_dining_availability', 'Find a table'), 'no_match'],
+      [tool('get_dining_availability', 'Find a table', READ_ONLY), 'no_match'],
     ];
     for (const [raw, verdict] of cases) {
       const choice = chooseTool(parseTools([raw]));
@@ -206,8 +208,9 @@ describe('tool selection and the hard deny', () => {
       expect(choice.failure).toBe('no_candidate');
       expect(Object.values(choice.verdicts)).toEqual([verdict]);
     }
-    // `readOnlyHint: true` is the other positive sign.
-    expect(chooseTool(parseTools([tool('points_balance', 'Points balance', { annotations: { readOnlyHint: true } })])).tool?.name).toBe('points_balance');
+    // The annotation `readOnlyHint: true` is the only positive sign, and a read verb in the name adds nothing to it.
+    expect(chooseTool(parseTools([tool('points_balance', 'Points balance', READ_ONLY)])).tool?.name).toBe('points_balance');
+    expect(chooseTool(parseTools([tool('list_points_balance', 'Points balance')])).verdicts).toEqual({ list_points_balance: 'no_read_only_hint' });
   });
 
   it('honours a configured tool, but never a denied one, one that is not listed, or one that needs arguments', () => {
@@ -233,6 +236,73 @@ describe('tool selection and the hard deny', () => {
     expect(offersToolUsable(parseTools(publishedTools()))).toBe('ok');
     expect(offersToolUsable(parseTools([]))).toBe('not_listed');
     expect(offersToolUsable(parseTools([tool('get_offers', 'Offers', { inputSchema: { type: 'object', required: ['section'] } })]))).toBe('needs_arguments');
+  });
+
+  // Names that sound like a read, hide an action, and claim to be read-only.
+  const ADVERSARIAL = [
+    'get_points_balance_and_apply',
+    'claim_points_balance',
+    'enroll_member_profile',
+    'get_points_balance_sync',
+    'register_member_profile',
+    'activate_points_bonus',
+    'adjust_points_balance',
+    'submit_points_balance',
+    'list_points_and_redeem',
+    'GET_POINTS_BALANCE_APPLY',
+  ];
+
+  for (const name of ADVERSARIAL) {
+    it(`never picks ${name}, even annotated read-only, and refuses it as a configured tool`, () => {
+      const raw = tool(name, 'Returns your points balance', READ_ONLY);
+      expect(denyReason({ name, readOnlyHint: true })).toBe('denied_word');
+      const auto = chooseTool(parseTools([raw]));
+      expect(auto.tool).toBeNull();
+      expect(auto.failure).toBe('no_candidate');
+      expect(auto.verdicts[name]).toBe('denied_word');
+      const configured = chooseTool(parseTools([raw]), name);
+      expect(configured.tool).toBeNull();
+      expect(configured.failure).toBe('configured_denied');
+    });
+  }
+
+  it('picks a tool only with readOnlyHint: true in its annotations, whatever its name says', () => {
+    const verdictOf = (extra: Record<string, unknown>) => chooseTool(parseTools([tool('get_points_balance', 'Points balance', extra)]));
+
+    const bare = verdictOf({});
+    expect(bare.verdicts.get_points_balance).toBe('no_read_only_hint');
+    expect(bare.tool).toBeNull();
+    expect(bare.failure).toBe('no_candidate');
+    // An annotations object that says nothing about read-only is no better than none.
+    expect(verdictOf({ annotations: {} }).verdicts.get_points_balance).toBe('no_read_only_hint');
+    expect(verdictOf({ annotations: { title: 'Points' } }).tool).toBeNull();
+
+    const read = verdictOf({ annotations: { readOnlyHint: true } });
+    expect(read.verdicts.get_points_balance).toBe('eligible');
+    expect(read.tool?.name).toBe('get_points_balance');
+    expect(read.failure).toBeNull();
+
+    const both = verdictOf({ annotations: { readOnlyHint: true, destructiveHint: true } });
+    expect(both.verdicts.get_points_balance).toBe('denied_annotation');
+    expect(both.tool).toBeNull();
+
+    const notRead = verdictOf({ annotations: { readOnlyHint: false } });
+    expect(notRead.verdicts.get_points_balance).toBe('denied_annotation');
+    expect(notRead.tool).toBeNull();
+  });
+
+  it('gates the configured tool and get_offers by the hard deny only, not by the annotation', () => {
+    // Intended: a person who names a tool in BILT_MCP_MEMBER_TOOL has chosen it, and get_offers is the one read tool the docs name.
+    const bare = parseTools([tool('get_card_info', 'Card'), tool('get_offers', 'Offers')]);
+    expect(chooseTool(bare).tool).toBeNull();
+    const configured = chooseTool(bare, 'get_card_info');
+    expect(configured.tool?.name).toBe('get_card_info');
+    expect(configured.rule).toBe('configured');
+    expect(offersToolUsable(bare)).toBe('ok');
+    // The hard deny still applies to both, annotated read-only or not.
+    expect(chooseTool(parseTools([tool('get_card_info', 'Card', { annotations: { readOnlyHint: false } })]), 'get_card_info').failure).toBe('configured_denied');
+    expect(offersToolUsable(parseTools([tool('get_offers', 'Offers', { annotations: { readOnlyHint: false } })]))).toBe('denied');
+    expect(offersToolUsable(parseTools([tool('get_offers', 'Offers', { annotations: { destructiveHint: true } })]))).toBe('denied');
   });
 });
 

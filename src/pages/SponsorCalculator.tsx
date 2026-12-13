@@ -66,6 +66,18 @@ export default function SponsorCalculator() {
           itself. These are illustrative assumptions, not real sponsor data.
         </p>
 
+        {/* Phone only: keeps the two key numbers in view while the inputs below are edited. */}
+        <div className="bk-sponsor-summary" aria-hidden="true">
+          <div>
+            <span className="bk-sponsor-summary-label">Total sponsor cost</span>
+            <span className="bk-sponsor-summary-value">{money(out.totalSponsorCost)}</span>
+          </div>
+          <div>
+            <span className="bk-sponsor-summary-label">Break-even</span>
+            <span className="bk-sponsor-summary-value">{breakEven}</span>
+          </div>
+        </div>
+
         <div className="bk-sponsor-grid">
           <Card className="bk-sponsor-inputs">
             <h2>Assumptions</h2>

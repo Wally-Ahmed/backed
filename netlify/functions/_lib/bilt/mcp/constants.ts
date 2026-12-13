@@ -36,6 +36,12 @@ export const DEFAULT_MCP_RESOURCE = 'https://mcp.bilt.com/mcp';
 
 /** Guide, "Rules of the road": 60 tool calls per minute. We stay far below it. */
 export const MCP_CALL_BUDGET = 4;
+/**
+ * Hard ceiling on EVERY HTTP request one sign-in may send to the MCP server:
+ * `initialize`, `notifications/initialized`, the budgeted `tools/list` and
+ * `tools/call` requests, and the closing DELETE. Nothing can raise it.
+ */
+export const MCP_MAX_REQUESTS = MCP_CALL_BUDGET + 3;
 /** What we ask for in `initialize` (MCP-NOTES.md section 4). The server's answer is what gets used. */
 export const MCP_PROTOCOL_VERSION = '2025-06-18';
 

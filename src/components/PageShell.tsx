@@ -8,10 +8,9 @@ import { useDemo } from '../lib/demo-context';
 
 // ---- Sign-in wording shared by the header and the connect prompts ----
 
-export const STUB_CONNECT_NOTE = 'Demo stub sign-in, not connected to Bilt';
-export const LIVE_CONNECT_NOTE = 'You will sign in on bilt.com and approve access. Backed reads one field and keeps no token.';
-export const LIVE_LEDGER_NOTE = 'Signed in with your real Bilt account. This demo’s ledger is simulated: no points leave your Bilt account.';
-export const LIVE_NO_FIELD_NOTE = 'Signed in with Bilt. The Member MCP returned no profile field.';
+import { LIVE_CONNECT_NOTE, LIVE_LEDGER_NOTE, LIVE_NO_FIELD_NOTE, STUB_CONNECT_NOTE } from '../lib/signin-notes';
+
+export { LIVE_CONNECT_NOTE, LIVE_LEDGER_NOTE, LIVE_NO_FIELD_NOTE, STUB_CONNECT_NOTE };
 
 /** A live member whose sign-in worked but gave no field to show. */
 export function liveMemberHasNoField(member: PublicMember | null): boolean {
@@ -33,24 +32,44 @@ function loadBiltForOrigin(): Promise<BiltInfo | null> {
   return biltForOrigin;
 }
 
-/** The Bilt label for this page's origin, once known; null before that or when it could not be read. */
-export function useBiltForOrigin(): BiltInfo | null {
-  const [info, setInfo] = useState<BiltInfo | null>(null);
+/** The Bilt label for this page's origin; `loaded` is false until the answer (or its failure) is in. */
+function useBiltForOriginState(): { loaded: boolean; info: BiltInfo | null } {
+  const [state, setState] = useState<{ loaded: boolean; info: BiltInfo | null }>({ loaded: false, info: null });
   useEffect(() => {
     let current = true;
     void loadBiltForOrigin().then((value) => {
-      if (current) setInfo(value);
+      if (current) setState({ loaded: true, info: value });
     });
     return () => {
       current = false;
     };
   }, []);
-  return info;
+  return state;
+}
+
+/** The Bilt label for this page's origin, once known; null before that or when it could not be read. */
+export function useBiltForOrigin(): BiltInfo | null {
+  return useBiltForOriginState().info;
 }
 
 /** True when "Connect" on this page goes to Bilt's real sign-in (`bilt.signIn === 'live'`). */
 export function useLiveSignIn(): boolean {
   return useBiltForOrigin()?.signIn === 'live';
+}
+
+/** Which note belongs under a Connect button. Pure, so it can be tested without a browser. */
+export function connectNoteFor(state: { loaded: boolean; info: BiltInfo | null }): string | null {
+  if (!state.loaded) return null;
+  return state.info?.signIn === 'live' ? LIVE_CONNECT_NOTE : STUB_CONNECT_NOTE;
+}
+
+/**
+ * The note under a Connect button: null until this origin's sign-in kind is
+ * known, so the "Demo stub sign-in" wording never flashes on a page whose
+ * Connect goes to Bilt's real sign-in.
+ */
+export function useConnectNote(): string | null {
+  return connectNoteFor(useBiltForOriginState());
 }
 
 export interface PageShellProps {

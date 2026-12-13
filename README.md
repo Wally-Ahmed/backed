@@ -7,30 +7,53 @@ This is a hackathon demo. Everything on screen is seeded demo data: fictional ca
 ## Demo flow
 
 1. Discover: open the home page and look at the six seeded campaigns.
-2. Connect Bilt: choose "Start a campaign". It asks you to connect first. The connection is a labeled demo stub.
+2. Connect Bilt: choose "Start a campaign". It asks you to connect first. By default the connection is a labeled demo stub. In run mode 3 it is the live Member MCP sign-in.
 3. Start a campaign: fill in the form. A goal over 50,000 points is blocked. A valid campaign shows "Pending review".
 4. Reviewer view: open your campaign, tick the six checks, and Approve. It now appears on Discover.
 5. Open "Stock the Christopher Street Pantry for the Holidays". It shows 34,300 of 50,000 points, 49 supporters, and $147 of $150 match used.
 6. Give 100 points. You become the 50th supporter. The sponsor match unlocks $3, so it reads $150 of $150.
-7. Buy the $12 holiday grocery bag through the stub checkout. The campaign gets +$2 from the sponsor, added once.
+7. Buy the $12 holiday grocery bag. By default this is the stub checkout. In run mode 2 it is Bilt Checkout staging. The campaign gets +$2 from the sponsor, added once.
 8. Sponsor view: use the calculator ($250 cost, $30 profit, 12%, break-even 32). Raise the match until the result turns red.
 9. Reset demo: the button in the header restores the seeded data for this browser.
 
-Each browser gets its own seeded ledger, kept server-side under a random demo session id. "Reset demo" only resets that browser.
+Donated points and the campaign ledger are simulated. Points are never moved, cashed out or transferred, and the demo purchase gives nothing back, like a donation. Each browser gets its own seeded ledger, kept server-side under a random demo session id. "Reset demo" only resets that browser.
 
 ## Run and test
 
 ```
 npm install
-npm run dev        # http://localhost:5273
 npm test
 npm run typecheck
 npm run build
 ```
 
+Three ways to run the app. Pick one:
+
+1. `npm run dev`, then http://localhost:5273. The simulator. Everything is a labeled demo stub. This is the fallback that always works, and it needs no credentials.
+2. `npm run dev:staging` (same as `BILT_MODE=staging npm run dev`), then http://localhost:5273. Real Bilt Checkout on staging, no real charge. It needs the Bilt staging credentials in `.env`. Sign-in is still the demo stub.
+3. `npm run dev:bilt`, then http://localhost:45454. "Sign in with Bilt" through the live Bilt Member MCP (production, read-only). Checkout stays the stub. `npm run dev:bilt:staging` runs 2 and 3 at once on port 45454.
+
+Staging credentials go in a git-ignored `.env`. Set them without printing them: `pbpaste | npm run env:set -- NAME`. `npm run env:check` shows names only. Restart the dev server after changing `.env`.
+
 - Netlify Functions run locally through a small Vite plugin (`dev/functions-shim.ts`).
 - `netlify dev` has not been tried (netlify-cli is not installed).
 - Locally the store is a folder of JSON files (`.data/`, git-ignored).
+- Open the app on `http://localhost:<port>`, not `127.0.0.1`. Bilt's staging redirect rule accepts `localhost` only.
+
+### Real Bilt staging checkout (run mode 2)
+
+- Verified live against Bilt staging: the client-credentials token, creating a checkout session with our own $12 holiday grocery bag line item, and reading the session status back.
+- Not verified: paying. Bilt's hosted staging checkout page sits behind a password wall, and someone on the team must type the page password themselves. Payment, the return to our site, and the +$2 credit from a live session have not been seen.
+- Pay with Bilt's staging test card from the track guide.
+- The launch code in the redirect is single use and lasts 5 minutes. Unlock the page first, then buy.
+
+### Sign in with Bilt (run mode 3)
+
+- Built and tested against mocks only. The first real sign-in has not happened yet. It runs against production with a real Bilt account.
+- It works only on `http://localhost:45454` (or `http://127.0.0.1:45454`), because those are the only redirect URIs Bilt allows for the hackathon client. It cannot work on a deployed site.
+- It never stores the access token. It calls only read-only tools, and never a tool that changes the member's account. A tool is picked automatically only if Bilt's own annotations say it is read-only, it is not on the deny list, and it needs no arguments. If Bilt's tools carry no annotations, the sign-in shows the offers count or a plain "signed in" field.
+- A member signed in with a real Bilt account has no stored points balance here. Giving is simulated and labeled that way: the button reads "Give 100 points (simulated)", and the confirmation says "Signed in with your real Bilt account. This demo's ledger is simulated: no points leave your Bilt account."
+- Details: `netlify/functions/_lib/bilt/README.md`, section "Member MCP sign-in".
 
 ## Layout
 
@@ -50,12 +73,12 @@ Functions:
 - `reset-demo`: restore the seeded data for one demo session.
 - `bilt-oauth-start`, `bilt-oauth-callback`, `bilt-member`: connect, disconnect, and read the demo member.
 - `bilt-checkout-create`, `bilt-checkout-verify`: start and confirm the bag purchase.
-- `bilt-stub`: the demo stub's sign-in and checkout actions (stub mode only).
-- `bilt-webhook`: receives Bilt checkout webhooks (staging only, off by default).
+- `bilt-stub`: the demo stub's sign-in and checkout actions. The sign-in action works in both modes. The checkout actions (complete, cancel) work in stub mode only and answer 404 in staging mode.
+- `bilt-webhook`: receives Bilt checkout webhooks (staging only, off by default). On the shared hackathon credentials we expect no webhooks, so the app polls the session instead.
 
 ## Environment variables
 
-Names only. See `.env.example`. None are needed for the stub demo.
+Names only. See `.env.example`. None are needed for the simulator. Never read or paste values into the repo.
 
 - `BILT_MODE`: set to `staging` to turn on the staging checkout. Anything else means the stub.
 - `BILT_TOKEN_URL`: Bilt's staging token endpoint (public URL in `.env.example`).
@@ -65,33 +88,44 @@ Names only. See `.env.example`. None are needed for the stub demo.
 - `BILT_CLIENT_SECRET`: staging client secret, issued by Bilt at onboarding. Server only.
 - `BILT_WEBHOOK_PUBLIC_KEY`: optional webhook verification key from Bilt.
 - `BILT_REDIRECT_BASE_URL`: optional https origin for Bilt's return redirects.
+- `BILT_MEMBER_SIGNIN`: set to `mcp` to turn on the live Member MCP sign-in. `npm run dev:bilt` sets it and the port.
+- `BILT_MCP_MEMBER_TOOL`, `BILT_MCP_DEBUG`, `BILT_MCP_SCOPE`, `BILT_MCP_RESOURCE`: optional Member MCP settings. See `.env.example`.
+- `BILT_INTEGRATOR_CUSTOMER_ID`: optional customer id Bilt already knows. Normally unset: each demo session makes its own random guest id.
 - `BACKED_STORE`: optional store override: `memory`, `file` or `blobs`.
 - `BACKED_DATA_DIR`: optional folder for the `file` store.
 
-## What is real, stubbed, assumed
+## What is verified, mocked, stubbed, assumed
 
-Real (built and tested here):
+Verified live (Sun 12/13, about 1:40 AM, against Bilt staging):
 
-- Donation, match, cap and review rules, with unit tests.
+- Client-credentials token.
+- Create a checkout session with our own $12 line item and a random guest customer id.
+- Read the session status back. It shows `OPEN` and unpaid.
+
+Built here and tested with unit tests (mocked network, no Bilt call):
+
+- Donation, match, cap and review rules.
 - Per-session ledger, idempotent donations, bag credit at most once per checkout.
-- Staging checkout code written only from Bilt's published Checkout spec, tested with mocks.
+- The Member MCP sign-in (run mode 3). The first real sign-in has not happened yet.
+- Webhook signature check.
 
-Stubbed:
+Stubbed (labeled demo data in the app):
 
-- Bilt sign-in, in every mode. Bilt's published specs define no member sign-in and no endpoint that returns a member field.
-- Bilt checkout, by default: an in-app stand-in page. A demo payment is never a real payment.
-- Sponsors, campaigns, organizers and balances: fictional demo data.
+- Sign-in, by default.
+- Checkout, by default: an in-app stand-in page. A demo payment is never a real payment.
+- Sponsors, campaigns, organizers, the campaign ledger and donated points: fictional, simulated per browser.
 
-Assumed (not verified):
+ASSUMED (not verified):
 
-- The staging checkout against Bilt: never run, no credentials exist yet.
+- Everything after Bilt's password wall: paying with the staging test card, the return to our campaign page, and a paid session reading `COMPLETED` with a payment id.
+- The Member MCP: that Bilt accepts our scope and `resource` values, that a read-only member tool exists, and what it returns.
 - Netlify Blobs as the deployed store, function bundling, and the public origin in redirects.
 - `netlify dev`.
 
 ## Labels the app always shows
 
 - "Demo data" badge in the header.
-- The Bilt label: "Bilt: demo stub, not connected to Bilt" by default, or "Bilt Checkout staging, no real charge. Sign-in is a demo stub" in staging mode.
+- The Bilt label: "Bilt: demo stub, not connected to Bilt" by default, or "Bilt Checkout staging, no real charge. Sign-in is a demo stub" in staging mode. A live Member MCP sign-in shows its own "(live)" field label.
 - Points are never cashed out and never moved between members.
 
-See `PORTING.md` for deploying.
+See `PORTING.md` for deploying. See `docs/WRITEUP-NOTES.md` and `docs/DEMO-SCRIPT.md` for the submission.

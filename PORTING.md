@@ -1,6 +1,6 @@
 # Porting and deploying
 
-Nothing in this file has been verified yet. The app has not been deployed.
+Nothing in the deploy steps below has been verified yet. The app has not been deployed. (The local staging checkout calls are verified; see `README.md`.)
 
 ## Deploy on Netlify (first time)
 
@@ -39,7 +39,14 @@ Full steps: `netlify/functions/_lib/bilt/README.md`. In short:
 3. Register the webhook URL `<site>/.netlify/functions/bilt-webhook` with Bilt and set `BILT_WEBHOOK_PUBLIC_KEY` (optional).
 4. Return redirects must be `https` (or `http://localhost`), so the deployed origin works; set `BILT_REDIRECT_BASE_URL` if needed.
 5. Only Bilt onboarding can grant the credentials, the webhook key and the `self-contained` setup.
-6. Read the "Known gap" section in that README first, if it is still listed: the Connect button may not finish in staging mode.
+6. Sign-in in staging mode is the demo stub, and it works: the stub sign-in action runs in both modes. The old gap (Connect not finishing in staging) is fixed. Guest checkout needs no sign-in: each demo session makes its own random guest customer id.
+7. The hosted staging checkout page is behind a password wall that Bilt's docs do not mention. Paying has not been verified. Someone on the team must type the page password. See "Blocked" in `netlify/functions/_lib/bilt/README.md`.
+
+## Member MCP sign-in cannot be deployed
+
+The live "Sign in with Bilt" uses Bilt's hackathon client. Bilt's track guide allows exactly two redirect URIs for it: `http://localhost:45454/callback` and `http://127.0.0.1:45454/callback`. The match is exact. So live sign-in cannot work on a deployed site with this client. On any other origin the app uses the labeled demo stub. A deployed sign-in would need a client with our own redirect URI, which only Bilt can issue.
+
+Checkout redirects are different: Bilt accepts `https` or `http://localhost` (any port, not `127.0.0.1`), so a deployed origin works there. Set `BILT_REDIRECT_BASE_URL` if needed.
 
 ## If this ever moves into the team repo
 

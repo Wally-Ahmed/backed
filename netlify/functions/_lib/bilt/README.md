@@ -15,11 +15,13 @@ on the first staging run" and "Blocked" below).
 
 ## What is stubbed
 
-- **Member sign-in, in every mode.** Neither Bilt spec defines a member sign-in
-  or any endpoint returning a member's name, tier, points balance or id. The
+- **Member sign-in, in every mode except the live Member MCP run.** Neither
+  Bilt spec defines a member sign-in or any endpoint returning a member's name,
+  tier, points balance or id. (The live sign-in is a separate path, see "Member
+  MCP sign-in" below. It runs only with `npm run dev:bilt` on port 45454.) The
   "Connect" flow goes to the app's own page `/demo/bilt-signin` and signs in a
   fixed demo member (`demo-member`, "Points balance (demo)", 12,400 pts).
-  `Member.mode` is always `stub`. The page's button calls `bilt-stub` `signin`,
+  `Member.mode` is `stub` on this path. The page's button calls `bilt-stub` `signin`,
   which works in both modes. The shown balance is worked out from the session's
   own ledger when the member connects (12,400 minus the points already given in
   this demo session), so disconnecting and connecting again does not give points
@@ -221,11 +223,17 @@ not affected.
 **Flow.** `bilt-oauth-start` returns Bilt's authorization URL (guide endpoint,
 client `hackathon-connector`, public client, no secret, `response_type=code`,
 PKCE S256, `redirect_uri=<origin>/callback`, `scope`, `resource`, and our usual
-`state` = `<sessionId>.<nonce>`). Bilt redirects to `/callback`, which the dev
-shim and `netlify.toml` route to `bilt-oauth-callback`. The callback checks the
-state exactly as before (single use), maps an `error` to a fixed reason, checks
-`iss` when present, exchanges the code at the guide's token endpoint, reads one
-field, stores the member and redirects to the page the person came from.
+`state` = the single-use nonce alone, 32 hex characters). The `state` never
+contains the demo session id. `bilt-oauth-start` keeps `auth.pendingState =
+nonce` in the session and also writes a store entry under the key
+`signin-state/<nonce>` that holds the session id and an expiry (10 minutes).
+Bilt redirects to `/callback`, which the dev shim and `netlify.toml` route to
+`bilt-oauth-callback`. The callback is a browser navigation with no session
+header, so it looks up the session from the `signin-state/<nonce>` entry,
+deletes that entry (single use), and then checks `auth.pendingState` against
+the nonce. It maps an `error` to a fixed reason, checks `iss` when present,
+exchanges the code at the guide's token endpoint, reads one field, stores the
+member and redirects to the page the person came from.
 
 **Least privilege.** The only scope Bilt offers can also book, cancel and freeze
 a card, so the code limits itself:
@@ -248,14 +256,23 @@ a card, so the code limits itself:
   transfer, redeem, purchase, create, update, delete, set, send, add or remove;
   any tool whose annotations say `readOnlyHint: false` or `destructiveHint:
   true`. The MCP client refuses a denied name again at the last step.
-- The automatic pick needs more than "not denied": no required arguments, a
-  name or description that clearly means a points balance, rewards balance,
-  status tier or member profile, AND a positive read-only sign (a read verb such
-  as `get_` or `list_` leading the name, or `readOnlyHint: true`).
+- A tool is picked automatically only when ALL of these hold: its annotations
+  say `readOnlyHint: true`; it passes the hard deny list above (name, word and
+  annotation checks); it takes no required arguments; and it matches one of the
+  pick rules (a name or description that clearly means a points balance,
+  rewards balance, status tier or member profile). A read verb such as `get_`
+  or `list_` at the start of the name is not enough on its own.
+- Scope of that rule: the operator-configured tool (`BILT_MCP_MEMBER_TOOL`) and
+  the documented `get_offers` fallback are gated by the hard deny list only
+  (plus the no-required-arguments check). They do not need `readOnlyHint`.
+- Consequence: if Bilt's tools carry no annotations, nothing is picked
+  automatically, and the sign-in falls through to the later steps below. It
+  shows the offers count, or a plain "signed in" field.
 
 **Which field is shown** (first that works; a failure falls through):
 1. One member tool over MCP: `BILT_MCP_MEMBER_TOOL` if set (must be listed,
-   take no required arguments and not be denied), else the automatic pick.
+   take no required arguments and not be denied), else the automatic pick
+   (which needs `readOnlyHint: true`, see above).
    Shown as "Bilt points balance (live, read-only)", else "Status tier (live)",
    else "First name (live)".
 2. `given_name` from the id token or a JWT access token, decoded without a
@@ -268,7 +285,12 @@ a card, so the code limits itself:
 
 The member is `{ id: 'bilt-member', mode: 'live', fieldLabel, fieldValue }` and
 has **no `pointsBalance`**: this demo's ledger is simulated, so giving points as
-a live member moves nothing at Bilt and checks no balance. Which step produced
+a live member moves nothing at Bilt and checks no balance. A live member has no
+stored points balance, so gifts are labeled as simulated instead of capped. The
+give button reads "Give 100 points (simulated)", the confirmation after giving
+shows the note "Signed in with your real Bilt account. This demo's ledger is
+simulated: no points leave your Bilt account.", and the impact line reads "100
+points (simulated) toward ...". Which step produced
 the field, as fixed codes, is kept server-side under
 `state.auth.serverOnly.memberSignIn` and printed in one console line.
 
@@ -303,11 +325,12 @@ parameter out; the resource override never changes where requests go).
 - The MCP server speaks protocol `2025-06-18` or answers with another dated
   version, replies as JSON or as an event stream, and its tool list fits in two
   pages and 2 MB.
-- A points, tier or profile tool exists that takes no required arguments, has a
-  read verb leading its name, contains no denied word, and returns a key the
+- A points, tier or profile tool exists that takes no required arguments,
+  carries `readOnlyHint: true`, contains no denied word, and returns a key the
   extractor knows (`pointsBalance`, `points.balance`, `tier`, ...). If not, the
   field comes from steps 2 to 4 and the diagnostics say which name to put in
-  `BILT_MCP_MEMBER_TOOL`.
+  `BILT_MCP_MEMBER_TOOL`. Whether Bilt's tools carry annotations at all is
+  unknown.
 - Whether any token is a JWT carrying `given_name` (without the `openid`
   scope there may be no id token).
 - `get_offers` takes no required arguments and returns a list that can be counted.

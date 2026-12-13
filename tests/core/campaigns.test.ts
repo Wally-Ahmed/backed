@@ -57,9 +57,9 @@ describe('createCampaign', () => {
     expect(createCampaign(connectedState(), noStory, stubMember(), NOW).campaign.story).toBe('');
   });
 
-  it('a non-stub member is shown by its field value', () => {
+  it('a non-stub member is shown by a fixed name, never its field value', () => {
     const member = stubMember({ mode: 'staging', fieldValue: 'Gold tier' });
-    expect(createCampaign(connectedState(member), VALID, member, NOW).campaign.organizer).toEqual({ name: 'Gold tier', vetted: false });
+    expect(createCampaign(connectedState(member), VALID, member, NOW).campaign.organizer).toEqual({ name: 'Bilt member', vetted: false });
   });
 
   it('refuses a goal of 50,001 with a message naming the cap', () => {

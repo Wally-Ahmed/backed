@@ -34,8 +34,8 @@ export default async function handler(req: Request): Promise<Response> {
     if (action === 'signin') {
       const state = requireString(input, 'state');
       const parsed = parseSignInState(state);
-      // The state must be this session's own: <this session id>.<its pending nonce>.
-      if (!parsed || !constantTimeEqual(parsed.sessionId, sessionId)) throw badState();
+      // The state must be this session's own pending nonce (the nonce alone; no session id in it).
+      if (!parsed) throw badState();
       const pending = await withState(sessionId, (s) => ({ state: s, result: s.auth.pendingState }));
       if (typeof pending !== 'string' || pending.length === 0 || !constantTimeEqual(pending, parsed.nonce)) throw badState();
       const origin = new URL(req.url).origin;

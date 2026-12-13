@@ -4,8 +4,10 @@
 //
 // It can do exactly three things after the handshake: list tools, call one
 // tool with NO arguments, and end the session. `tools/list` and `tools/call`
-// share one budget (MCP_CALL_BUDGET) and nothing is retried.
-import { MCP_CALL_BUDGET, MCP_PROTOCOL_VERSION } from './constants';
+// share one budget (MCP_CALL_BUDGET) and nothing is retried. On top of that,
+// every HTTP request of the session (handshake and DELETE included) counts
+// against one hard ceiling (MCP_MAX_REQUESTS).
+import { MCP_CALL_BUDGET, MCP_MAX_REQUESTS, MCP_PROTOCOL_VERSION } from './constants';
 import { nameIsDenied } from './select';
 import { isRecord, mcpRequest, REQUEST_TIMEOUT_MS, TransportError, type McpHttpResult } from './transport';
 
@@ -52,6 +54,8 @@ export interface McpSession {
   callTool(name: string): Promise<Record<string, unknown>>;
   /** How many `tools/list` + `tools/call` requests were sent. */
   callsUsed(): number;
+  /** How many HTTP requests of any kind this session sent (never more than MCP_MAX_REQUESTS). */
+  requestsSent(): number;
   /** Ends the session (DELETE). Never throws. */
   close(): Promise<void>;
 }
@@ -65,7 +69,16 @@ export async function openMcpSession(accessToken: string, now: () => number = Da
   let negotiated: string | null = null;
   let nextId = 1;
   let used = 0;
+  let sent = 0;
   let closed = false;
+
+  // Every request to the MCP server goes through here, so the ceiling holds
+  // for the handshake, the tool requests and the DELETE alike.
+  const send = (method: 'POST' | 'DELETE', body: Record<string, unknown> | undefined, id: number | null, timeoutMs: number): Promise<McpHttpResult> => {
+    if (sent >= MCP_MAX_REQUESTS) return Promise.reject(new McpError('budget'));
+    sent += 1;
+    return mcpRequest(method, headers(), body, id, timeoutMs);
+  };
 
   const headers = (): Record<string, string> => {
     const h: Record<string, string> = {
@@ -87,8 +100,9 @@ export async function openMcpSession(accessToken: string, now: () => number = Da
     if (params !== undefined) body.params = params;
     let res: McpHttpResult;
     try {
-      res = await mcpRequest('POST', headers(), body, id, Math.min(REQUEST_TIMEOUT_MS, left));
+      res = await send('POST', body, id, Math.min(REQUEST_TIMEOUT_MS, left));
     } catch (err) {
+      if (err instanceof McpError) throw err;
       throw new McpError(err instanceof TransportError ? err.code : 'network');
     }
     if (res.status === 401) throw new McpError('unauthorized');
@@ -133,12 +147,13 @@ export async function openMcpSession(accessToken: string, now: () => number = Da
       return counted('tools/call', { name, arguments: {} });
     },
     callsUsed: () => used,
+    requestsSent: () => sent,
     async close() {
       if (closed) return;
       closed = true;
       if (!sessionId) return;
       try {
-        await mcpRequest('DELETE', headers(), undefined, null, DELETE_TIMEOUT_MS);
+        await send('DELETE', undefined, null, DELETE_TIMEOUT_MS);
       } catch {
         // Ending the session is a courtesy; its failure changes nothing.
       }

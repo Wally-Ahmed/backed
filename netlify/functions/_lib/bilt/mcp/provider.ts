@@ -233,7 +233,8 @@ function liveProvider(env: McpEnv): SignInProvider {
       if (!parsed || !liveSignInEnabled(env, ctx.origin)) throw new SignInError('invalid_request');
       const redirectUri = `${ctx.origin}${MCP_REDIRECT_PATH}`;
       const { challenge } = rememberVerifier(parsed.nonce, redirectUri);
-      return { url: buildAuthorizeUrl(env, { redirectUri, state: ctx.state, challenge }) };
+      // `state` is the nonce alone: the demo session id must never appear in Bilt's authorize URL.
+      return { url: buildAuthorizeUrl(env, { redirectUri, state: parsed.nonce, challenge }) };
     },
 
     async completeSignIn(ctx) {

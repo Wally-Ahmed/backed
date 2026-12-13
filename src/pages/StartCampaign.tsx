@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import PageShell, { LIVE_CONNECT_NOTE, LIVE_LEDGER_NOTE, LIVE_NO_FIELD_NOTE, liveMemberHasNoField, STUB_CONNECT_NOTE, useLiveSignIn } from '../components/PageShell';
+import PageShell, { LIVE_LEDGER_NOTE, LIVE_NO_FIELD_NOTE, liveMemberHasNoField, STUB_CONNECT_NOTE, useConnectNote } from '../components/PageShell';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Badge from '../components/Badge';
@@ -66,7 +66,7 @@ function localErrors(f: FormState): Partial<Record<FieldName, string>> {
 }
 
 function ConnectPrompt() {
-  const liveSignIn = useLiveSignIn();
+  const connectNote = useConnectNote();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,7 +96,7 @@ function ConnectPrompt() {
           {busy ? 'Connecting…' : 'Connect your Bilt account'}
         </Button>
       </div>
-      <p className="bk-l4-muted">{liveSignIn ? LIVE_CONNECT_NOTE : STUB_CONNECT_NOTE}</p>
+      {connectNote ? <p className="bk-l4-muted">{connectNote}</p> : null}
     </Card>
   );
 }

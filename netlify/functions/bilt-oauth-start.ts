@@ -8,6 +8,7 @@ import { randomBytes } from 'node:crypto';
 import type { OAuthStartResponse } from '../../shared/types';
 import { getBiltAdapter, getSignInProvider, type SignInKind } from './_lib/bilt/adapter';
 import { failure, methodNotAllowed } from './_lib/bilt/fn';
+import { forgetSignInSession, rememberSignInSession } from './_lib/bilt/signin-state';
 import { safeReturnTo } from './_lib/bilt/util';
 import { json, sessionIdFrom } from './_lib/http';
 import { withState } from './_lib/store/index';
@@ -23,14 +24,23 @@ export default async function handler(req: Request): Promise<Response> {
     const provider = getSignInProvider(process.env, url.origin);
     const nonce = randomBytes(16).toString('hex');
 
-    await withState(sessionId, (state) => ({
+    // The session keeps the nonce; a store entry keyed by the nonce points back
+    // at the session. Only the nonce goes into `state`, so the session id never
+    // reaches the sign-in page's URL (for a live sign-in, Bilt's authorize URL).
+    const previous = await withState(sessionId, (state) => ({
       state: { ...state, auth: { ...state.auth, pendingState: nonce, returnTo } },
-      result: null,
+      result: state.auth.pendingState,
     }));
+    await forgetSignInSession(previous);
+    await rememberSignInSession(nonce, sessionId);
 
-    // The callback is a browser navigation without our header, so the session
-    // id travels inside `state`, next to the single-use nonce.
-    const { url: signInUrl } = await provider.beginSignIn({ origin: url.origin, state: `${sessionId}.${nonce}` });
+    let signInUrl: string;
+    try {
+      ({ url: signInUrl } = await provider.beginSignIn({ origin: url.origin, state: nonce }));
+    } catch (err) {
+      await forgetSignInSession(nonce);
+      throw err;
+    }
     const body: OAuthStartResponse & { signIn: SignInKind } = { url: signInUrl, mode: adapter.mode, signIn: provider.kind };
     return json(body);
   } catch (err) {

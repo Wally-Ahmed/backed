@@ -3,7 +3,10 @@
 // The sign-in holds a token whose only scope can also book, cancel and freeze
 // a card (docs/bilt/MCP-NOTES.md section 6 item 2). So this file is the least
 // privilege: a hard deny that no configuration can lift, and an automatic pick
-// that additionally needs a positive sign that the tool only reads.
+// that additionally needs the tool's own annotation `readOnlyHint: true`. A
+// name that merely sounds like a read ("get_...", "list_...") is not enough:
+// a name is free text, and a tool called `get_bonus` can still enroll, claim
+// or apply something.
 import { isRecord } from './transport';
 
 /** The six tools Bilt's docs say take action (MCP-NOTES.md section 1). Never called. */
@@ -34,12 +37,39 @@ export const HARD_DENY_WORDS: readonly string[] = [
   'send',
   'add',
   'remove',
+  // Verbs that act without sounding destructive.
+  'apply',
+  'claim',
+  'enrol', // enroll, enrol, enrollment
+  'register',
+  'activate', // also deactivate, reactivate
+  'sync',
+  'adjust',
+  'submit',
+  'reserve',
+  'order',
+  'buy',
+  'spend',
+  'withdraw',
+  'deposit',
+  'charge',
+  'refund',
+  'donate',
+  'gift',
+  'write',
+  'modify',
+  'change', // also exchange
+  'revoke',
+  'approve',
+  'confirm',
+  'subscribe', // also unsubscribe
+  'reset',
+  'lock', // also unlock, block
 ];
 
 /** The one read tool Bilt's docs name (MCP-NOTES.md section 1). */
 export const OFFERS_TOOL = 'get_offers';
 
-const READ_VERBS = new Set(['get', 'list', 'search', 'view', 'read', 'fetch', 'show', 'check', 'lookup', 'find', 'describe', 'retrieve']);
 // Names about lists of activity rather than one balance: only the strict
 // "points" + "balance" rule may pick these.
 const LIST_WORDS = new Set([
@@ -74,7 +104,7 @@ export interface ToolInfo {
 }
 
 export type DenyReason = 'denied_name' | 'denied_word' | 'denied_annotation';
-export type ToolVerdict = DenyReason | 'no_schema' | 'needs_arguments' | 'not_read_verb' | 'no_match' | 'eligible';
+export type ToolVerdict = DenyReason | 'no_schema' | 'needs_arguments' | 'no_read_only_hint' | 'no_match' | 'eligible';
 export type PickRule = 'configured' | 'points_balance' | 'rewards_balance' | 'status_tier' | 'member_profile';
 export type PickFailure = 'configured_denied' | 'configured_not_listed' | 'configured_needs_arguments' | 'no_candidate';
 
@@ -137,11 +167,12 @@ function tokens(name: string): string[] {
     .filter((t) => t.length > 0);
 }
 
-/** A positive sign that the tool only reads: a read verb leading its name, or `readOnlyHint: true`. */
-function looksReadOnly(tool: ToolInfo): boolean {
-  if (tool.readOnlyHint === true) return true;
-  const t = tokens(tool.name);
-  return READ_VERBS.has(t[0] ?? '') || READ_VERBS.has(t[1] ?? '');
+/**
+ * The only positive sign accepted for an automatic pick: the tool's own
+ * annotations say `readOnlyHint: true`. Absent or false is not enough.
+ */
+function declaredReadOnly(tool: ToolInfo): boolean {
+  return tool.readOnlyHint === true;
 }
 
 function match(tool: ToolInfo): { rule: PickRule; score: number } | null {
@@ -172,7 +203,7 @@ function verdictFor(tool: ToolInfo): { verdict: ToolVerdict; rule?: PickRule; sc
   if (tool.required.length > 0) return { verdict: 'needs_arguments' };
   const matched = match(tool);
   if (!matched) return { verdict: 'no_match' };
-  if (!looksReadOnly(tool)) return { verdict: 'not_read_verb' };
+  if (!declaredReadOnly(tool)) return { verdict: 'no_read_only_hint' };
   return { verdict: 'eligible', ...matched };
 }
 
@@ -189,9 +220,11 @@ export interface Choice {
  * Picks at most one tool.
  * - `configured` (env BILT_MCP_MEMBER_TOOL): exactly that tool, if it is
  *   listed, takes no required arguments and is not on the hard deny.
- * - Otherwise the best-scoring listed tool with no required arguments whose
- *   name or description clearly indicates a points balance, rewards balance,
- *   status tier or member profile, AND that looks read-only.
+ * - Otherwise (the automatic pick) the best-scoring listed tool that passes
+ *   the hard deny, is annotated `readOnlyHint: true`, takes no required
+ *   arguments, and whose name or description clearly indicates a points
+ *   balance, rewards balance, status tier or member profile. Without the
+ *   annotation nothing is picked automatically, whatever the name says.
  */
 export function chooseTool(tools: ToolInfo[], configured?: string): Choice {
   const verdicts: Record<string, ToolVerdict> = {};

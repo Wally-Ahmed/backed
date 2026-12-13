@@ -11,10 +11,11 @@ import stubHandler from '../../../netlify/functions/bilt-stub';
 import campaignsHandler from '../../../netlify/functions/campaigns';
 import donateHandler from '../../../netlify/functions/donate';
 import { McpError, openMcpSession } from '../../../netlify/functions/_lib/bilt/mcp/client';
-import { MCP_AUTHORIZATION_ENDPOINT, MCP_CALL_BUDGET, MCP_ENDPOINT, MCP_TOKEN_ENDPOINT } from '../../../netlify/functions/_lib/bilt/mcp/constants';
+import { MCP_AUTHORIZATION_ENDPOINT, MCP_CALL_BUDGET, MCP_ENDPOINT, MCP_MAX_REQUESTS, MCP_TOKEN_ENDPOINT } from '../../../netlify/functions/_lib/bilt/mcp/constants';
 import { challengeFor, pendingCountForTests } from '../../../netlify/functions/_lib/bilt/mcp/pkce';
 import { setMcpTimeoutForTests } from '../../../netlify/functions/_lib/bilt/mcp/transport';
-import { withState } from '../../../netlify/functions/_lib/store/index';
+import { rememberSignInSession, signInStateKey, SIGNIN_STATE_TTL_MS, takeSignInSession } from '../../../netlify/functions/_lib/bilt/signin-state';
+import { getStore, withState } from '../../../netlify/functions/_lib/store/index';
 import {
   call,
   fakeJwt,
@@ -42,7 +43,9 @@ import {
 installMcpIsolation();
 
 const RETURN_TO = `/campaign/${PANTRY}`;
-const POINTS_TOOL = tool('get_points_balance', "Returns the member's points balance and status tier");
+// The automatic pick needs the tool's own `readOnlyHint: true`; a read verb in the name is not enough.
+const READ_ONLY = { annotations: { readOnlyHint: true } };
+const POINTS_TOOL = tool('get_points_balance', "Returns the member's points balance and status tier", READ_ONLY);
 const POINTS_VALUE = 48213;
 const POINTS_RESULT = textResult({ pointsBalance: POINTS_VALUE, statusTier: 'Gold' });
 const LIVE_POINTS_MEMBER = { id: 'bilt-member', mode: 'live', fieldLabel: 'Bilt points balance (live, read-only)', fieldValue: '48,213 pts' };
@@ -90,13 +93,62 @@ describe('start', () => {
       resource: 'https://mcp.bilt.com/mcp',
       code_challenge: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/),
       code_challenge_method: 'S256',
-      state: expect.stringMatching(new RegExp(`^${SESSION}\\.[0-9a-f]{32}$`)),
+      state: expect.stringMatching(/^[0-9a-f]{32}$/),
     });
-    expect(state).toBe(`${SESSION}.${(await readState()).auth.pendingState}`);
+    expect(state).toBe((await readState()).auth.pendingState);
     expect(pendingCountForTests()).toBe(1);
-    // The verifier is in memory only: the store holds the nonce and the return path, nothing else.
-    expect((await readState()).auth).toEqual({ pendingState: state.split('.')[1], returnTo: RETURN_TO });
+    // The verifier is in memory only: the session holds the nonce and the return path, nothing else.
+    expect((await readState()).auth).toEqual({ pendingState: state, returnTo: RETURN_TO });
     expect(Object.keys(res.body).sort()).toEqual(['mode', 'signIn', 'url']);
+  });
+
+  it('puts only the nonce in Bilt\'s authorize URL: the session id appears nowhere in it', async () => {
+    useLiveEnv();
+    const { res, url, state } = await start();
+    expect(state).toMatch(/^[0-9a-f]{32}$/);
+    const needles = [SESSION, encodeURIComponent(SESSION), encodeURI(SESSION), SESSION.toUpperCase(), Buffer.from(SESSION).toString('base64'), Buffer.from(SESSION).toString('base64url')];
+    for (const needle of needles) {
+      expect(url.toString(), `${needle} in the authorize URL`).not.toContain(needle);
+      expect(res.text, `${needle} in the start response`).not.toContain(needle);
+    }
+    for (const [name, value] of url.searchParams) {
+      expect(value, `parameter ${name}`).not.toContain(SESSION);
+      expect(decodeURIComponent(value), `parameter ${name}`).not.toContain(SESSION);
+    }
+    // The nonce is the pointer: the session id is kept on the server for 10 minutes.
+    const entry = JSON.parse((await getStore().get(signInStateKey(state))) as string);
+    expect(entry).toEqual({ sessionId: SESSION, expiresAt: expect.any(Number) });
+    expect(entry.expiresAt).toBeGreaterThan(Date.now());
+    expect(entry.expiresAt).toBeLessThanOrEqual(Date.now() + SIGNIN_STATE_TTL_MS);
+  });
+
+  it('puts only the nonce in the demo sign-in page URL too: the session id appears nowhere in it', async () => {
+    for (const [origin, env] of [
+      [OTHER_ORIGIN, true],
+      [LIVE_ORIGIN, false],
+    ] as const) {
+      vi.stubEnv('BILT_MEMBER_SIGNIN', env ? 'mcp' : '');
+      const { res, url, state } = await start(origin);
+      expect(res.body.signIn).toBe('stub');
+      expect(url.origin + url.pathname).toBe(`${origin}/demo/bilt-signin`);
+      expect(state).toMatch(/^[0-9a-f]{32}$/);
+      expect([...url.searchParams.keys()]).toEqual(['state']);
+      for (const needle of [SESSION, encodeURIComponent(SESSION)]) {
+        expect(res.body.url).not.toContain(needle);
+        expect(res.text).not.toContain(needle);
+      }
+    }
+  });
+
+  it('starting again for the same session removes the first nonce\'s store entry', async () => {
+    useLiveEnv();
+    const first = await start();
+    expect(await getStore().get(signInStateKey(first.state))).not.toBeNull();
+    const second = await start();
+    expect(second.state).not.toBe(first.state);
+    expect(await getStore().get(signInStateKey(first.state))).toBeNull();
+    expect(await getStore().get(signInStateKey(second.state))).not.toBeNull();
+    expect((await readState()).auth.pendingState).toBe(second.state);
   });
 
   it('uses the other allowed origin\'s own redirect URI', async () => {
@@ -294,6 +346,48 @@ describe('tool choice at sign-in', () => {
     expect(mock.toolCalls()).toEqual(['get_points_balance', 'get_offers']);
     expect(mock.budgetUsed()).toBe(4);
     expect((await readState()).member).toEqual({ id: 'bilt-member', mode: 'live', fieldLabel: 'Offers for you (live)', fieldValue: '2' });
+    // Every HTTP request the MCP server received (all methods, DELETE included) is inside the hard ceiling.
+    expect(MCP_MAX_REQUESTS).toBe(MCP_CALL_BUDGET + 3);
+    expect(MCP_MAX_REQUESTS).toBe(7);
+    expect(mock.calls.filter((c) => c.url === MCP_ENDPOINT)).toHaveLength(7);
+    expect(mock.calls.filter((c) => c.url === MCP_ENDPOINT).length).toBeLessThanOrEqual(MCP_MAX_REQUESTS);
+  });
+
+  it('never sends a request to the MCP server beyond the ceiling on any path, failures included', async () => {
+    const paths: MockOptions[] = [
+      { tools: publishedTools(), toolsPage2: [POINTS_TOOL], results: { get_points_balance: textResult({ unrelated: true }), get_offers: textResult({ offers: [{}] }) } },
+      { tools: [POINTS_TOOL], results: { get_points_balance: POINTS_RESULT } },
+      { tools: [POINTS_TOOL], results: {} },
+      { initStatus: 401, tools: [POINTS_TOOL], results: {} },
+      { sessionId: null, tools: publishedTools(), results: { get_offers: textResult({ offers: [{}] }) } },
+    ];
+    for (const opts of paths) {
+      const { mock } = await signIn(opts);
+      expect(mock.calls.filter((c) => c.url === MCP_ENDPOINT).length).toBeLessThanOrEqual(MCP_MAX_REQUESTS);
+    }
+  });
+
+  it('with only un-annotated read-sounding tools, no tool is called and the sign-in still succeeds through the fallbacks', async () => {
+    const unannotated = ['get_points_balance', 'list_points_balance', 'get_member_profile', 'get_status_tier', 'get_member_summary'].map((n) => tool(n, 'Points balance, status tier and member profile'));
+    const results = Object.fromEntries(unannotated.map((t) => [t.name as string, POINTS_RESULT]));
+    // Nothing to fall back on: no get_offers listed, no name in the token.
+    const bare = await signIn({ tools: unannotated, results });
+    expect(bare.location).toBe(`${RETURN_TO}?bilt=connected`);
+    expect(bare.mock.toolCalls()).toEqual([]);
+    expect(bare.mock.rpcs()).toEqual(['initialize', 'notifications/initialized', 'tools/list', 'DELETE']);
+    expect((await readState()).member).toEqual(SIGNED_IN_ONLY);
+    expect((await serverOnlyOf())?.memberSignIn).toEqual({ provider: 'mcp', source: 'none', steps: { a: 'no_candidate', b: 'no_jwt', c: 'not_listed' } });
+
+    // A first name in the id token is still shown, still without a tool call.
+    const tokens: FakeTokens = { ...fakeTokens(), id: fakeJwt({ sub: 'made-up-subject', given_name: 'Testy' }) };
+    const named = await signIn({ tokens, tools: unannotated, results });
+    expect(named.mock.toolCalls()).toEqual([]);
+    expect((await readState()).member).toEqual({ id: 'bilt-member', mode: 'live', fieldLabel: 'First name (live)', fieldValue: 'Testy' });
+
+    // get_offers is gated by the hard deny only, so the last fallback still reads it.
+    const withOffers = await signIn({ tools: [...unannotated, ...publishedTools().filter((t) => t.name === 'get_offers')], results: { ...results, get_offers: textResult({ offers: [{}, {}] }) } });
+    expect(withOffers.mock.toolCalls()).toEqual(['get_offers']);
+    expect((await readState()).member).toEqual({ id: 'bilt-member', mode: 'live', fieldLabel: 'Offers for you (live)', fieldValue: '2' });
   });
 });
 
@@ -423,10 +517,24 @@ describe('callback: failures connect nobody', () => {
     useLiveEnv();
     const mock = mockBilt();
     await start();
-    expect((await comeBack(`${SESSION}.${'0'.repeat(32)}`)).headers.get('location')).toBe('/?bilt=error&reason=state_mismatch');
+    expect((await comeBack('0'.repeat(32))).headers.get('location')).toBe('/?bilt=error&reason=state_mismatch');
     expect((await comeBack('not-a-state')).headers.get('location')).toBe('/?bilt=error&reason=bad_state');
     expect(mock.calls).toHaveLength(0);
     expect((await readState()).member).toBeNull();
+  });
+
+  it('the old <session id>.<nonce> state is refused as bad_state, makes no request and connects nobody', async () => {
+    useLiveEnv();
+    const mock = mockBilt({ tools: [POINTS_TOOL], results: { get_points_balance: POINTS_RESULT } });
+    const { state } = await start();
+    const res = await comeBack(`${SESSION}.${state}`);
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('/?bilt=error&reason=bad_state');
+    expect(mock.calls).toHaveLength(0);
+    expect((await readState()).member).toBeNull();
+    // The refusal changed nothing: the real nonce still works once.
+    expect((await readState()).auth.pendingState).toBe(state);
+    expect((await comeBack(state)).headers.get('location')).toBe(`${RETURN_TO}?bilt=connected`);
   });
 
   it('an expired verifier is refused before any request', async () => {
@@ -435,10 +543,26 @@ describe('callback: failures connect nobody', () => {
     const { state } = await start();
     const real = Date.now();
     vi.spyOn(Date, 'now').mockReturnValue(real + 10 * 60 * 1000 + 1);
+    // The sign-in pointer has the same 10 minutes. Renew it so that only the verifier is expired here.
+    await rememberSignInSession(state, SESSION);
     const res = await comeBack(state);
     expect(res.headers.get('location')).toBe(`${RETURN_TO}?bilt=error&reason=signin_expired`);
     expect(mock.calls).toHaveLength(0);
     expect((await readState()).member).toBeNull();
+  });
+
+  it('an expired sign-in state is refused before any request, and nothing is left to reuse', async () => {
+    useLiveEnv();
+    const mock = mockBilt({ tools: [POINTS_TOOL], results: { get_points_balance: POINTS_RESULT } });
+    const { state } = await start();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + SIGNIN_STATE_TTL_MS + 1);
+    const res = await comeBack(state);
+    expect(res.headers.get('location')).toBe('/?bilt=error&reason=state_mismatch');
+    expect(mock.calls).toHaveLength(0);
+    expect((await readState()).member).toBeNull();
+    // The entry was used up by that attempt, expired or not.
+    clock.mockRestore();
+    expect(await takeSignInSession(state)).toBeNull();
   });
 
   it('the demo stub cannot connect a member on the live origin, and nothing is sent', async () => {
@@ -446,7 +570,8 @@ describe('callback: failures connect nobody', () => {
     const mock = mockBilt({ tools: [POINTS_TOOL], results: { get_points_balance: POINTS_RESULT } });
     // A sign-in that never went through `start` on this server has no verifier.
     await withState(SESSION, (state) => ({ state: { ...state, auth: { pendingState: 'c'.repeat(32), returnTo: '/' } }, result: null }));
-    const state = `${SESSION}.${'c'.repeat(32)}`;
+    await rememberSignInSession('c'.repeat(32), SESSION);
+    const state = 'c'.repeat(32);
     const stub = await call(stubHandler, { method: 'POST', body: { action: 'signin', state } });
     expect(stub.status).toBe(200);
     const url = new URL(stub.body.url);

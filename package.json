@@ -10,7 +10,9 @@
     "test": "vitest run",
     "env:set": "node scripts/set-env.mjs",
     "env:check": "node scripts/check-env.mjs",
-    "dev:bilt": "PORT=45454 BILT_MEMBER_SIGNIN=mcp vite"
+    "dev:bilt": "PORT=45454 BILT_MEMBER_SIGNIN=mcp vite",
+    "dev:staging": "BILT_MODE=staging vite",
+    "dev:bilt:staging": "PORT=45454 BILT_MODE=staging BILT_MEMBER_SIGNIN=mcp vite"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.13",

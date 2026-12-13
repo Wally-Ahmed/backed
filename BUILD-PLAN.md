@@ -94,7 +94,7 @@ class DomainError extends Error { code: string; status: number; fields?: Record<
 ```ts
 interface Store { get(key: string): Promise<string | null>; set(key: string, value: string): Promise<void>; delete(key: string): Promise<void>; }
 getStore(): Store                                         // picks memory | file | blobs (env BACKED_STORE, else blobs on Netlify, else file)
-withState<T>(sessionId: string, fn: (state: DemoState) => Promise<{ state: DemoState; result: T }> | { state: DemoState; result: T }): Promise<T>  // load-or-seed, run, save; serialised per session in-process
+withState<T>(sessionId: string, fn: (state: DemoState) => Promise<{ state: DemoState; result: T }> | { state: DemoState; result: T }): Promise<T>  // load-or-seed, run, save only when the state changed (a fresh seed is not written until it changes); serialised per session in-process
 resetState(sessionId: string): Promise<DemoState>
 ```
 
@@ -129,13 +129,13 @@ getBiltAdapter(env = process.env): BiltAdapter   // 'stub' unless every staging 
 | `donate` | POST | `{ campaignId, points, idempotencyKey }` | `{ campaign, donation, match, member }`; 401 without a member |
 | `reset-demo` | POST | - | `{ campaigns, member: null }` |
 | `bilt-oauth-start` | GET | `?returnTo=/path` | `{ url, mode }` |
-| `bilt-oauth-callback` | GET | provider query + `session` | 302 to `returnTo?bilt=connected` or `?bilt=error&reason=` |
+| `bilt-oauth-callback` | GET | provider query (`state` is the nonce alone; the session comes from the `signin-state/<nonce>` store entry) | 302 to `returnTo?bilt=connected` or `?bilt=error&reason=` |
 | `bilt-member` | GET / DELETE | - | `{ member: PublicMember \| null; bilt: { mode, label } }` |
 | `bilt-checkout-create` | POST | `{ campaignId }` | `{ checkoutId, mode, presentation }` |
 | `bilt-checkout-verify` | POST | `{ checkoutId }` | `{ status, credited, alreadyCredited, campaign }` |
-| `bilt-stub` | POST | `{ action: 'signin' \| 'complete-checkout' \| 'cancel-checkout', state?, checkoutId? }` | stub mode only (404 otherwise): `signin` returns `{ url }` = the callback URL to navigate to; the others `{ status }` |
+| `bilt-stub` | POST | `{ action: 'signin' \| 'complete-checkout' \| 'cancel-checkout', state?, checkoutId? }` | `signin` works in both modes and returns `{ url }` = the callback URL to navigate to; `complete-checkout` and `cancel-checkout` return `{ status }` in stub mode only (404 in staging) |
 
-`PublicMember = { id, mode, fieldLabel, fieldValue, pointsBalance? }`. The OAuth callback is a browser navigation and cannot carry the header, so the session id travels inside the signed-in `state` value: `bilt-oauth-start` stores `auth.pendingState` and encodes `<sessionId>.<nonce>` as `state`; the callback splits it, loads that session and checks the nonce.
+`PublicMember = { id, mode, fieldLabel, fieldValue, pointsBalance? }`. The OAuth callback is a browser navigation and cannot carry the header, so the callback finds the session through a store entry instead. The `state` value sent to the sign-in provider (the stub page or Bilt) is the single-use nonce alone (32 hex characters). It does not contain the session id. `bilt-oauth-start` stores `auth.pendingState = nonce` in the session, and also writes a store entry under the key `signin-state/<nonce>` that holds the session id and an expiry (10 minutes). The callback looks up the session from that entry, deletes the entry (single use), loads the session, and then checks `auth.pendingState` against the nonce.
 
 ### Rules the code enforces (v6 keeps six of the older invariants "as simple code checks" without giving their text; these are the ones we check)
 
@@ -219,3 +219,11 @@ Contract changes:
 6. New function `bilt-webhook` (L3, staging only): verifies the Standard Webhooks Ed25519 signature with `BILT_WEBHOOK_PUBLIC_KEY`, 5-minute window, dedupes on `webhook-id`, and records the session outcome under store key `bilt-session/<providerRef>` so a later verify can use it. Without the key configured it answers 404.
 7. Staging env vars (names only): `BILT_MODE`, `BILT_TOKEN_URL`, `BILT_API_BASE_URL`, `BILT_CHECKOUT_HOST`, `BILT_CLIENT_ID`, `BILT_CLIENT_SECRET`, `BILT_WEBHOOK_PUBLIC_KEY` (optional; poll is the fallback), `BILT_REDIRECT_BASE_URL` (optional).
 8. The launch code goes only into the URL fragment of the redirect, is never stored and never logged.
+
+## Addendum 2 (Sun 12/13, 1:16 AM): real Bilt staging Checkout and Member MCP sign-in
+
+- Decision at 1:16 AM: use real Bilt staging Checkout, plus "Sign in with Bilt" through the Member MCP, instead of stubs only.
+- Leg A (staging Checkout, live run): hard, Fable. Leg B (Member MCP sign-in): hard, Fable.
+- Leg C (env scripts, run modes): easy, Sonnet. Leg P (polish): easy, Sonnet. Leg D (docs): easy, Sonnet.
+- The simulator stays as the labeled fallback, and is still the default (`npm run dev`).
+- This supersedes Addendum 1 items 1 and 2 where the Member MCP sign-in is on (`npm run dev:bilt`, port 45454 only).

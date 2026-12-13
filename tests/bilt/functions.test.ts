@@ -9,6 +9,7 @@ import stubHandler from '../../netlify/functions/bilt-stub';
 import webhookHandler from '../../netlify/functions/bilt-webhook';
 import donateHandler from '../../netlify/functions/donate';
 import resetHandler from '../../netlify/functions/reset-demo';
+import { rememberSignInSession, signInStateKey, SIGNIN_STATE_TTL_MS, takeSignInSession } from '../../netlify/functions/_lib/bilt/signin-state';
 import { withState } from '../../netlify/functions/_lib/store/index';
 import type { Campaign, DemoState } from '../../shared/types';
 import {
@@ -81,10 +82,10 @@ describe('sign-in (demo stub)', () => {
     expect(res.status).toBe(200);
     expect(res.body.mode).toBe('stub');
     expect(res.body.url).toBe(`${ORIGIN}/demo/bilt-signin?state=${encodeURIComponent(state)}`);
-    expect(state).toMatch(new RegExp(`^${SESSION}\\.[0-9a-f]{32}$`));
+    expect(state).toMatch(/^[0-9a-f]{32}$/);
     const before = await readState();
     expect(before.member).toBeNull();
-    expect(`${SESSION}.${before.auth.pendingState}`).toBe(state);
+    expect(before.auth.pendingState).toBe(state);
     expect(before.auth.returnTo).toBe(`/campaign/${PANTRY}`);
 
     const stub = await call(stubHandler, { method: 'POST', body: { action: 'signin', state } });
@@ -115,8 +116,10 @@ describe('sign-in (demo stub)', () => {
 
   it('a wrong nonce fails and connects nobody', async () => {
     const { state } = await start(`/campaign/${PANTRY}`);
-    const wrong = `${SESSION}.${'0'.repeat(32)}`;
+    const wrong = '0'.repeat(32);
     expect(wrong).not.toBe(state);
+    // Nothing is stored under a nonce that was never issued, so this one finds no session at all.
+    expect(await currentStore.store.get(signInStateKey(wrong))).toBeNull();
     const res = await callback(wrong);
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe('/?bilt=error&reason=state_mismatch');
@@ -138,7 +141,7 @@ describe('sign-in (demo stub)', () => {
   });
 
   it('a callback for a session that never started fails and connects nobody', async () => {
-    const res = await callback(`${OTHER_SESSION}.${'a'.repeat(32)}`);
+    const res = await callback('a'.repeat(32));
     expect(res.headers.get('location')).toBe('/?bilt=error&reason=state_mismatch');
     expect((await readState(OTHER_SESSION)).member).toBeNull();
     // No header is needed to reach the callback, so a made-up session id must not cost a store write.
@@ -196,7 +199,7 @@ describe('sign-in (demo stub)', () => {
   it('the demo page action only accepts this session’s own pending state', async () => {
     const mine = await start('/');
     const theirs = await start('/', OTHER_SESSION);
-    for (const state of [theirs.state, `${SESSION}.${'0'.repeat(32)}`, 'garbage', `${OTHER_SESSION}.${mine.state.split('.')[1]}`]) {
+    for (const state of [theirs.state, '0'.repeat(32), 'garbage', `${SESSION}.${mine.state}`, `${OTHER_SESSION}.${theirs.state}`]) {
       const res = await call(stubHandler, { method: 'POST', body: { action: 'signin', state } });
       expect(res.status).toBe(400);
       expect(res.body.error.code).toBe('BAD_STATE');
@@ -216,6 +219,155 @@ describe('sign-in (demo stub)', () => {
     expect(gone.body).toEqual({ member: null, bilt: { mode: 'stub', label: STUB_LABEL } });
     expect((await readState()).member).toBeNull();
     expect((await call(memberHandler, { method: 'POST' })).status).toBe(405);
+  });
+});
+
+describe('sign-in state is the nonce alone', () => {
+  const NONCE_A = 'a1'.repeat(16);
+  const NONCE_B = 'b2'.repeat(16);
+
+  it('keeps the demo session id out of the stub sign-in page URL', async () => {
+    const { res, state } = await start('/');
+    expect(state).toMatch(/^[0-9a-f]{32}$/);
+    expect([...new URL(res.body.url).searchParams.keys()]).toEqual(['state']);
+    for (const needle of [SESSION, encodeURIComponent(SESSION)]) {
+      expect(res.body.url).not.toContain(needle);
+      expect(res.text).not.toContain(needle);
+    }
+  });
+
+  it('stores the pending nonce in the session and a 10-minute pointer to the session under signin-state/<nonce>', async () => {
+    const before = Date.now();
+    const { state } = await start('/');
+    expect((await readState()).auth.pendingState).toBe(state);
+    expect(signInStateKey(state)).toBe(`signin-state/${state}`);
+    const entry = JSON.parse((await currentStore.store.get(signInStateKey(state))) as string);
+    expect(entry).toEqual({ sessionId: SESSION, expiresAt: expect.any(Number) });
+    expect(entry.expiresAt).toBeGreaterThanOrEqual(before + SIGNIN_STATE_TTL_MS);
+    expect(entry.expiresAt).toBeLessThanOrEqual(Date.now() + SIGNIN_STATE_TTL_MS);
+    expect(SIGNIN_STATE_TTL_MS).toBe(10 * 60 * 1000);
+  });
+
+  it('starting twice for one session removes the first nonce\u2019s store entry', async () => {
+    const first = await start('/');
+    expect(await currentStore.store.get(signInStateKey(first.state))).not.toBeNull();
+    const second = await start('/');
+    expect(second.state).not.toBe(first.state);
+    expect(await currentStore.store.get(signInStateKey(first.state))).toBeNull();
+    expect(await currentStore.store.get(signInStateKey(second.state))).not.toBeNull();
+    // Only the latest nonce is left, and it is the one the session expects.
+    expect((await readState()).auth.pendingState).toBe(second.state);
+  });
+
+  it('takeSignInSession is single use, and the entry is gone after the first take', async () => {
+    await rememberSignInSession(NONCE_A, SESSION);
+    expect(await takeSignInSession(NONCE_A)).toBe(SESSION);
+    expect(await currentStore.store.get(signInStateKey(NONCE_A))).toBeNull();
+    expect(await takeSignInSession(NONCE_A)).toBeNull();
+    // A nonce that was never remembered finds nothing.
+    expect(await takeSignInSession(NONCE_B)).toBeNull();
+  });
+
+  it('takeSignInSession returns null for an expired entry and deletes it', async () => {
+    const now = 1_800_000_000_000;
+    await rememberSignInSession(NONCE_A, SESSION, now);
+    await rememberSignInSession(NONCE_B, SESSION, now);
+    expect(await takeSignInSession(NONCE_A, now + SIGNIN_STATE_TTL_MS)).toBeNull();
+    expect(await currentStore.store.get(signInStateKey(NONCE_A))).toBeNull();
+    // One millisecond earlier it was still good.
+    expect(await takeSignInSession(NONCE_B, now + SIGNIN_STATE_TTL_MS - 1)).toBe(SESSION);
+  });
+
+  it('takeSignInSession returns null for a malformed entry and deletes it', async () => {
+    const good = { sessionId: SESSION, expiresAt: Date.now() + 60_000 };
+    const malformed = [
+      'not json',
+      '',
+      'null',
+      '[]',
+      '"text"',
+      JSON.stringify({ ...good, sessionId: 5 }),
+      JSON.stringify({ ...good, sessionId: 'short' }),
+      JSON.stringify({ ...good, sessionId: '../etc/passwd-0000' }),
+      JSON.stringify({ sessionId: SESSION }),
+      JSON.stringify({ ...good, expiresAt: 'soon' }),
+      JSON.stringify({ ...good, expiresAt: null }),
+    ];
+    for (const raw of malformed) {
+      await currentStore.store.set(signInStateKey(NONCE_A), raw);
+      expect(await takeSignInSession(NONCE_A), raw).toBeNull();
+      expect(await currentStore.store.get(signInStateKey(NONCE_A)), raw).toBeNull();
+    }
+    // The same shape, well formed, is accepted: the cases above fail for their own reason.
+    await currentStore.store.set(signInStateKey(NONCE_A), JSON.stringify(good));
+    expect(await takeSignInSession(NONCE_A)).toBe(SESSION);
+  });
+
+  it('takeSignInSession returns null for a non-nonce input without touching the store', async () => {
+    const get = vi.spyOn(currentStore.store, 'get');
+    const del = vi.spyOn(currentStore.store, 'delete');
+    const set = vi.spyOn(currentStore.store, 'set');
+    for (const input of ['', 'x', 'A'.repeat(32), 'a'.repeat(31), 'a'.repeat(33), `${SESSION}.${NONCE_A}`, `../${NONCE_A}`, `${NONCE_A}\n`, 5 as unknown as string, null as unknown as string]) {
+      expect(await takeSignInSession(input), String(input)).toBeNull();
+    }
+    expect(get).not.toHaveBeenCalled();
+    expect(del).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it('a callback whose state is the old <session id>.<nonce> form is refused as bad_state and connects nobody', async () => {
+    const { state } = await start('/');
+    const res = await callback(`${SESSION}.${state}`);
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('/?bilt=error&reason=bad_state');
+    expect((await readState()).member).toBeNull();
+    // The refusal did not use up the real nonce.
+    expect((await readState()).auth.pendingState).toBe(state);
+    expect((await callback(state)).headers.get('location')).toBe('/?bilt=connected');
+  });
+
+  it('the demo page action refuses the old <session id>.<nonce> form too', async () => {
+    const { state } = await start('/');
+    const res = await call(stubHandler, { method: 'POST', body: { action: 'signin', state: `${SESSION}.${state}` } });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_STATE');
+  });
+
+  it('a nonce issued to session A cannot connect session B', async () => {
+    const a = await start('/', SESSION);
+    const b = await start('/', OTHER_SESSION);
+    expect(a.state).not.toBe(b.state);
+
+    // B cannot even get a callback link from A's nonce.
+    const refused = await call(stubHandler, { method: 'POST', session: OTHER_SESSION, body: { action: 'signin', state: a.state } });
+    expect(refused.status).toBe(400);
+    expect(refused.body.error.code).toBe('BAD_STATE');
+
+    // A's callback connects A, and only A.
+    const done = await callback(a.state);
+    expect(done.headers.get('location')).toBe('/?bilt=connected');
+    expect((await readState(SESSION)).member).toEqual(DEMO_MEMBER);
+    expect((await readState(OTHER_SESSION)).member).toBeNull();
+    // B's own pending nonce was not touched.
+    expect((await readState(OTHER_SESSION)).auth.pendingState).toBe(b.state);
+    expect((await callback(b.state)).headers.get('location')).toBe('/?bilt=connected');
+    expect((await readState(OTHER_SESSION)).member).toEqual(DEMO_MEMBER);
+  });
+
+  it('the callback answers state_mismatch when no session was ever issued this nonce', async () => {
+    const res = await callback(NONCE_A);
+    expect(res.headers.get('location')).toBe('/?bilt=error&reason=state_mismatch');
+    expect(currentStore.writes).toEqual([]);
+  });
+
+  it('a pointer to a session whose own pending nonce differs connects nobody and is used up', async () => {
+    await start('/');
+    // A pointer for a nonce the session does not hold (as if the session had started again elsewhere).
+    await rememberSignInSession(NONCE_A, SESSION);
+    const res = await callback(NONCE_A);
+    expect(res.headers.get('location')).toBe('/?bilt=error&reason=state_mismatch');
+    expect((await readState()).member).toBeNull();
+    expect(await currentStore.store.get(signInStateKey(NONCE_A))).toBeNull();
   });
 });
 
@@ -503,7 +655,7 @@ describe('staging mode', () => {
     useStagingEnv();
     const mine = await start('/');
     const theirs = await start('/', OTHER_SESSION);
-    for (const state of [theirs.state, `${SESSION}.${'0'.repeat(32)}`, 'garbage', `${OTHER_SESSION}.${mine.state.split('.')[1]}`]) {
+    for (const state of [theirs.state, '0'.repeat(32), 'garbage', `${SESSION}.${mine.state}`, `${OTHER_SESSION}.${theirs.state}`]) {
       const res = await call(stubHandler, { method: 'POST', body: { action: 'signin', state } });
       expect(res.status).toBe(400);
       expect(res.body.error.code).toBe('BAD_STATE');

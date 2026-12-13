@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DONATE_AMOUNTS } from '../../shared/types';
 import type { BiltInfo, Campaign, DonateResponse, PublicMember } from '../../shared/types';
-import PageShell, { LIVE_CONNECT_NOTE, LIVE_LEDGER_NOTE, LIVE_NO_FIELD_NOTE, liveMemberHasNoField, STUB_CONNECT_NOTE, useLiveSignIn } from '../components/PageShell';
+import PageShell, { LIVE_LEDGER_NOTE, LIVE_NO_FIELD_NOTE, liveMemberHasNoField, useConnectNote } from '../components/PageShell';
 import ProgressBar from '../components/ProgressBar';
 import StampCard from '../components/StampCard';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import DonateConfirmation, { pointsLabel } from '../components/DonateConfirmation';
 import { ApiClientError, biltOAuthStart, createCheckout, donate, getCampaign, verifyCheckout } from '../lib/api';
 import { useDemo } from '../lib/demo-context';
 import {
@@ -22,6 +23,7 @@ import {
 import './CampaignDetail.css';
 
 const CONNECTED_NOTICE = 'Connected. You can back campaigns with your points now.';
+const ENDED_MESSAGE = 'This campaign has ended, so it no longer accepts points.';
 const LIVE_CONNECTED_NOTICE = 'Signed in with Bilt. You can back campaigns in this demo now.';
 
 interface Loaded {
@@ -45,10 +47,6 @@ function errMessage(err: unknown): string {
   if (err instanceof ApiClientError) return err.message;
   if (err instanceof Error) return err.message;
   return 'Something went wrong.';
-}
-
-function lowerFirst(s: string): string {
-  return s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 }
 
 /** Read and strip the one-shot return params (?bilt=..., ?checkout=...) from the URL. */
@@ -332,7 +330,7 @@ function CampaignView({ id }: { id: string }) {
 /* ------------------------------------------------------------------ */
 
 function ConnectPrompt({ campaignId, purpose }: { campaignId: string; bilt: BiltInfo | null; purpose: string }) {
-  const liveSignIn = useLiveSignIn();
+  const connectNote = useConnectNote();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -356,7 +354,7 @@ function ConnectPrompt({ campaignId, purpose }: { campaignId: string; bilt: Bilt
       </Button>
       {/* Sign-in is the labeled demo stub unless the live Member MCP sign-in is on for this origin
           (bilt.signIn === 'live'); bilt.mode describes the checkout only. */}
-      <p className="bk-fineprint">{liveSignIn ? LIVE_CONNECT_NOTE : STUB_CONNECT_NOTE}</p>
+      {connectNote ? <p className="bk-fineprint">{connectNote}</p> : null}
       {error ? (
         <p className="bk-inline-error" role="alert">
           {error}
@@ -377,22 +375,33 @@ function DonatePanel(props: {
   const [amount, setAmount] = useState<number>(DONATE_AMOUNTS[1]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ res: DonateResponse; sponsorName: string | null; paysFor: string } | null>(null);
+  const [endedByServer, setEndedByServer] = useState(false);
+  // `live` is fixed when the gift is made, so the confirmation keeps its "simulated" wording even if the member changes later.
+  const [result, setResult] = useState<{ res: DonateResponse; sponsorName: string | null; paysFor: string; live: boolean } | null>(null);
   // One key per attempt; a retry of the same amount after a failure reuses it.
   const attempt = useRef<{ key: string; points: number } | null>(null);
 
+  const ended = endedByServer || new Date(c.endsAt).getTime() <= Date.now();
+
+  const live = member?.mode === 'live';
+
   async function onDonate() {
-    if (pending) return;
+    if (pending || ended) return;
     if (!attempt.current || attempt.current.points !== amount) attempt.current = { key: newIdempotencyKey(), points: amount };
     setPending(true);
     setError(null);
     try {
       const res = await donate({ campaignId: c.id, points: amount, idempotencyKey: attempt.current.key });
       attempt.current = null;
-      setResult({ res, sponsorName: c.sponsor?.name ?? res.campaign.sponsor?.name ?? null, paysFor: c.paysFor });
+      setResult({ res, sponsorName: c.sponsor?.name ?? res.campaign.sponsor?.name ?? null, paysFor: c.paysFor, live });
       onDonated(res);
     } catch (err) {
-      setError(errMessage(err));
+      if (err instanceof ApiClientError && err.code === 'CAMPAIGN_ENDED') {
+        setEndedByServer(true);
+        setError(ENDED_MESSAGE);
+      } else {
+        setError(errMessage(err));
+      }
       if (err instanceof ApiClientError && err.status === 401) onDisconnected();
     } finally {
       setPending(false);
@@ -405,7 +414,7 @@ function DonatePanel(props: {
         Back with points
       </h2>
 
-      {result ? <Confirmation {...result} onAgain={() => setResult(null)} /> : null}
+      {result ? <DonateConfirmation {...result} onAgain={() => setResult(null)} /> : null}
 
       {!member ? (
         <ConnectPrompt campaignId={c.id} bilt={bilt} purpose="Connect to give points to this campaign." />
@@ -420,7 +429,7 @@ function DonatePanel(props: {
               {LIVE_LEDGER_NOTE}
             </p>
           ) : null}
-          <fieldset className="bk-amounts">
+          <fieldset className="bk-amounts" disabled={ended}>
             <legend>Choose an amount</legend>
             {DONATE_AMOUNTS.map((a) => (
               <label key={a} className={`bk-amount${amount === a ? ' is-active' : ''}`}>
@@ -430,12 +439,17 @@ function DonatePanel(props: {
               </label>
             ))}
           </fieldset>
-          <Button variant="gold" block onClick={onDonate} disabled={pending} aria-busy={pending}>
-            {pending ? 'Sending points…' : `Give ${formatNumber(amount)} points`}
+          <Button variant="gold" block onClick={onDonate} disabled={pending || ended} aria-busy={pending}>
+            {pending ? 'Sending points…' : `Give ${pointsLabel(amount, live)}`}
           </Button>
           {c.sponsor && c.sponsor.matchUsedCents < c.sponsor.matchBudgetCents ? (
             <p className="bk-fineprint">
               First time backing this? {c.sponsor.name} adds {formatDollars(c.sponsor.matchPerSupporterCents)}.
+            </p>
+          ) : null}
+          {ended && !error ? (
+            <p className="bk-inline-error" role="alert">
+              {ENDED_MESSAGE}
             </p>
           ) : null}
           {error ? (
@@ -446,56 +460,6 @@ function DonatePanel(props: {
         </>
       )}
     </section>
-  );
-}
-
-function Confirmation({ res, sponsorName, paysFor, onAgain }: { res: DonateResponse; sponsorName: string | null; paysFor: string; onAgain(): void }) {
-  const { match, donation, campaign } = res;
-  const unlocked = match.unlockedCents > 0;
-  const sponsor = campaign.sponsor;
-  const name = sponsor?.name ?? sponsorName ?? 'The sponsor';
-
-  return (
-    <div className={`bk-confirm${unlocked ? ' is-unlocked' : ''}`} role="status" aria-live="polite">
-      {unlocked ? (
-        <>
-          <div className="bk-seal" aria-hidden="true">
-            <span className="bk-seal-amt">+{formatDollars(match.unlockedCents)}</span>
-            <span className="bk-seal-cap">unlocked</span>
-          </div>
-          <p className="bk-confirm-head">You’re the {ordinal(match.supporterNumber)} neighbor.</p>
-          <p className="bk-confirm-line">
-            You unlocked <strong>{formatDollars(match.unlockedCents)}</strong> from {name}.
-          </p>
-          {match.budgetExhausted && sponsor ? (
-            <p className="bk-confirm-line bk-confirm-gold">The full {formatDollars(sponsor.matchBudgetCents)} match is unlocked.</p>
-          ) : null}
-        </>
-      ) : match.newSupporter ? (
-        <>
-          <p className="bk-confirm-head">Thank you, {ordinal(match.supporterNumber)} neighbor.</p>
-          <p className="bk-confirm-line">
-            {sponsor || sponsorName
-              ? `${name}’s match budget was already fully used, so this gift has no sponsor match.`
-              : 'This campaign has no sponsor match.'}
-          </p>
-        </>
-      ) : (
-        <>
-          <p className="bk-confirm-head">Thanks for backing this again.</p>
-        </>
-      )}
-      <p className="bk-impact">
-        <span>Your impact</span>
-        {formatNumber(donation.points)} points toward {lowerFirst(paysFor)}.
-      </p>
-      {campaign.status === 'funded' ? <p className="bk-confirm-line bk-confirm-gold">This gift completed the goal. The campaign is funded.</p> : null}
-      {campaign.status === 'approved' ? (
-        <button type="button" className="bk-linkbtn" onClick={onAgain}>
-          Give again
-        </button>
-      ) : null}
-    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 /* ---------- Shell ---------- */
 .bk-shell { min-height: 100vh; display: flex; flex-direction: column; }
 .bk-skip { position: absolute; left: -999px; top: 8px; z-index: 10; background: var(--bk-gold-500); color: var(--bk-forest-900); padding: 8px 12px; border-radius: var(--bk-radius-sm); font-weight: 700; }
-.bk-skip:focus { left: 8px; }
+.bk-skip:focus { left: 8px; display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; }
 
 .bk-header { background: var(--bk-forest-900); color: #fff; border-bottom: 3px solid var(--bk-gold-500); }
 .bk-header-inner { max-width: 1080px; margin: 0 auto; padding: var(--bk-space-3) var(--bk-space-4) var(--bk-space-3); }

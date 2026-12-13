@@ -40,3 +40,13 @@
 .bk-sponsor-bar { height: 100%; border-radius: var(--bk-radius-pill); transition: width 0.15s ease-out; }
 .bk-sponsor-bar-cost { background: var(--bk-gold-500); }
 .bk-sponsor-bar-gain { background: var(--bk-forest-500); }
+
+/* Phone-only compact summary that sticks to the top while the inputs are edited. */
+.bk-sponsor-summary {
+  position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bk-space-3);
+  padding: var(--bk-space-2) var(--bk-space-3); background: var(--bk-surface); border: 1px solid var(--bk-line); border-radius: var(--bk-radius-lg); box-shadow: var(--bk-shadow);
+}
+.bk-sponsor-summary > div { display: flex; flex-direction: column; min-width: 0; }
+.bk-sponsor-summary-label { font-size: 0.75rem; font-weight: 600; color: var(--bk-ink-soft); }
+.bk-sponsor-summary-value { font-family: var(--bk-font-serif); font-size: 1.2rem; font-weight: 700; color: var(--bk-forest-900); overflow-wrap: anywhere; }
+@media (min-width: 820px) { .bk-sponsor-summary { display: none; } }

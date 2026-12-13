@@ -58,8 +58,14 @@ function CampaignCard({ c }: { c: Campaign }) {
 }
 
 export default function Discover() {
-  const { campaigns, mine, loading, error, refresh } = useDemo();
+  const { campaigns, mine: pendingMine, member, loading, error, refresh } = useDemo();
   const [filter, setFilter] = useState<Filter>('all');
+  // The server's `mine` only lists campaigns still in review. Keep the member's approved (and funded) ones too.
+  const mine = useMemo(() => {
+    const seen = new Set(pendingMine.map((c) => c.id));
+    const live = member ? campaigns.filter((c) => c.createdByMemberId === member.id && !seen.has(c.id)) : [];
+    return [...pendingMine, ...live];
+  }, [pendingMine, campaigns, member]);
 
   useEffect(() => {
     void refresh();
@@ -122,7 +128,7 @@ export default function Discover() {
                 <Link to={`/campaign/${encodeURIComponent(c.id)}`} className="bk-mine-item">
                   <span className="bk-mine-name">{c.title}</span>
                   <Badge tone={c.status === 'rejected' ? 'danger' : c.status === 'changes_requested' ? 'gold' : 'green'}>
-                    {STATUS_LABELS[c.status]}
+                    {c.status === 'approved' ? 'Approved' : STATUS_LABELS[c.status]}
                   </Badge>
                 </Link>
               </li>
