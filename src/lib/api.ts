@@ -1,4 +1,5 @@
 import { DEMO_SESSION_HEADER } from '../../shared/types';
+import type { WhopAccessResponse } from '../../shared/whop';
 import type {
   ApiError,
   BiltMemberResponse,
@@ -106,3 +107,9 @@ export const createCheckout = (campaignId: string) =>
 export const verifyCheckout = (checkoutId: string) =>
   request<CheckoutVerifyResponse>('bilt-checkout-verify', { method: 'POST', body: { checkoutId } });
 export const biltStub = (input: BiltStubInput) => request<BiltStubResponse>('bilt-stub', { method: 'POST', body: input });
+export const getWhopAccess = (q: { user?: string; demo?: 'member' | 'none' } = {}) => {
+  const query: Record<string, string> = {};
+  if (q.user) query.user = q.user;
+  if (q.demo) query.demo = q.demo;
+  return request<WhopAccessResponse>('whop-access', Object.keys(query).length > 0 ? { query } : {});
+};
