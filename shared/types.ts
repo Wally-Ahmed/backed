@@ -15,7 +15,7 @@ export interface Campaign {
 }
 export interface Donation { id: string; campaignId: string; memberId: string; points: number; newSupporter: boolean; matchCents: number; idempotencyKey: string; createdAt: string; }
 export interface SponsorContribution { id: string; campaignId: string; kind: 'match' | 'purchase'; amountCents: number; donationId?: string; checkoutId?: string; createdAt: string; }
-export interface Checkout { id: string; campaignId: string; memberId: string; amountCents: number; status: 'pending' | 'paid' | 'failed' | 'cancelled'; credited: boolean; mode: BiltMode; createdAt: string; }
+export interface Checkout { id: string; campaignId: string; memberId: string; amountCents: number; status: 'pending' | 'paid' | 'failed' | 'cancelled'; credited: boolean; mode: BiltMode; createdAt: string; providerRef?: string; stubOutcome?: 'paid' | 'cancelled'; }
 export interface Member { id: string; mode: BiltMode; fieldLabel: string; fieldValue: string; pointsBalance?: number; }
 export interface DemoState {
   version: 1; seededAt: string;
