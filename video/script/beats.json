@@ -1,0 +1,429 @@
+{
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "section": 1,
+      "kind": "motion",
+      "source": "m_before",
+      "narration": "Bilt members gave more than 1 million Bilt Points in about five weeks, to three national nonprofits. People clearly want to give with their points. But nothing lets them give on their own block.",
+      "captions": [
+        "Bilt members gave more than 1 million Bilt\nPoints in about five weeks,",
+        "to three national nonprofits. People clearly\nwant to give with their points.",
+        "But nothing lets them give on their own\nblock."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": {
+        "headline": "More than 1 million Bilt Points in about five weeks",
+        "labels": [
+          "Given to three national nonprofits",
+          "Nothing for your own block"
+        ],
+        "source_line": "Source: Bilt Rewards newsroom, \"The First Million\"",
+        "badge": null
+      },
+      "claims": [
+        {
+          "text": "More than 1 million Bilt Points in about five weeks, three national nonprofits",
+          "source": "PROJECT-DRAFT.md section 1 (Bilt Rewards newsroom, \"The First Million\"); PLAN.md fact rules"
+        }
+      ]
+    },
+    {
+      "id": "b02",
+      "section": 1,
+      "kind": "capture",
+      "source": "c_discover",
+      "narration": "So we built Backed: crowdfunding for your own neighborhood, paid in Bilt Points. Members start campaigns, Backed reviews them, and neighbors back them. Everything here is labeled demo data.",
+      "captions": [
+        "So we built Backed: crowdfunding for your\nown neighborhood, paid in Bilt Points.",
+        "Members start campaigns, Backed reviews\nthem, and neighbors back them.",
+        "Everything here is labeled demo data."
+      ],
+      "badge": "DEMO DATA",
+      "note": "Campaigns, organizers and sponsors are fictional.",
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "Six seeded campaigns, Demo data badge",
+          "source": "STATUS.md What works 1"
+        },
+        {
+          "text": "Backed reviews every campaign; sponsor match per new supporter, up to a cap",
+          "source": "STATUS.md What works 4-6; TALLY-ANSWERS.md In production paragraph (design)"
+        }
+      ]
+    },
+    {
+      "id": "b03",
+      "section": 2,
+      "kind": "capture",
+      "source": "c_start",
+      "narration": "A member connects Bilt, here through the labeled demo sign-in. A goal over 50,000 points is blocked. A valid one shows pending review. Nothing is live yet.",
+      "captions": [
+        "A member connects Bilt, here through the\nlabeled demo sign-in.",
+        "A goal over 50,000 points is blocked. A\nvalid one shows pending review.",
+        "Nothing is live yet."
+      ],
+      "badge": "DEMO DATA",
+      "note": "Sign-in shown: labeled demo stub. Real Bilt Member MCP sign-in verified once on localhost, not shown.",
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "Connect via demo stub",
+          "source": "STATUS.md What works 2"
+        },
+        {
+          "text": "Goal over 50,000 blocked; valid goal shows Pending review",
+          "source": "STATUS.md What works 3"
+        },
+        {
+          "text": "Real Member MCP sign-in verified once on localhost",
+          "source": "STATUS.md Bilt, live: Sign in with Bilt, about 2:45 AM"
+        }
+      ]
+    },
+    {
+      "id": "b04",
+      "section": 3,
+      "kind": "motion",
+      "source": "m_glass",
+      "narration": "Part of Backed is people, not screens. Software runs the campaign page and the match math. By design, Backed reviews every campaign before it goes live, and pairs it with a local sponsor.",
+      "captions": [
+        "Part of Backed is people, not screens.",
+        "Software runs the campaign page and the\nmatch math. By design,",
+        "Backed reviews every campaign before it goes\nlive, and pairs it with a local sponsor."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": {
+        "headline": "Software and people, in one service",
+        "labels": [
+          "Software",
+          "People",
+          "Review: six checks",
+          "Sponsor paired"
+        ],
+        "source_line": null,
+        "software_label": "Software: campaign page, points, match math",
+        "people_label": "People: review every campaign, pair a local sponsor",
+        "flow": [
+          "Member starts a campaign",
+          "Backed reviews it: six checks",
+          "Local sponsor paired",
+          "Neighbors back it"
+        ],
+        "footnote": "Review and sponsor pairing are part of the service design.",
+        "badge": null
+      },
+      "claims": [
+        {
+          "text": "Backed reviews every campaign before it goes live (design)",
+          "source": "TALLY-ANSWERS.md In production paragraph; PROJECT-DRAFT.md Pitch"
+        },
+        {
+          "text": "Local sponsor match",
+          "source": "PROJECT-DRAFT.md section 1 Pitch (design)"
+        }
+      ]
+    },
+    {
+      "id": "b05",
+      "section": 3,
+      "kind": "capture",
+      "source": "c_review",
+      "narration": "Here is the reviewer's screen. Approve stays locked until all six checks are ticked. We approve, and the campaign appears on Discover.",
+      "captions": [
+        "Here is the reviewer's screen. Approve stays\nlocked until all six checks are ticked.",
+        "We approve, and the campaign appears on\nDiscover."
+      ],
+      "badge": "DEMO DATA",
+      "note": "Reviewer view in the demo simulator.",
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "Six checks, Approve locked until all six ticked, campaign appears on Discover",
+          "source": "STATUS.md What works 4; DEMO-SCRIPT.md beat 4"
+        }
+      ]
+    },
+    {
+      "id": "b06",
+      "section": 3,
+      "kind": "motion",
+      "source": "m_match",
+      "narration": "The sponsor match is simple. Each new supporter unlocks a fixed dollar match from that sponsor, up to a cap. So the sponsor always knows its maximum.",
+      "captions": [
+        "The sponsor match is simple.",
+        "Each new supporter unlocks a fixed dollar\nmatch from that sponsor, up to a cap.",
+        "So the sponsor always knows its maximum."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": {
+        "headline": "Each new supporter unlocks a fixed match",
+        "labels": [
+          "New supporter: fixed $ from the sponsor",
+          "Up to a cap",
+          "Cap reached: no more match"
+        ],
+        "example": "Demo: 49 supporters, $147 of $150. 50th supporter: +$3, $150 of $150",
+        "example_badge": "DEMO DATA",
+        "source_line": null,
+        "badge": null
+      },
+      "claims": [
+        {
+          "text": "Fixed match per new supporter, up to a cap",
+          "source": "STATUS.md What works 5-6; DEMO-SCRIPT.md beat 2"
+        },
+        {
+          "text": "Cap reached, second gift gets no match",
+          "source": "STATUS.md What works 6"
+        }
+      ]
+    },
+    {
+      "id": "b07",
+      "section": 4,
+      "kind": "capture",
+      "source": "c_pantry",
+      "narration": "Here is the pantry campaign, stocking up for the holidays: 34,300 of 50,000 points, 49 supporters, and 147 dollars of a 150 dollar match used.",
+      "captions": [
+        "Here is the pantry campaign, stocking up for\nthe holidays:",
+        "34,300 of 50,000 points, 49 supporters, and\n$147 of a $150 match used."
+      ],
+      "badge": "DEMO DATA",
+      "note": null,
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "34,300 of 50,000 points, 49 supporters, $147 of $150",
+          "source": "STATUS.md What works 5"
+        }
+      ]
+    },
+    {
+      "id": "b08",
+      "section": 4,
+      "kind": "capture",
+      "source": "c_give",
+      "narration": "We give 100 points. That makes the 50th supporter, so the last 3 dollars unlock: 150 of 150. A second gift gets no match. Giving is simulated, and no points leave any account.",
+      "captions": [
+        "We give 100 points. That makes the 50th\nsupporter, so the last $3 unlock:",
+        "150 of 150. A second gift gets no match.",
+        "Giving is simulated, and no points leave any\naccount."
+      ],
+      "badge": "SIMULATED",
+      "note": "Giving is simulated. No points move.",
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "Give 100 points: 50th supporter, $3 unlocked, $150 of $150; second gift no match",
+          "source": "STATUS.md What works 6"
+        },
+        {
+          "text": "Giving simulated, no points leave any account",
+          "source": "TALLY-ANSWERS.md What is real vs simulated; DEMO-SCRIPT.md simulated list"
+        }
+      ]
+    },
+    {
+      "id": "b09",
+      "section": 4,
+      "kind": "capture",
+      "source": "c_bag",
+      "narration": "A backer can also buy a 12 dollar holiday grocery bag from the sponsor. The campaign gets 2 dollars more, once.",
+      "captions": [
+        "A backer can also buy a $12 holiday grocery\nbag from the sponsor.",
+        "The campaign gets $2 more, once."
+      ],
+      "badge": "SIMULATED",
+      "note": "Checkout shown: demo. One real Bilt staging purchase with the test card verified once, not shown. No real money moved.",
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "$12 bag, +$2 added once",
+          "source": "STATUS.md What works 7"
+        },
+        {
+          "text": "Purchase gives nothing back, like a donation",
+          "source": "DEMO-SCRIPT.md beat 6; PROJECT-DRAFT.md Decisions (demo payment)"
+        },
+        {
+          "text": "Staging purchase verified once",
+          "source": "STATUS.md Bilt, live, about 2:55 AM"
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "section": 4,
+      "kind": "capture",
+      "source": "c_funded",
+      "narration": "A funded campaign shows where the money went. This proof is seeded demo data. In the design, the organizer posts it for every backer.",
+      "captions": [
+        "A funded campaign shows where the money\nwent. This proof is seeded demo data.",
+        "In the design, the organizer posts it for\nevery backer."
+      ],
+      "badge": "DEMO DATA",
+      "note": "\"Funds used\" proof is seeded.",
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "Funds used proof is seeded",
+          "source": "DEMO-SCRIPT.md simulated list; TALLY-ANSWERS.md"
+        },
+        {
+          "text": "Organizer posts proof of use, every backer sees it (design)",
+          "source": "PROJECT-DRAFT.md section 0"
+        }
+      ]
+    },
+    {
+      "id": "b11",
+      "section": 5,
+      "kind": "motion",
+      "source": "m_rentday",
+      "narration": "Now picture it as a loop: every Rent Day, members back their block's campaigns in a couple of taps. That part is our vision, not built.",
+      "captions": [
+        "Now picture it as a loop:",
+        "every Rent Day, members back their block's\ncampaigns in a couple of taps.",
+        "That part is our vision, not built."
+      ],
+      "badge": "VISION",
+      "note": null,
+      "onscreen": {
+        "headline": "Your block's campaigns, every Rent Day",
+        "labels": [
+          "Rent Day",
+          "Your block's campaigns",
+          "Back one in a couple of taps"
+        ],
+        "badge": "VISION",
+        "source_line": null,
+        "footnote": "Vision. Not built."
+      },
+      "claims": [
+        {
+          "text": "Rent Day line is a vision",
+          "source": "PROJECT-DRAFT.md section 0 (closing vision line); PLAN.md fact rules"
+        }
+      ]
+    },
+    {
+      "id": "b12",
+      "section": 5,
+      "kind": "capture",
+      "source": "c_calc",
+      "narration": "Sponsors need the numbers to work. With illustrative assumptions, a 250 dollar sponsorship leaves 30 dollars of profit, a 12 percent return, and break-even at 32 purchases. Raise the match too far, and it turns red.",
+      "captions": [
+        "Sponsors need the numbers to work. With\nillustrative assumptions,",
+        "a $250 sponsorship leaves $30 of profit, a\n12 percent return,",
+        "and break-even at 32 purchases. Raise the\nmatch too far, and it turns red."
+      ],
+      "badge": "ILLUSTRATIVE",
+      "note": "Illustrative assumptions.",
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "$250 cost, $30 profit, 12%, break-even 32; higher match turns red",
+          "source": "STATUS.md What works 8"
+        }
+      ]
+    },
+    {
+      "id": "b13",
+      "section": 5,
+      "kind": "capture",
+      "source": "c_whop",
+      "narration": "Sponsors get this calculator through Backed Partners on Whop, at 29 dollars a month. This access check is live: a real non-member gets the upsell, and the owner account unlocks it.",
+      "captions": [
+        "Sponsors get this calculator through Backed\nPartners on Whop, at $29 a month.",
+        "This access check is live:",
+        "a real non-member gets the upsell, and the\nowner account unlocks it."
+      ],
+      "badge": "LIVE WHOP CHECK",
+      "note": "Checked: owner account and a non-member. Not checked: a paying customer, or the gate on the public demo.",
+      "onscreen": null,
+      "claims": [
+        {
+          "text": "Backed Partners, $29/mo, upsell for non-members",
+          "source": "STATUS.md Whop section; docs/WHOP.md What it does"
+        },
+        {
+          "text": "whop gets upsell, wallydev (owner, admin) unlocks",
+          "source": "docs/WHOP.md Live with the real key"
+        },
+        {
+          "text": "Not checked: paying customer, deployed gate",
+          "source": "docs/WHOP.md Not verified"
+        }
+      ]
+    },
+    {
+      "id": "b14",
+      "section": 6,
+      "kind": "motion",
+      "source": "m_close",
+      "narration": "So, what is real. Campaigns, sponsors and points here are fictional or simulated, and no points move. A real Bilt sign-in and a test-card staging purchase were verified once, not shown. Settlement and payouts are proposed, to confirm with Bilt. Public demo, demo mode, at backed-bilt.netlify.app.",
+      "captions": [
+        "So, what is real.",
+        "Campaigns, sponsors and points here are\nfictional or simulated, and no points move.",
+        "A real Bilt sign-in and a test-card staging\npurchase were verified once, not shown.",
+        "Settlement and payouts are proposed, to\nconfirm with Bilt.",
+        "Public demo, demo mode, at\nbacked-bilt.netlify.app."
+      ],
+      "badge": null,
+      "note": null,
+      "onscreen": {
+        "headline": "What is real, what is simulated",
+        "real": [
+          "Bilt sign-in (Member MCP): verified once on localhost, not shown",
+          "Bilt staging checkout, test card: verified once, not shown",
+          "Whop access check: live"
+        ],
+        "simulated": [
+          "Campaigns, sponsors, points: fictional or simulated",
+          "Giving: simulated, no points move"
+        ],
+        "proposed": [
+          "Settlement and payouts: proposed, to confirm with Bilt"
+        ],
+        "labels": [
+          "Real",
+          "Simulated",
+          "Proposed"
+        ],
+        "source_line": null,
+        "url": "backed-bilt.netlify.app",
+        "url_label": "Public demo, demo mode",
+        "event": "eeg/hack @ Bilt HQ",
+        "badge": null
+      },
+      "claims": [
+        {
+          "text": "Fictional/simulated, no points move",
+          "source": "TALLY-ANSWERS.md What is real vs simulated"
+        },
+        {
+          "text": "Sign-in and staging purchase verified once",
+          "source": "STATUS.md Bilt, live"
+        },
+        {
+          "text": "Settlement proposed, to confirm with Bilt",
+          "source": "PROJECT-DRAFT.md How it works in production; PLAN.md fact rules"
+        },
+        {
+          "text": "Public demo, demo mode at backed-bilt.netlify.app",
+          "source": "PLAN.md fact rules (Deployment); TALLY-ANSWERS.md decision B"
+        }
+      ]
+    }
+  ]
+}
