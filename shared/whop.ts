@@ -70,11 +70,20 @@ export function normalizeWhopUser(raw: unknown): string | null {
 
 /** What the Sponsor page shows. Anything other than a clear 'upsell' answer shows the calculator. */
 export type WhopClientState =
-  | { status: 'loading' }
+  | { status: 'loading'; slow?: boolean }
   | { status: 'failed' }
   | { status: 'ready'; response: WhopAccessResponse };
 
-export function sponsorView(state: WhopClientState): 'calculator' | 'upsell' {
-  if (state.status !== 'ready') return 'calculator';
+/** How long the page waits for the gate answer before it shows the calculator anyway. */
+export const WHOP_GATE_WAIT_MS = 1500;
+
+/**
+ * 'pending' (title only) for up to WHOP_GATE_WAIT_MS while the first answer loads,
+ * so a non-member never sees the paid calculator flash. After that, or on any
+ * failure, the calculator. The upsell only on a clear upsell answer.
+ */
+export function sponsorView(state: WhopClientState): 'calculator' | 'upsell' | 'pending' {
+  if (state.status === 'loading') return state.slow ? 'calculator' : 'pending';
+  if (state.status === 'failed') return 'calculator';
   return state.response.gate === 'upsell' ? 'upsell' : 'calculator';
 }

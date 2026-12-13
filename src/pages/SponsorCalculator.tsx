@@ -6,7 +6,8 @@ import Badge from '../components/Badge';
 import Button from '../components/Button';
 import WhopUpsell from '../components/WhopUpsell';
 import { ApiClientError, getWhopAccess } from '../lib/api';
-import { sponsorView, WHOP_DEMO_LABEL, WHOP_PLAN_NAME } from '../../shared/whop';
+import { sponsorView, WHOP_DEMO_LABEL, WHOP_GATE_WAIT_MS, WHOP_PLAN_NAME } from '../../shared/whop';
+import { Link } from 'react-router-dom';
 import type { WhopClientState } from '../../shared/whop';
 import { DEFAULT_SPONSOR_INPUTS, sponsorImpact } from '../../shared/calculator';
 import type { SponsorInputs } from '../../shared/calculator';
@@ -60,6 +61,9 @@ function useWhopGate(demo: boolean) {
 
   useEffect(() => {
     void load(demo ? { demo: 'none' } : {});
+    // Never hold the page: after a short wait the calculator shows (fail open).
+    const t = setTimeout(() => setState((s) => (s.status === 'loading' ? { status: 'loading', slow: true } : s)), WHOP_GATE_WAIT_MS);
+    return () => clearTimeout(t);
   }, [demo, load]);
 
   const run = async (q: { user?: string; demo?: 'member' | 'none' }) => {
@@ -123,7 +127,11 @@ export default function SponsorCalculator() {
           itself. These are illustrative assumptions, not real sponsor data.
         </p>
 
-        {view === 'upsell' && gateResponse ? (
+        {view === 'pending' ? (
+          <p className="bk-l4-muted" role="status">
+            Checking {WHOP_PLAN_NAME} access...
+          </p>
+        ) : view === 'upsell' && gateResponse ? (
           <WhopUpsell
             response={gateResponse}
             userInput={gate.userInput}
@@ -141,7 +149,11 @@ export default function SponsorCalculator() {
             {gateResponse?.source === 'demo' ? <Badge tone="dark">{WHOP_DEMO_LABEL}</Badge> : <span className="bk-l4-muted">Checked with Whop</span>}
           </p>
         ) : null}
-        {gateOffNote ? <p className="bk-l4-muted bk-whop-dev-note">Whop gate off (no key)</p> : null}
+        {gateOffNote ? (
+          <p className="bk-l4-muted bk-whop-dev-note">
+            Whop gate off (no key). <Link to="/sponsor?whop=demo">Preview Backed Partners gate ({WHOP_DEMO_LABEL})</Link>
+          </p>
+        ) : null}
         {/* Phone only: keeps the two key numbers in view while the inputs below are edited. */}
         <div className="bk-sponsor-summary" aria-hidden="true">
           <div>

@@ -53,7 +53,7 @@ A Whop problem never locks a screen that worked before:
 | `has_access: false`, or Whop 404 (no such user) | Upsell, with a one-line reason |
 | `has_access: true` | Calculator, "Backed Partners member" |
 
-The page shows the calculator while the check loads. With a real key, a non-member sees it briefly before the upsell replaces it.
+While the first answer loads (at most 1.5 s), the page shows only the title and "Checking Backed Partners access...". After that, or on any failure, the calculator shows. A non-member never sees the paid calculator flash. In dev with no key, the "Whop gate off (no key)" note links to the demo path.
 
 ## Demo path ("Whop sandbox/demo")
 
