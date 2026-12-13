@@ -16,3 +16,10 @@ Account: his everyday Chrome via Claude in Chrome, signed in as his Google AI Pr
 12. Easy to mis-click: the grid's tiles sit under the chat panel; the avatar menu opens on a second click sometimes; the Gemini app (gemini.google.com) is out of videos until Dec 13 8:34 AM, so use Flow.
 13. Reference images: not tested. I saw a "+" button in the chat box (likely attach), "Upload", "Create character" and "Characters" in the project, and a suggestion "Edit a video with Omni". Those are probably the way to keep a character or place consistent; check them before relying on it.
 14. Remember to close your tab and leave Downloads clean (move only your own files).
+
+## Image-conditioned modes (leg R2, 06:28; from Flow's own agent chat, not yet verified by a generation)
+- Attach: chat box "+" opens an asset picker (tabs AI, Style, Images, Videos, Voices, Characters, Avatars, Uploads, plus "Upload media"); "Add to prompt" attaches the asset to the message. Project "+" (top) also has Upload, New collection, Create character, New scene.
+- (a) Image from a layout reference: the agent says YES, "edit/render from your layout image keeping its composition", model Nano Banana 3 (also Nano Banana 2 Lite / 2.1), FREE (0 credits) per image. Project image default is 16:9, 2 outputs (ask for one output in the message; do not change settings).
+- (b) Frames to video (image as first frame, 8 s): Omni 1.2 Flash 24 credits (720p; 8 at 360p); Veo 3.1 Lite 10 credits (720p). Model list in Video defaults: Omni 1.2 Flash, Veo 3.1 - Lite.
+- (c) Ingredients/reference: up to 10 images on Omni 1.2 Flash, up to 3 on Veo 3.1 Lite; same 24 / 10 credits for 8 s 720p.
+- Upload from disk through the extension (file_upload): see result below.

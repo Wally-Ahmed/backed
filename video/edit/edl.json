@@ -1,0 +1,483 @@
+{
+ "_doc": "Edit decisions per beat (story rework). Per picture: visuals.<source> = {parts:[{in,out,speed}], zooms:[{t0,t1,z,cx,cy,ramp,hold_out,pad}] in the picture's own seconds, push (b-roll push-in fraction, default 0.045)}. extra: seconds added after the narration. _audio.swells: bed swells [{beat, at (fraction or s), dur, db}].",
+ "_audio": {
+  "bed_db": 0.0,
+  "swells": [
+   {
+    "beat": "b01",
+    "at": 0.0,
+    "dur": 3.0,
+    "db": 2
+   },
+   {
+    "beat": "b09",
+    "at": 0.55,
+    "dur": 7.0,
+    "db": 3
+   },
+   {
+    "beat": "b14",
+    "at": 0.1,
+    "dur": 9.0,
+    "db": 2.5
+   }
+  ]
+ },
+ "b06": {
+  "visuals_list": [
+   {
+    "source": "c_start",
+    "from": 0.0,
+    "badge": "DEMO DATA"
+   },
+   {
+    "source": "c_review",
+    "at": 8.22,
+    "badge": "DEMO DATA"
+   }
+  ],
+  "visuals": {
+   "c_start": {
+    "parts": [
+     {
+      "in": 28.0,
+      "out": 38.97,
+      "speed": 1.29
+     }
+    ],
+    "card": {
+     "box": [
+      440,
+      200,
+      1040,
+      760
+     ],
+     "width": 0.6
+    }
+   },
+   "c_review": {
+    "parts": [
+     {
+      "in": 14.8,
+      "out": 19.8,
+      "speed": 1.4
+     }
+    ],
+    "card": {
+     "box": [
+      380,
+      160,
+      1160,
+      760
+     ],
+     "width": 0.6
+    }
+   }
+  }
+ },
+ "b07": {
+  "hold": 1.6,
+  "visuals_list": [
+   {
+    "source": "c_discover",
+    "from": 0.0,
+    "badge": "DEMO DATA"
+   },
+   {
+    "source": "s06",
+    "at": 3.58
+   }
+  ],
+  "visuals": {
+   "c_discover": {
+    "parts": [
+     {
+      "in": 6.1,
+      "out": 7.6,
+      "speed": 0.9
+     }
+    ],
+    "card": {
+     "box": [
+      150,
+      60,
+      1620,
+      620
+     ]
+    }
+   },
+   "s06": {
+    "anchor": [
+     0,
+     1
+    ],
+    "base_z": 1.06,
+    "push": 0.04
+   }
+  }
+ },
+ "b08": {
+  "visuals": {
+   "c_pantry": {
+    "parts": [
+     {
+      "in": 0.8,
+      "out": 4.2,
+      "speed": 1.0
+     },
+     {
+      "in": 4.2,
+      "out": 6.5,
+      "speed": 2.0
+     },
+     {
+      "in": 6.5,
+      "out": 10.0,
+      "speed": 1.0
+     }
+    ],
+    "zooms": [
+     {
+      "t0": 0.0,
+      "t1": 3.3,
+      "z": 1.6,
+      "cx": 1460,
+      "cy": 420,
+      "ramp": 0.8
+     },
+     {
+      "t0": 3.3,
+      "t1": 4.5,
+      "z": 1.0,
+      "cx": 960,
+      "cy": 540,
+      "ramp": 0.5
+     },
+     {
+      "t0": 4.5,
+      "t1": 20,
+      "z": 1.6,
+      "cx": 1460,
+      "cy": 420,
+      "ramp": 0.6,
+      "hold_out": true
+     }
+    ],
+    "card": [
+     {
+      "t": 0,
+      "box": [
+       1120,
+       250,
+       680,
+       830
+      ]
+     },
+     {
+      "t": 3.3,
+      "box": [
+       1120,
+       250,
+       680,
+       830
+      ]
+     },
+     {
+      "t": 4.5,
+      "box": [
+       1120,
+       0,
+       680,
+       830
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "b09": {
+  "visuals": {
+   "c_give": {
+    "parts": [
+     {
+      "in": 1.4,
+      "out": 5.63,
+      "speed": 1.0
+     },
+     {
+      "in": 5.63,
+      "out": 7.53,
+      "speed": 1.6
+     },
+     {
+      "in": 7.53,
+      "out": 11.0,
+      "speed": 1.0
+     }
+    ],
+    "zooms": [
+     {
+      "t0": 0.3,
+      "t1": 4.23,
+      "z": 1.5,
+      "cx": 1460,
+      "cy": 420,
+      "ramp": 0.7
+     },
+     {
+      "t0": 4.23,
+      "t1": 5.42,
+      "z": 1.0,
+      "cx": 960,
+      "cy": 540,
+      "ramp": 0.5
+     },
+     {
+      "t0": 5.42,
+      "t1": 30,
+      "z": 1.6,
+      "cx": 1460,
+      "cy": 420,
+      "ramp": 0.6,
+      "hold_out": true
+     }
+    ],
+    "card": {
+     "box": [
+      1120,
+      20,
+      680,
+      830
+     ]
+    }
+   },
+   "s07": {
+    "anchor": [
+     0,
+     1
+    ],
+    "base_z": 1.06,
+    "push": 0.04
+   }
+  },
+  "hold": 2.2,
+  "note_pos": "tr"
+ },
+ "b13": {
+  "visuals": {
+   "c_calc": {
+    "parts": [
+     {
+      "in": 1.0,
+      "out": 6.2,
+      "speed": 1.0
+     }
+    ],
+    "card": {
+     "box": [
+      860,
+      380,
+      940,
+      520
+     ]
+    }
+   },
+   "c_whop": {
+    "parts": [
+     {
+      "in": 12.2,
+      "out": 17.6,
+      "speed": 1.0
+     }
+    ],
+    "card": {
+     "box": [
+      150,
+      190,
+      1620,
+      545
+     ]
+    }
+   }
+  },
+  "note_pos": "bc"
+ },
+ "b03": {
+  "hold": 1.6,
+  "visuals_list": [
+   {
+    "source": "t_b03",
+    "from": 0.0
+   }
+  ]
+ },
+ "b05": {
+  "hold": 1.6,
+  "visuals_list": [
+   {
+    "source": "s04",
+    "from": 0.0
+   }
+  ],
+  "visuals": {
+   "s04": {
+    "parts": [
+     {
+      "in": 6.3,
+      "out": 8.0,
+      "speed": 1.0
+     }
+    ],
+    "push": 0.05
+   }
+  }
+ },
+ "b12": {
+  "hold": 1.6
+ },
+ "b11": {
+  "hold": 1.8,
+  "visuals_list": [
+   {
+    "source": "s08",
+    "from": 0.0
+   },
+   {
+    "source": "s09",
+    "at": 4.85
+   }
+  ],
+  "visuals": {
+   "s08": {
+    "parts": [
+     {
+      "in": 2.5,
+      "out": 8.0,
+      "speed": 0.9
+     }
+    ]
+   },
+   "s09": {
+    "parts": [
+     {
+      "in": 0.0,
+      "out": 1.9,
+      "speed": 1.0
+     }
+    ],
+    "push": 0.05
+   }
+  }
+ },
+ "b14": {
+  "hold": 2.0
+ },
+ "b15": {
+  "hold": 4.0
+ },
+ "b01": {
+  "lead": 1.8,
+  "visuals_list": [
+   {
+    "source": "s11",
+    "from": 0.0
+   },
+   {
+    "source": "s12",
+    "at": 6.41
+   },
+   {
+    "source": "s02",
+    "at": 8.68
+   }
+  ],
+  "visuals": {
+   "s11": {
+    "in": 0.0
+   },
+   "s12": {
+    "in": 4.5,
+    "out": 8.0,
+    "anchor": [
+     0,
+     0.5
+    ],
+    "base_z": 1.12,
+    "push": 0.04
+   }
+  }
+ },
+ "b04": {
+  "visuals_list": [
+   {
+    "source": "s05",
+    "from": 0.0
+   }
+  ],
+  "visuals": {
+   "s05": {
+    "in": 0.0,
+    "out": 8.0,
+    "min_speed": 0.9,
+    "anchor": [
+     0,
+     1
+    ],
+    "base_z": 1.15,
+    "push": 0.05
+   }
+  }
+ },
+ "_fallback": {},
+ "_cards": {
+  "t_b03": {
+   "lines": [
+    {
+     "text": "No simple way to give",
+     "y": 360,
+     "size": 86,
+     "at": 0.3,
+     "index": 0
+    },
+    {
+     "text": "on your own block.",
+     "y": 462,
+     "size": 86,
+     "at": 0.55,
+     "index": 2
+    },
+    {
+     "rule": 160,
+     "y": 590,
+     "at": 1.2
+    },
+    {
+     "text": "the pantry down the street",
+     "y": 632,
+     "size": 40,
+     "at": 3.85,
+     "style": "serif",
+     "index": 2,
+     "color": [
+      85,
+      101,
+      91
+     ]
+    },
+    {
+     "text": "the school around the corner",
+     "y": 690,
+     "size": 40,
+     "at": 5.7,
+     "style": "serif",
+     "index": 2,
+     "color": [
+      85,
+      101,
+      91
+     ]
+    }
+   ]
+  }
+ }
+}

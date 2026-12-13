@@ -6,3 +6,8 @@ node_modules/
 *.m4a
 *.mp3
 assets/broll/*.mp4
+assets/stock/*.mp4
+assets/stock/music/*
+assets/music/*.wav
+previsz-tmp/
+previsz/frames-tmp/

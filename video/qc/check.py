@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Technical QC for the Backed demo cut. Usage: python3 qc/check.py <video.mp4> [--no-whisper] [--transcript]
+"""Technical QC for the Backed demo cut. Usage: python3 qc/check.py <video.mp4> [--no-whisper] [--transcript] [--tp-max=-1.5] [--min-dur=150] [--max-dur=175]
 Set WHISPER_MODEL=<ggml model path> for the transcript check. Caption-plate cut-off and caption timing are checked by eye, not here.
 Prints PASS/FAIL/WARN/INFO lines. Read-only; temp files go to $TMPDIR."""
 import json, os, re, subprocess, sys, tempfile, math
@@ -18,6 +18,10 @@ def run(cmd):
 def main():
     if len(sys.argv) < 2:
         print(__doc__); sys.exit(2)
+    global TPMAX
+    TPMAX = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--tp-max=")), "-1.0"))
+    lo_d = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--min-dur=")), "165"))
+    hi_d = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--max-dur=")), "195"))
     v = sys.argv[1]; use_whisper = "--no-whisper" not in sys.argv
     pr = json.loads(run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", v]))
     vs = [s for s in pr["streams"] if s["codec_type"] == "video"][0]
@@ -43,7 +47,7 @@ def main():
     head = open(v, "rb").read(2_000_000)
     mo, md = head.find(b"moov"), head.find(b"mdat")
     out("PASS" if mo != -1 and (md == -1 or mo < md) else "FAIL", "moov atom at front (faststart)", f"moov@{mo} mdat@{md}")
-    out("PASS" if 165 <= dur <= 195 else "FAIL", "duration 2:45-3:15", f"{dur:.2f}s")
+    out("PASS" if lo_d <= dur <= hi_d else "FAIL", f"duration {lo_d:.0f}-{hi_d:.0f} s", f"{dur:.2f}s")
 
     # loudness
     lo = run(["ffmpeg", "-hide_banner", "-nostats", "-i", v, "-af", "ebur128=peak=true", "-f", "null", "-"])
@@ -51,7 +55,7 @@ def main():
     if I:
         i = float(I[-1]); out("PASS" if -16 <= i <= -13 else "FAIL", "integrated loudness -16..-13 LUFS", f"{i}")
     if TP:
-        tp = float(TP[-1]); out("PASS" if tp <= -1.0 else "FAIL", "true peak <= -1 dBTP", f"{tp}")
+        tp = float(TP[-1]); out("PASS" if tp <= TPMAX else "FAIL", f"true peak <= {TPMAX} dBTP", f"{tp}")
     sd = run(["ffmpeg", "-hide_banner", "-nostats", "-i", v, "-af", "silencedetect=n=-45dB:d=2.5", "-f", "null", "-"])
     sil = re.findall(r"silence_start: ([\d.]+).*?\n.*?silence_end: ([\d.]+) \| silence_duration: ([\d.]+)", sd, re.S)
     out("PASS" if not sil else "FAIL", "no silence gaps > 2.5 s (-45 dB)", "; ".join(f"{s}-{e}" for s, e, _ in sil) or "none")
@@ -61,7 +65,11 @@ def main():
     beats = json.load(open(os.path.join(VIDEO_DIR, "script/beats.json")))["beats"]
     t = 0.0; quiet = []
     for b in beats:
-        L = durs[b["source"]]
+        seg = os.path.join(VIDEO_DIR, "build/seg", b["id"] + ".mp4")
+        if os.path.exists(seg):
+            L = float(json.loads(run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", seg]))["format"]["duration"])
+        else:
+            L = durs[b["source"]]
         st = run(["ffmpeg", "-hide_banner", "-nostats", "-ss", f"{t:.2f}", "-t", f"{L:.2f}", "-i", v, "-af", "astats=metadata=0", "-vn", "-f", "null", "-"])
         rms = re.findall(r"RMS level dB:\s+(-?[\d.inf]+)", st)
         r = float(rms[-1]) if rms and rms[-1] not in ("-inf", "inf") else -99
