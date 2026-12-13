@@ -123,3 +123,14 @@ request function (injectable for tests) · `webhook.ts` signature check and even
 parsing · `errors.ts`, `respond.ts`, `fn.ts`, `util.ts` helpers.
 
 Tests: `tests/bilt/` (mocked fetch only; no network).
+
+## Docs discrepancy to know about
+
+Bilt's two published specs name two different checkout-session paths:
+
+- `/partner/cart/v1/checkout-sessions`, with scopes `cart:sessions:read` and `cart:sessions:write`. This belongs to the Cart spec (`partner-api.yml`), which pays restaurant or point-of-sale checks. Its sessions take no line items.
+- `/partner/checkout/v1/checkout-sessions`. This belongs to the Checkout spec (`checkout-sdk.yml`), and it is what this app's purchase uses: `POST /partner/checkout/v1/checkout-sessions`, with no scope sent (Bilt binds it to the client at onboarding).
+
+The two specs also print different staging consumer hosts (`api.staging.biltrewards.com` and `staging.api.biltrewards.com`). Our server never calls that host.
+
+Verify on the first staging run.

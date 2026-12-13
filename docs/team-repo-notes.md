@@ -1,4 +1,4 @@
-# Team repo deploy notes (reference clone: /Users/wally/Documents/GitHub/backed-team)
+# Team repo deploy notes (a local read-only reference clone)
 
 Read-only clone of GreenCitrea/backed, main. Only deploy layout recorded here.
 
