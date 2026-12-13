@@ -21,12 +21,12 @@ PASS  no frozen stretch > 6 s
 PASS  whisper transcript vs narration: approx WER 5.9%
 ```
 
-Whisper diffs are all benign: "Bilt" heard as "built" (Bilt is pronounced "built"), "five"/"three" as digits, "Whop" as "wap" (once), "dollars"/"percent" dropped because the normaliser strips "$"/"%", and "demo mode" at 2:46 (a word-level re-run of 2:43-2:52 hears "Public demo, demo mode at backed-bilt.netlify.app", so it is spoken). Full transcript: qc/whisper-transcript.txt.
+Whisper diffs are all benign: "Bilt" heard as "built" (Bilt is pronounced "built"), "five"/"three" as digits, "Whop" as "wap" (once), "dollars"/"percent" dropped because the normaliser strips "$"/"%", and "demo mode" at 2:46 (a word-level re-run of 2:43-2:52 hears "Public demo, demo mode at backed-bilt.netlify.app", so it is spoken). Print the transcript with `--transcript`.
 
 Notes:
 - The build log reports 5161 video frames against 5164 expected (0.1 s short at the end); audio and video both end at 172.07 s, so nothing is cut that matters.
 - True peak sits exactly at -1.0; a re-encode or platform transcode can push it over. Consider -1.5 dBTP on the polish pass.
-- Caption plates: none are cut off by the frame edge in the sampled frames. Plate placement over app text is in FACTCHECK.md findings 3, 8, 9.
+- Checked by eye, not by check.py: caption plates: none are cut off by the frame edge in the sampled frames. Plate placement over app text is in FACTCHECK.md findings 3, 8, 9.
 - Caption timing: spot checks at 2:23 ("This access check is live"), 2:29 ("So, what is real") and 2:46 ("Public demo, demo mode") against the whisper segment times show the caption chunk on screen while those words are spoken (whisper segment times vs frames).
 
 Not checked: voice quality and naturalness (nobody listened), music/voice balance by ear, every frame between the 2 s samples, colour/gamma on other players, how YouTube's transcode affects the small footnote text.

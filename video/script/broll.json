@@ -1,36 +1,84 @@
 {
   "shots": [
     {
-      "id": "br1",
-      "beat": "b01",
-      "at": 0.7,
-      "seconds_used": 4,
-      "prompt": "A quiet New York City residential block at dusk, brick walk-ups and brownstone stoops lining both sides of the street, warm light glowing in many apartment windows against a deep blue sky, bare winter trees, a few distant pedestrians walking away from camera as small silhouettes. Slow, steady dolly forward down the middle of the sidewalk. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or a real named business; no Bilt logo or card. Style: photoreal, cinematic, 16:9 landscape, natural light, shallow depth of field, 24 fps film look, about 8 seconds, no audio.",
-      "why": "Plays under \"But nothing lets them give on their own block\", after the newsroom numbers have been read, so it never covers a figure. It shows the block the whole story is about."
+      "id": "s04",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: Inside the small pantry, the wooden shelves are nearly empty: a few unlabeled cans and one bag of rice. Marisol's hands, in the cuffs of her mustard-yellow coat, slowly straighten the last cans. Locked-off camera at shelf height, window light from the side. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b05"
+      ],
+      "why": "The problem in one image: the shelves run low before the holidays."
     },
     {
-      "id": "br2",
-      "beat": "b07",
-      "at": "start",
-      "seconds_used": 3,
-      "prompt": "Close view of a small neighborhood food pantry shelf being stocked, hands only: a pair of hands places canned goods, pasta and rice bags onto plain wooden shelves, with blank, unlabeled packaging and soft window light from the side. Locked-off camera, shallow depth of field, a warm and calm mood. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or a real named business; no Bilt logo or card. Style: photoreal, cinematic, 16:9 landscape, natural light, shallow depth of field, 24 fps film look, about 8 seconds, no audio.",
-      "why": "Covers \"Here is the pantry campaign, stocking up for the holidays\", before the numbers come in (about the first 35% of the beat). Hands only, so it implies no staff."
+      "id": "s09",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: The same wooden pantry shelves, now full: rows of unlabeled cans, pasta and rice bags. Marisol's hands, in mustard-yellow coat cuffs, set the last can in place and rest on the shelf for a moment. Slow dolly back, warm light. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b11"
+      ],
+      "why": "The payoff: the same shelves, now full."
     },
     {
-      "id": "br3",
-      "beat": "b09",
-      "at": "start",
-      "seconds_used": 3,
-      "prompt": "A small corner grocery storefront on a New York side street in late afternoon, wooden crates of apples, oranges and greens stacked on the sidewalk under an awning with no lettering, the window lit warmly, the shop name and any signs out of frame or completely blank. Slow lateral dolly past the produce crates, shallow depth of field. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or a real named business; no Bilt logo or card. Style: photoreal, cinematic, 16:9 landscape, natural light, shallow depth of field, 24 fps film look, about 8 seconds, no audio.",
-      "why": "Covers \"A backer can also buy a 12 dollar holiday grocery bag from the sponsor\" while the caption carries the $12. The checkout capture follows for the +$2."
+      "id": "s03",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: Marisol seen from behind, mustard-yellow wool coat and grey knit hat, walking along the brownstone block at dusk toward a small ground-floor pantry door with a warm light inside. Slow dolly following from behind at a distance. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b04"
+      ],
+      "why": "Introduces Marisol without a face, heading to the pantry."
     },
     {
-      "id": "br4",
-      "beat": "b11",
-      "at": "start",
-      "seconds_used": 5,
-      "prompt": "Two or three neighbors seen from behind at a distance, walking home along a tree-lined New York residential street at dusk, each carrying a plain brown paper grocery bag with no printing, lit windows and stoops around them, a gentle breeze in the bare branches. Slow dolly following from far behind, faces never visible. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or a real named business; no Bilt logo or card. Style: photoreal, cinematic, 16:9 landscape, natural light, shallow depth of field, 24 fps film look, about 8 seconds, no audio.",
-      "why": "Opens the Rent Day vision beat (already labeled VISION): neighbors on their own block. No product screen or number is on screen in this beat."
+      "id": "s08",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: Three neighbors seen from behind, carrying plain brown paper grocery bags with no printing, climbing the two steps into the small lit pantry doorway on the brownstone block at dusk. Locked-off camera across the street. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b11"
+      ],
+      "why": "The block comes together: bags arrive at the pantry."
+    },
+    {
+      "id": "s07",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: Close on a neighbor's gloved hands holding a phone on a brownstone stoop at dusk; the screen glows but is turned away and unreadable; a thumb taps once. Background: the lit pantry doorway down the block, out of focus. Locked-off. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b09"
+      ],
+      "why": "The one gift that completes the match, shown as a small human moment."
+    },
+    {
+      "id": "s05",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: Marisol seen from behind, sitting on the pantry's front step at dusk in her mustard-yellow coat and grey knit hat, looking down at a phone in her hands; the screen is not visible. Slow push in from behind. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b06"
+      ],
+      "why": "Marisol starts the campaign."
+    },
+    {
+      "id": "s06",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: The corner grocery at dusk: wooden crates of apples, oranges and greens under a plain dark green awning with no lettering, warm light from the window. A grocer's hands, seen at waist height, stack apples into a crate. Slow lateral dolly. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b07"
+      ],
+      "why": "Introduces the corner grocer who adds the match."
+    },
+    {
+      "id": "s10",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: The same corner grocery at dusk: a neighbor seen from behind, carrying a plain paper bag, steps past the produce crates and through the lit doorway under the plain dark green awning. Locked-off from across the street. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b12"
+      ],
+      "why": "The sponsor's gain: neighbors walk in."
+    },
+    {
+      "id": "s01",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: The brownstone block in December at dusk, stoops and iron railings, warm light in many windows, a few distant pedestrians walking away from camera as small silhouettes, the lit pantry doorway and the green-awninged corner grocery visible far down the street. Slow dolly forward down the sidewalk. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b01"
+      ],
+      "why": "Opens the film on the neighborhood the whole story happens in."
+    },
+    {
+      "id": "s02",
+      "prompt": "Shared look for the whole series: one small neighborhood of brownstone walk-ups in New York in December, at dusk, cold blue evening light with warm tungsten window glow, bare trees. Marisol, a volunteer, is only ever seen from behind or as hands: a mustard-yellow wool coat, a grey knit hat, dark hair in a low bun. The pantry is a small ground-floor room with plain wooden shelves and unlabeled cans, pasta and rice. The corner grocery has wooden produce crates outside under a plain dark green awning with no lettering. Photoreal, natural light, shallow depth of field, 35mm lens, slow dolly or locked-off camera, 24 fps film look, 16:9 landscape, 8 seconds, no audio. Shot: Close on hands in mittens dropping an unlabeled can into a plain cardboard donation box in a warm brownstone hallway. Locked-off, shallow depth of field. Rules: no readable text, signage, labels or numbers anywhere in frame; no brand names or logos; no faces in close-up (people only from behind, far away, or hands only); no children as the subject; nothing resembling a real identifiable person or real business; no Bilt logo or card.",
+      "used_in": [
+        "b01"
+      ],
+      "why": "\"We bring a can to the pantry before the holidays\": everyday giving."
     }
   ]
 }

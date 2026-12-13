@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Technical QC for the Backed demo cut. Usage: python3 qc/check.py <video.mp4> [--no-whisper]
+"""Technical QC for the Backed demo cut. Usage: python3 qc/check.py <video.mp4> [--no-whisper] [--transcript]
+Set WHISPER_MODEL=<ggml model path> for the transcript check. Caption-plate cut-off and caption timing are checked by eye, not here.
 Prints PASS/FAIL/WARN/INFO lines. Read-only; temp files go to $TMPDIR."""
 import json, os, re, subprocess, sys, tempfile, math
 
@@ -100,10 +101,12 @@ def main():
                 wer = sum(max(b - a, d - c) for op, a, b, c, d in sm.get_opcodes() if op != "equal") / max(1, len(ref))
                 out("PASS" if wer < 0.08 else "WARN", "whisper transcript vs narration", f"approx WER {wer:.1%}, {len(errs)} diffs")
                 for e in errs[:40]: print(f"INFO    diff {e[0]}: script='{e[1]}' heard='{e[2]}'")
-                open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "whisper-transcript.txt"), "w").write(
-                    "\n".join(f'[{s["timestamps"]["from"]} --> {s["timestamps"]["to"]}] {s["text"]}' for s in segs))
+                if "--transcript" in sys.argv:
+                    for s_ in segs: print(f'INFO    [{s_["timestamps"]["from"]} --> {s_["timestamps"]["to"]}] {s_["text"]}')
             except Exception as ex:
                 out("WARN", "whisper", f"failed: {ex}")
+            finally:
+                import shutil; shutil.rmtree(tmp, ignore_errors=True)
     n_fail = sum(1 for s, _ in res if s == "FAIL")
     print(f"SUMMARY {n_fail} FAIL, {sum(1 for s,_ in res if s=='WARN')} WARN, {sum(1 for s,_ in res if s=='PASS')} PASS")
 

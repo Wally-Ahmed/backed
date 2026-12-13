@@ -1,244 +1,230 @@
-# Backed demo video: narration script
+# Backed demo video: narration script (v2, the human story)
 
-Leg B, Sun 12/13 ~4:55 AM. Machine version: `beats.json` (same text). Narrator: professional, "we", never named.
+Rewritten Sun 12/13 ~5:50 AM from the owner's 5:32 AM feedback: an introduction to the problem and the idea through one example story, not a walkthrough. How it works is left to the docs. Machine version: `beats.json`; shot prompts: `broll.json`.
 
-14 beats, 414 spoken words, about 172 s of speech at 2.4 words/s; with +0.5 s per beat about 180 s (about 3:00).
+15 beats, 349 spoken words, about 145 s of speech at 2.4 words/s, about 153 s with +0.5 s per beat.
 
-Sections: 1 before state, 2 the handoff, 3 behind the glass, 4 the deliverable, 5 the ongoing loop, 6 close (contract uses numeric `section`; the close is 6).
+Sections: 1 people want to give, 2 Marisol's story, 3 the idea, 4 the heart, 5 the sponsor, 6 vision, 7 closing card.
+
+All AI b-roll (s01-s10, br1, br2, br4) carries "ILLUSTRATIVE · AI-GENERATED". A `badge` inside a `visuals` item overrides the beat badge for that picture (captures inside story beats get DEMO DATA, SIMULATED, ILLUSTRATIVE or LIVE WHOP CHECK).
 
 ## Beats
 
-### 1. b01 · section 1 · motion `m_before`
+### 1. b01 · section 1
 
-> Bilt members gave more than 1 million Bilt Points in about five weeks, to three national nonprofits. People clearly want to give with their points. But nothing lets them give on their own block.
+> Most of us want to help the people around us. We give to charity. We drop a can in the pantry box before the holidays.
 
-- Visual: Motion: the newsroom fact builds (1 million points, five weeks, three national nonprofits), then a neighborhood block with nothing to give to.
-- Badge: none
-- On screen (verbatim for the motion designer):
+- at 0.00: `s01`, new AI shot: The brownstone block in December at dusk, stoops and iron railings, warm light in many windows, a few distant pedestrians walking away from camera as small silhouettes, the lit pantry doorway and the green-awninged corner grocery visible far down the street. Slow dolly forward down the sidewalk.
+- at 0.55: `s02`, new AI shot: Close on hands in mittens dropping an unlabeled can into a plain cardboard donation box in a warm brownstone hallway. Locked-off, shallow depth of field.
+- Badge: none (b-roll badge only)
+- Words: 25
+
+### 2. b02 · section 1
+
+> Bilt members feel it too. They gave more than 1 million Bilt Points in about five weeks, to three national nonprofits.
+
+- at 0.00: `m_before`, motion: stat card
+- Badge: none (b-roll badge only)
+- On screen (verbatim):
   - headline: More than 1 million Bilt Points in about five weeks
   - labels:
     - Given to three national nonprofits
-    - Nothing for your own block
   - source_line: Source: Bilt Rewards newsroom, "The First Million"
-- Words: 34
-
-### 2. b02 · section 1 · capture `c_discover`
-
-> So we built Backed: crowdfunding for your own neighborhood, paid in Bilt Points. Members start campaigns, Backed reviews them, and neighbors back them. Everything here is labeled demo data.
-
-- Visual: Capture: Discover, six seeded campaigns, the Demo data badge.
-- Badge: DEMO DATA
-- Note: Campaigns, organizers and sponsors are fictional.
-- Words: 29
-
-### 3. b03 · section 2 · capture `c_start`
-
-> A member connects Bilt, here through the labeled demo sign-in. A goal over 50,000 points is blocked. A valid one shows pending review. Nothing is live yet.
-
-- Visual: Capture: Start a campaign, labeled demo stub sign-in, goal over 50,000 blocked, valid goal shows Pending review.
-- Badge: DEMO DATA
-- Note: Sign-in shown: labeled demo stub. Real Bilt Member MCP sign-in verified once on localhost, not shown.
-- Words: 27
-
-### 4. b04 · section 3 · motion `m_glass`
-
-> Part of Backed is people, not screens. Software runs the campaign page and the match math. By design, Backed reviews every campaign before it goes live, and pairs it with a local sponsor.
-
-- Visual: Motion: behind the glass. Two lanes, software and people, interleaving along the flow: start, review (six checks), sponsor paired, neighbors back it.
-- Badge: none
-- On screen (verbatim for the motion designer):
-  - headline: Software and people, in one service
-  - labels:
-    - Software
-    - People
-    - Review: six checks
-    - Sponsor paired
-  - software_label: Software: campaign page, points, match math
-  - people_label: People: review every campaign, pair a local sponsor
-  - flow:
-    - Member starts a campaign
-    - Backed reviews it: six checks
-    - Local sponsor paired
-    - Neighbors back it
-  - footnote: Review and sponsor pairing are part of the service design.
-- Words: 33
-
-### 5. b05 · section 3 · capture `c_review`
-
-> Here is the reviewer's screen. Approve stays locked until all six checks are ticked. We approve, and the campaign appears on Discover.
-
-- Visual: Capture: Reviewer view, six checks ticked, Approve unlocks, campaign card appears on Discover.
-- Badge: DEMO DATA
-- Note: Reviewer view in the demo simulator.
-- Words: 22
-
-### 6. b06 · section 3 · motion `m_match`
-
-> The sponsor match is simple. Each new supporter unlocks a fixed dollar match from that sponsor, up to a cap. So the sponsor always knows its maximum.
-
-- Visual: Motion: supporters arrive one by one, each adds a fixed $ to a meter that stops at the cap; demo example 49 to 50, $147 to $150.
-- Badge: none
-- On screen (verbatim for the motion designer):
-  - headline: Each new supporter unlocks a fixed match
-  - labels:
-    - New supporter: fixed $ from the sponsor
-    - Up to a cap
-    - Cap reached: no more match
-  - example: Demo: 49 supporters, $147 of $150. 50th supporter: +$3, $150 of $150
-  - example_badge: DEMO DATA
-- Words: 27
-
-### 7. b07 · section 4 · capture `c_pantry`
-
-> Here is the pantry campaign, stocking up for the holidays: 34,300 of 50,000 points, 49 supporters, and 147 dollars of a 150 dollar match used.
-
-- Visual: Capture: pantry campaign, 34,300 / 50,000 points, 49 supporters, $147 of $150.
-- Badge: DEMO DATA
-- Words: 25
-
-### 8. b08 · section 4 · capture `c_give`
-
-> We give 100 points. That makes the 50th supporter, so the last 3 dollars unlock: 150 of 150. A second gift gets no match. Giving is simulated, and no points leave any account.
-
-- Visual: Capture: Give 100 points, 50th supporter, $3 unlocked, $150 of $150; a second gift, no match.
-- Badge: SIMULATED
-- Note: Giving is simulated. No points move.
-- Words: 33
-
-### 9. b09 · section 4 · capture `c_bag`
-
-> A backer can also buy a 12 dollar holiday grocery bag from the sponsor. The campaign gets 2 dollars more, once.
-
-- Visual: Capture: Buy the bag, $12, demo checkout, back on the campaign +$2 once.
-- Badge: SIMULATED
-- Note: Checkout shown: demo. One real Bilt staging purchase with the test card verified once, not shown. No real money moved.
 - Words: 21
 
-### 10. b10 · section 4 · capture `c_funded`
+### 3. b03 · section 1
 
-> A funded campaign shows where the money went. This proof is seeded demo data. In the design, the organizer posts it for every backer.
+> But there is no simple way to give on your own block. To the pantry down the street, or the school around the corner.
 
-- Visual: Capture: funded campaign, "Funds used" proof (seeded).
-- Badge: DEMO DATA
-- Note: "Funds used" proof is seeded.
+- at 0.00: `br1`, reused AI shot: brownstone block at dusk
+- Badge: none (b-roll badge only)
 - Words: 24
 
-### 11. b11 · section 5 · motion `m_rentday`
+### 4. b04 · section 2
 
-> Now picture it as a loop: every Rent Day, members back their block's campaigns in a couple of taps. That part is our vision, not built.
+> Here is an example. Meet Marisol. She helps run the Christopher Street Pantry, a small pantry that feeds her neighbors every week.
 
-- Visual: Motion: Rent Day on a calendar, the block's campaigns surface, a tap to back one. VISION badge throughout.
+- at 0.00: `s03`, new AI shot: Marisol seen from behind, mustard-yellow wool coat and grey knit hat, walking along the brownstone block at dusk toward a small ground-floor pantry door with a warm light inside. Slow dolly following from behind at a distance.
+- Badge: EXAMPLE STORY · FICTIONAL
+- Words: 22
+
+### 5. b05 · section 2
+
+> The week before the holidays, the shelves run low. Families keep coming, and Marisol does not want to turn anyone away.
+
+- at 0.00: `s04`, new AI shot: Inside the small pantry, the wooden shelves are nearly empty: a few unlabeled cans and one bag of rice. Marisol's hands, in the cuffs of her mustard-yellow coat, slowly straighten the last cans. Locked-off camera at shelf height, window light from the side.
+- Badge: EXAMPLE STORY · FICTIONAL
+- Words: 21
+
+### 6. b06 · section 3
+
+> So Marisol starts a small campaign on Backed, with a goal in points. Backed reviews every campaign before it goes live, so neighbors can trust where their points go.
+
+- at 0.00: `s05`, new AI shot: Marisol seen from behind, sitting on the pantry's front step at dusk in her mustard-yellow coat and grey knit hat, looking down at a phone in her hands; the screen is not visible. Slow push in from behind.
+- at 0.45: `c_start` [DEMO DATA], capture: starting a campaign, Pending review
+- at 0.75: `c_review` [DEMO DATA], capture: reviewer approves
+- Badge: EXAMPLE STORY · FICTIONAL
+- Words: 29
+
+### 7. b07 · section 3
+
+> Neighbors back it with Bilt Points they already earned. And the corner grocer, Bleecker Market, adds a match for every new neighbor who joins.
+
+- at 0.00: `c_discover` [DEMO DATA], capture: campaign cards
+- at 0.50: `s06`, new AI shot: The corner grocery at dusk: wooden crates of apples, oranges and greens under a plain dark green awning with no lettering, warm light from the window. A grocer's hands, seen at waist height, stack apples into a crate. Slow lateral dolly.
+- Badge: EXAMPLE STORY · FICTIONAL
+- Words: 24
+
+### 8. b08 · section 4
+
+> Word spreads down the block. 49 neighbors have joined, and the grocer's match is nearly spent.
+
+- at 0.00: `c_pantry` [DEMO DATA], capture: pantry campaign, 34,300 of 50,000, 49 supporters, $147 of $150
+- Badge: DEMO DATA
+- Words: 16
+
+### 9. b09 · section 4
+
+> Then one more neighbor, on her way home, gives 100 points. She is the 50th supporter, and that unlocks the last 3 dollars of the grocer's 150 dollar match.
+
+- at 0.00: `s07`, new AI shot: Close on a neighbor's gloved hands holding a phone on a brownstone stoop at dusk; the screen glows but is turned away and unreadable; a thumb taps once. Background: the lit pantry doorway down the block, out of focus. Locked-off.
+- at 0.40: `c_give` [SIMULATED], capture: give 100 points, 50th supporter, $150 of $150
+- Badge: SIMULATED
+- Note: Giving is simulated. No points move.
+- Words: 29
+
+### 10. b10 · section 4
+
+> No one gave very much. But every new neighbor brought a little more from the grocer, and together the block did what no one could do alone.
+
+- at 0.00: `m_match`, motion: match meter filling, the 50th lands the last $3
+- at 0.60: `br4`, reused AI shot: three neighbors from behind carrying bags down a brownstone block at dusk
+- Badge: EXAMPLE STORY · FICTIONAL
+- On screen (verbatim):
+  - headline: Every new neighbor unlocks a match
+  - labels:
+    - Bleecker Market adds $3 for each new supporter
+    - 49 supporters: $147 of $150
+    - 50th supporter: +$3, $150 of $150
+  - example_badge: EXAMPLE STORY · FICTIONAL
+- Words: 27
+
+### 11. b11 · section 4
+
+> The bags come in. The shelves fill. Marisol's pantry is ready for the holidays, and every neighbor who gave helped make it happen.
+
+- at 0.00: `s08`, new AI shot: Three neighbors seen from behind, carrying plain brown paper grocery bags with no printing, climbing the two steps into the small lit pantry doorway on the brownstone block at dusk. Locked-off camera across the street.
+- at 0.35: `br2`, reused AI shot: hands placing pasta and cans on a wooden pantry shelf
+- at 0.65: `s09`, new AI shot: The same wooden pantry shelves, now full: rows of unlabeled cans, pasta and rice bags. Marisol's hands, in mustard-yellow coat cuffs, set the last can in place and rest on the shelf for a moment. Slow dolly back, warm light.
+- Badge: EXAMPLE STORY · FICTIONAL
+- Words: 23
+
+### 12. b12 · section 5
+
+> The grocer gains too. Neighbors walk in because they saw it backing the block.
+
+- at 0.00: `s10`, new AI shot: The same corner grocery at dusk: a neighbor seen from behind, carrying a plain paper bag, steps past the produce crates and through the lit doorway under the plain dark green awning. Locked-off from across the street.
+- Badge: EXAMPLE STORY · FICTIONAL
+- Words: 14
+
+### 13. b13 · section 5
+
+> And sponsors can check that it pays off, with a calculator that comes with a Backed Partners membership on Whop.
+
+- at 0.00: `c_calc` [ILLUSTRATIVE], capture: sponsor calculator
+- at 0.50: `c_whop` [LIVE WHOP CHECK], capture: live Whop access check
+- Badge: ILLUSTRATIVE
+- Note: Calculator: illustrative assumptions. Whop check run live on localhost; a paying customer was not checked.
+- Words: 20
+
+### 14. b14 · section 6
+
+> Now imagine your block's campaigns every Rent Day. A few taps, and the pantry down the street is full again. That is Backed: give where you live.
+
+- at 0.00: `m_rentday`, motion: Rent Day vision
 - Badge: VISION
-- On screen (verbatim for the motion designer):
-  - headline: Your block's campaigns, every Rent Day
+- On screen (verbatim):
+  - headline: Imagine your block's campaigns every Rent Day
   - labels:
     - Rent Day
     - Your block's campaigns
-    - Back one in a couple of taps
+    - Give where you live
   - badge: VISION
   - footnote: Vision. Not built.
-- Words: 26
+- Words: 27
 
-### 12. b12 · section 5 · capture `c_calc`
+### 15. b15 · section 7
 
-> Sponsors need the numbers to work. With illustrative assumptions, a 250 dollar sponsorship leaves 30 dollars of profit, a 12 percent return, and break-even at 32 purchases. Raise the match too far, and it turns red.
+> This is a hackathon demo. The story, campaigns, sponsors and points are fictional demo data, giving is simulated, and the details are in our docs and repo.
 
-- Visual: Capture: Sponsor calculator tiles ($250, $30, 12%, 32), match raised until red.
-- Badge: ILLUSTRATIVE
-- Note: Illustrative assumptions.
-- Words: 36
-
-### 13. b13 · section 5 · capture `c_whop`
-
-> Sponsors get this calculator through Backed Partners on Whop, at 29 dollars a month. This access check is live: a real non-member gets the upsell, and the owner account unlocks it.
-
-- Visual: Capture: live Whop check on localhost:45454. Username "whop" gets the $29/mo upsell; "wallydev" unlocks the calculator, "Checked with Whop".
-- Badge: LIVE WHOP CHECK
-- Note: Checked: owner account and a non-member. Not checked: a paying customer, or the gate on the public demo.
-- Words: 31
-
-### 14. b14 · section 6 · motion `m_close`
-
-> So, what is real. Campaigns, sponsors and points here are fictional or simulated, and no points move. A real Bilt sign-in and a test-card staging purchase were verified once, not shown. Settlement and payouts are proposed, to confirm with Bilt. Public demo, demo mode, at backed-bilt.netlify.app.
-
-- Visual: Motion: three groups, real / simulated / proposed, then the URL card backed-bilt.netlify.app, "Public demo, demo mode", eeg/hack @ Bilt HQ.
-- Badge: none
-- On screen (verbatim for the motion designer):
-  - headline: What is real, what is simulated
-  - real:
-    - Bilt sign-in (Member MCP): verified once on localhost, not shown
-    - Bilt staging checkout, test card: verified once, not shown
-    - Whop access check: run live on localhost, shown
-  - simulated:
-    - Campaigns, sponsors, points: fictional or simulated
-    - Giving: simulated, no points move
-  - proposed:
-    - Settlement and payouts: proposed, to confirm with Bilt
+- at 0.00: `m_close`, motion: closing card
+- Badge: none (b-roll badge only)
+- On screen (verbatim):
+  - headline: Backed
+  - tagline: give where you live
   - labels:
     - Real
     - Simulated
     - Proposed
+  - real:
+    - Bilt Checkout staging purchase with the test card and Bilt Member MCP sign-in, each verified once on localhost
+    - Whop access check run live on localhost
+  - simulated:
+    - Campaigns, sponsors and points are fictional demo data
+    - Giving is simulated, no points move
+  - proposed:
+    - Settlement and payouts, to confirm with Bilt
+  - details: Details in the docs and repo
   - url: backed-bilt.netlify.app
   - url_label: Public demo, demo mode
+  - url_line: backed-bilt.netlify.app · Public demo, demo mode
   - event: eeg/hack @ Bilt HQ
-- Words: 46
+  - credits: Narration: AI-generated voice. Some footage: AI-generated, illustrative.
+- Words: 27
 
 ## Claims
 
 | beat | claim | source |
 |---|---|---|
-| b01 | More than 1 million Bilt Points in about five weeks, three national nonprofits | PROJECT-DRAFT.md section 1 (Bilt Rewards newsroom, "The First Million"); PLAN.md fact rules |
-| b02 | Six seeded campaigns, Demo data badge | STATUS.md What works 1 |
-| b02 | Backed reviews every campaign; sponsor match per new supporter, up to a cap | STATUS.md What works 4-6; TALLY-ANSWERS.md In production paragraph (design) |
-| b03 | Connect via demo stub | STATUS.md What works 2 |
-| b03 | Goal over 50,000 blocked; valid goal shows Pending review | STATUS.md What works 3 |
-| b03 | Real Member MCP sign-in verified once on localhost | STATUS.md Bilt, live: Sign in with Bilt, about 2:45 AM |
-| b04 | Backed reviews every campaign before it goes live (design) | TALLY-ANSWERS.md In production paragraph; PROJECT-DRAFT.md Pitch |
-| b04 | Local sponsor match | PROJECT-DRAFT.md section 1 Pitch (design) |
-| b05 | Six checks, Approve locked until all six ticked, campaign appears on Discover | STATUS.md What works 4; DEMO-SCRIPT.md beat 4 |
-| b06 | Fixed match per new supporter, up to a cap | STATUS.md What works 5-6; DEMO-SCRIPT.md beat 2 |
-| b06 | Cap reached, second gift gets no match | STATUS.md What works 6 |
-| b07 | 34,300 of 50,000 points, 49 supporters, $147 of $150 | STATUS.md What works 5 |
-| b08 | Give 100 points: 50th supporter, $3 unlocked, $150 of $150; second gift no match | STATUS.md What works 6 |
-| b08 | Giving simulated, no points leave any account | TALLY-ANSWERS.md What is real vs simulated; DEMO-SCRIPT.md simulated list |
-| b09 | $12 bag, +$2 added once | STATUS.md What works 7 |
-| b09 | Purchase gives nothing back, like a donation | DEMO-SCRIPT.md beat 6; PROJECT-DRAFT.md Decisions (demo payment) |
-| b09 | Staging purchase verified once | STATUS.md Bilt, live, about 2:55 AM |
-| b10 | Funds used proof is seeded | DEMO-SCRIPT.md simulated list; TALLY-ANSWERS.md |
-| b10 | Organizer posts proof of use, every backer sees it (design) | PROJECT-DRAFT.md section 0 |
-| b11 | Rent Day line is a vision | PROJECT-DRAFT.md section 0 (closing vision line); PLAN.md fact rules |
-| b12 | $250 cost, $30 profit, 12%, break-even 32; higher match turns red | STATUS.md What works 8 |
-| b13 | Backed Partners, $29/mo, upsell for non-members | STATUS.md Whop section; docs/WHOP.md What it does |
-| b13 | whop gets upsell, wallydev (owner, admin) unlocks | docs/WHOP.md Live with the real key |
-| b13 | Not checked: paying customer, deployed gate | docs/WHOP.md Not verified |
-| b14 | Fictional/simulated, no points move | TALLY-ANSWERS.md What is real vs simulated |
-| b14 | Sign-in and staging purchase verified once | STATUS.md Bilt, live |
-| b14 | Settlement proposed, to confirm with Bilt | PROJECT-DRAFT.md How it works in production; PLAN.md fact rules |
-| b14 | Public demo, demo mode at backed-bilt.netlify.app | PLAN.md fact rules (Deployment); TALLY-ANSWERS.md decision B |
+| b02 | More than 1 million Bilt Points in about five weeks, three national nonprofits | PROJECT-DRAFT.md section 1 (Bilt Rewards newsroom, "The First Million"); PLAN.md fact rules |
+| b03 | Nothing lets members give on their own block | TALLY-ANSWERS.md opening paragraph; DEMO-SCRIPT.md beat 1 |
+| b04 | Marisol, Christopher Street Pantry: fictional seed | shared/seed.ts (organizer Marisol Quade; pantry description); README.md: fictional campaigns and organizers |
+| b05 | Holiday rush empties the shelves (story) | shared/seed.ts pantry description (fictional) |
+| b06 | Start a campaign with a points goal; Pending review | STATUS.md What works 3 |
+| b06 | Backed reviews every campaign before it goes live (design; no turnaround stated) | TALLY-ANSWERS.md In production paragraph; STATUS.md What works 4 |
+| b07 | Neighbors back with points; sponsor match per new supporter | TALLY-ANSWERS.md In production paragraph; STATUS.md What works 5-6 |
+| b07 | Bleecker Market: fictional sponsor | shared/seed.ts payee; README.md |
+| b08 | 49 supporters, $147 of $150 used | STATUS.md What works 5 |
+| b09 | Give 100 points: 50th supporter, $3 unlocked, $150 of $150 | STATUS.md What works 6 |
+| b09 | Giving simulated, no points move | TALLY-ANSWERS.md What is real vs simulated |
+| b10 | $3 per new supporter, cap $150 (49 x $3 = $147) | STATUS.md What works 5-6; PROJECT-DRAFT.md section 0 |
+| b11 | Funds buy grocery bags from the grocer (story) | shared/seed.ts pantry description (fictional) |
+| b12 | Sponsor gets new customers who saw it sponsoring (pitch) | PROJECT-DRAFT.md section 0 |
+| b13 | Sponsor calculator (illustrative) | STATUS.md What works 8 |
+| b13 | Backed Partners on Whop gates the calculator; owner unlocks, non-member gets upsell | STATUS.md Whop section; docs/WHOP.md |
+| b13 | Not checked: paying customer, public demo gate | docs/WHOP.md Not verified |
+| b14 | Rent Day vision line | PROJECT-DRAFT.md section 0; PLAN.md fact rules (labeled Vision) |
+| b15 | Fictional demo data, giving simulated | TALLY-ANSWERS.md What is real vs simulated |
+| b15 | Staging purchase and Member MCP sign-in verified once on localhost | STATUS.md Bilt, live |
+| b15 | Whop check live on localhost | docs/WHOP.md |
+| b15 | Settlement proposed | PROJECT-DRAFT.md How it works in production |
+| b15 | Public demo, demo mode | PLAN.md fact rules |
 
 ## Flags
 
-Lines that could be read as a capability, a turnaround or a fact we have not confirmed. Each is worded to stay true; the fact-check leg should look at these first.
-
-1. b02 "Backed reviews them" and b04 "By design, Backed reviews every campaign ... and pairs it with a local sponsor": this is the service design, not a staffed team today. b04 says "By design"; b02 is present tense describing the service. No review turnaround is stated anywhere.
-2. b04 "Part of Backed is people, not screens": a framing line. It must not be paired with visuals of a team, faces or an ops room.
-3. b05 "Here is the reviewer's screen": the clip is the simulator's Reviewer view (note on screen). Nobody is shown reviewing in production.
-4. b06 "Each new supporter unlocks a fixed dollar match ... up to a cap": verified in the simulator (49 to 50, $3, cap $150). We do NOT claim that a repeat gift by the same supporter is excluded below the cap; b08 says only "A second gift gets no match" (the demo case is at the cap).
-5. b09 "The campaign gets 2 dollars more, once": over the DEMO checkout (badge SIMULATED, note says the one staging purchase was verified once, not shown). The narration does not say staging or real over this clip.
-6. b10 "In the design, the organizer posts it for every backer": proof posting is a design line; the shown proof is seeded.
-7. b11 Rent Day: VISION badge and "not built" in narration. Nothing implies Bilt offers it.
-8. b13 "This access check is live ... the owner account unlocks it": the owner (admin), not a paying customer. Not checked: a paying customer, the gate on the public demo (note on screen). The clip runs on localhost:45454, not the public site.
-9. b14 "A real Bilt sign-in and a test-card staging purchase were verified once, not shown" (kept in one caption chunk so "verified once" never shows alone): said over the motion close, never over a simulator clip. "Settlement and payouts are proposed, to confirm with Bilt."
-10. b14 URL: narration says "backed-bilt.netlify.app" literally (captions must match). Leg V should check the TTS reads it as "backed bilt dot netlify dot app"; if not, adjust pronunciation in the TTS input only and keep the caption.
-11. b08 "no points leave any account" and b14 "no points move": true for the simulator and the labeled real-account mode (STATUS.md, TALLY-ANSWERS.md).
-12. b01 newsroom fact: "more than 1 million Bilt Points in about five weeks, to three national nonprofits", source line on screen.
+1. Marisol, the Christopher Street Pantry and Bleecker Market are the app's fictional seed (shared/seed.ts). Every story beat carries "EXAMPLE STORY · FICTIONAL" and b04 says "Here is an example". She is never shown with a face.
+2. b06 "Backed reviews every campaign before it goes live" is the service design. No turnaround and no staffed team are stated.
+3. b07 and b09 tell the story as if points move ("back it with Bilt Points", "gives 100 points"). b09 carries SIMULATED and the note "Giving is simulated. No points move.", and b15 says giving is simulated.
+4. b13: the calculator is illustrative (badge plus note). The Whop check was run live on localhost by the owner account and a non-member. A paying customer and the public demo's gate were not checked (note).
+5. b14: VISION badge, footnote "Vision. Not built."
+6. No "real" or "staging" is narrated anywhere. Those words appear only on the closing card's Real list, as "verified once on localhost".
+7. b02 "Bilt members feel it too" is our framing; the fact that follows is worded exactly as verified, with its source line on screen.
+8. b08 "Word spreads down the block" and b09 "on her way home" are story color over demo data, inside the labeled example.
 
 ## Contract notes
 
-- The close beat uses `section: 6` (PLAN.md lists it as "close", the contract wants a number).
-- `onscreen` keys are free-form as the contract allows: `headline`, `labels`, `source_line`, `flow`, `software_label`, `people_label`, `example`, `example_badge`, `footnote`, `real`, `simulated`, `url`, `url_label`, `event`, `badge`.
-- `m_close` onscreen: "Settlement and payouts" sits in its own `proposed` list, not under `simulated`. Every motion beat has `headline`, `labels`, `source_line` (null when none) and `badge`.
-- b13 narration does not say "Checked with Whop"; that text is visible in the clip only.
-- b09 says "The campaign gets 2 dollars more, once" ("from the sponsor" is in the sentence before).
-- The claims table cites document sections, not line numbers.
-- Captions differ from narration only by money: "150 dollars" style in narration, "$150" in captions.
+- New field `visuals` (ordered pictures with `from` fractions; `source` and `kind` = the first picture). Optional `badge` per visual item overrides the beat badge.
+- `kind` "broll" for AI shots: s01-s10 (new, in broll.json) and the reused br1, br2, br4.
+- Not used: c_bag, c_funded, m_title, br3.
+- Sections run 1 to 7 (7 = the closing card). Two notes in the whole film (b09, b13).
+- Captions differ from narration only by money ("150 dollars" spoken, "$150" shown). No one-word second line and no one-word chunk.
