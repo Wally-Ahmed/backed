@@ -1,0 +1,45 @@
+[00:00:00,000 --> 00:00:06,380]  Built members gave more than 1 million built points in about 5 weeks to 3 national non-profits.
+[00:00:06,380 --> 00:00:12,140]  People clearly want to give with their points, but nothing lets them give on their own block.
+[00:00:12,140 --> 00:00:17,640]  So, we built backed, crowd funding for your own neighborhood, paid in built points.
+[00:00:17,640 --> 00:00:21,700]  Members start campaigns, backed reviews them, and neighbors back them.
+[00:00:21,700 --> 00:00:25,000]  Everything here is labeled "demo data."
+[00:00:25,000 --> 00:00:29,040]  A member connects built, here through the labeled "demo sign-in."
+[00:00:29,040 --> 00:00:32,160]  A goal over 50,000 points is blocked.
+[00:00:32,160 --> 00:00:36,580]  A valid one shows pending review. Nothing is live yet.
+[00:00:36,580 --> 00:00:39,700]  Part of backed is people, not screens.
+[00:00:39,700 --> 00:00:42,840]  Software runs the campaign page and the match math.
+[00:00:42,840 --> 00:00:49,120]  By design, backed reviews every campaign before it goes live and pairs it with a local sponsor.
+[00:00:49,120 --> 00:00:51,100]  Here is the reviewer's screen.
+[00:00:51,100 --> 00:00:54,700]  Approve stays locked until all six checks are ticked.
+[00:00:54,700 --> 00:00:58,040]  We approve, and the campaign appears on Discover.
+[00:00:58,040 --> 00:00:59,960]  The sponsor match is simple.
+[00:00:59,960 --> 00:01:04,680]  Each new supporter unlocks a fixed dollar match from that sponsor, up to a cap.
+[00:01:04,680 --> 00:01:08,240]  So, the sponsor always knows its maximum.
+[00:01:08,240 --> 00:01:11,920]  Here is the pantry campaign, stocking up for the holidays.
+[00:01:11,920 --> 00:01:21,200]  34,300 of 50,000 points, 49 supporters, and $147 of a $150 match used.
+[00:01:21,200 --> 00:01:23,360]  We give 100 points.
+[00:01:23,360 --> 00:01:27,440]  That makes the 50th supporter, so the last $3 unlock.
+[00:01:27,440 --> 00:01:30,040]  150 of 150.
+[00:01:30,040 --> 00:01:32,200]  A second gift gets no match.
+[00:01:32,200 --> 00:01:35,960]  Giving is simulated, and no points leave any account.
+[00:01:35,960 --> 00:01:40,560]  A backer can also buy a $12 holiday grocery bag from the sponsor.
+[00:01:40,560 --> 00:01:43,880]  The campaign gets $2 more, once.
+[00:01:43,880 --> 00:01:46,680]  A funded campaign shows where the money went.
+[00:01:46,680 --> 00:01:49,080]  This proof is seeded demo data.
+[00:01:49,080 --> 00:01:53,520]  In the design, the organizer posts it for every backer.
+[00:01:53,520 --> 00:01:55,400]  Now picture it as a loop.
+[00:01:55,400 --> 00:02:00,080]  Every rent day, members back their block's campaigns in a couple of taps.
+[00:02:00,080 --> 00:02:03,240]  That part is our vision, not built.
+[00:02:03,240 --> 00:02:05,280]  Sponsors need the numbers to work.
+[00:02:05,280 --> 00:02:12,560]  With illustrative assumptions, a $250 sponsorship leaves $30 of profit, a 12% return, and break
+[00:02:12,560 --> 00:02:14,920]  even at 32 purchases.
+[00:02:14,920 --> 00:02:18,240]  Raise the match too far, and it turns red.
+[00:02:18,240 --> 00:02:23,040]  Sponsors get this calculator through backed partners on WAP at $29 a month.
+[00:02:23,040 --> 00:02:28,360]  This access check is live, a real non-member gets the upsell, and the owner account unlocks
+[00:02:28,360 --> 00:02:29,360]  it.
+[00:02:29,360 --> 00:02:32,320]  So, what is real?
+[00:02:32,320 --> 00:02:37,160]  Campaigns, sponsors, and points here are fictional or simulated, and no points move.
+[00:02:37,160 --> 00:02:42,800]  A real built sign-in and a test card staging purchase were verified once, not shown.
+[00:02:42,800 --> 00:02:46,240]  Settlement and payouts are proposed to confirm with built.
+[00:02:46,240 --> 00:02:47,240]  Public demo.
+[00:02:47,240 --> 00:02:50,600]  at backed-built.netlify.app.

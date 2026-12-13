@@ -168,7 +168,7 @@ Sections: 1 before state, 2 the handoff, 3 behind the glass, 4 the deliverable, 
   - real:
     - Bilt sign-in (Member MCP): verified once on localhost, not shown
     - Bilt staging checkout, test card: verified once, not shown
-    - Whop access check: live
+    - Whop access check: run live on localhost, shown
   - simulated:
     - Campaigns, sponsors, points: fictional or simulated
     - Giving: simulated, no points move

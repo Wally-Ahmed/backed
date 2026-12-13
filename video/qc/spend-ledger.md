@@ -2,9 +2,9 @@
 
 One row per paid API call. Costs are ESTIMATES (OpenAI ~$0.015 per audio minute plus $0.60/1M input tokens; ElevenLabs rough per-character estimate). Cache hits cost nothing.
 
-**Running total (estimated): $0.1893 over 82 rows (cache hits logged at $0)**
+**Running total (estimated): $0.1995 over 85 rows (cache hits logged at $0)**
 
-**ElevenLabs credits used: 670 (stop at 11000, hard budget 12,000)**
+**ElevenLabs credits used: 799 (stop at 11000, hard budget 12,000)**
 
 | time | provider | model | voice | beat | chars | est. USD | cache | note |
 |---|---|---|---|---|---|---|---|---|
@@ -90,3 +90,6 @@ One row per paid API call. Costs are ESTIMATES (OpenAI ~$0.015 per audio minute 
 | 2026-12-13 05:04:30 | openai | gpt-4o-mini-tts | ash | b12 | 219 | 0.0000 | hit |  |
 | 2026-12-13 05:04:30 | openai | gpt-4o-mini-tts | ash | b13 | 180 | 0.0000 | hit |  |
 | 2026-12-13 05:04:30 | openai | gpt-4o-mini-tts | ash | b14 | 311 | 0.0000 | hit |  |
+| 2026-12-13 05:07:10 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 196 | 0.0034 | miss | credits=43.0 (header) |
+| 2026-12-13 05:07:26 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 196 | 0.0034 | miss | credits=43.0 (header) |
+| 2026-12-13 05:07:38 | elevenlabs | eleven_v4 | sEvGe9OwdHzYMnAxOHZM | b01 | 196 | 0.0034 | miss | credits=43.0 (header) |
