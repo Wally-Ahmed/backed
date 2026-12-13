@@ -162,3 +162,14 @@ Rework legs:
 | D2 | Edit of the rework cut (CREATIVE) | medium | Opus (same leg D) | `edit/`, `out/` |
 
 Times: script 5:56; text fact-check 6:01; voice 6:10; inputs freeze 6:35; first rework cut 6:45; QC; final 7:10 (hard 7:15). Fallbacks: the rework with whatever shots are in hand; then `out/backed-demo-plain-0524.mp4` (passed QC 15/15 and the fact-check with no blockers).
+
+## Rework status (6:18 AM)
+
+- Script: 15 beats, story first. b01 reworked at 5:50 on the owner's 5:37 AM words ("swiping their bill card", "a family ... donating to their child's school", "a clothing drive"): shots s11, s12, s13 added.
+- Faces: allowed since 5:51 AM ("I'm OK with faces if it's not distorted and discernible as AI"); garbled or readable signs are still trimmed.
+- Voice: ElevenLabs, Mike Mills, eleven_v4, post tempo 0.93; 130.2 s of speech; holds added by the editor; film 2:37.
+- Shots: s01..s13 (Flow, 1080p) + br1, br2, br4. mp4 files are gitignored (81 MB); the manifest and ledger are committed.
+- Captures: c_start and c_review re-recorded at 6:05 to show Marisol's own campaign.
+- Motion: m_before, m_match, m_rentday, m_close re-made; m_glass cut.
+- Frozen files in out/: backed-demo-plain-0524.mp4 (first cut, fallback), backed-demo-story-cut2-0613.mp4 (story cut shown to the owner).
+- Rework legs: B2 script (Opus, medium, creative), V2 voice (Opus, medium), R2 Flow shots (Sonnet, medium, browser), C2 motion (Opus, hard, creative), A2 capture (Opus, medium), D2 edit (Opus, medium, creative), F2 QC and fact-check (Opus, medium).
