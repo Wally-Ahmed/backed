@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DONATE_AMOUNTS } from '../../shared/types';
 import type { BiltInfo, Campaign, DonateResponse, PublicMember } from '../../shared/types';
-import PageShell from '../components/PageShell';
+import PageShell, { LIVE_CONNECT_NOTE, LIVE_LEDGER_NOTE, LIVE_NO_FIELD_NOTE, liveMemberHasNoField, STUB_CONNECT_NOTE, useLiveSignIn } from '../components/PageShell';
 import ProgressBar from '../components/ProgressBar';
 import StampCard from '../components/StampCard';
 import Badge from '../components/Badge';
@@ -20,6 +20,9 @@ import {
   ordinal,
 } from '../lib/format';
 import './CampaignDetail.css';
+
+const CONNECTED_NOTICE = 'Connected. You can back campaigns with your points now.';
+const LIVE_CONNECTED_NOTICE = 'Signed in with Bilt. You can back campaigns in this demo now.';
 
 interface Loaded {
   campaign: Campaign;
@@ -114,7 +117,7 @@ function CampaignView({ id }: { id: string }) {
     handledReturn.current = true;
     const ret = takeReturnParams();
     if (ret.bilt === 'connected') {
-      setNotice({ tone: 'ok', text: 'Connected. You can back campaigns with your points now.' });
+      setNotice({ tone: 'ok', text: CONNECTED_NOTICE });
       void demo.refresh();
     } else if (ret.bilt === 'error') {
       setNotice({ tone: 'warn', text: `Sign-in did not finish${ret.reason ? ` (${ret.reason})` : ''}. Try connecting again.` });
@@ -190,7 +193,8 @@ function CampaignView({ id }: { id: string }) {
 
       {notice ? (
         <div className={`bk-notice bk-notice-${notice.tone}`} role="status">
-          <span>{notice.text}</span>
+          {/* A live member's points are real; this demo's ledger is not. Do not say "with your points". */}
+          <span>{notice.text === CONNECTED_NOTICE && data?.member?.mode === 'live' ? LIVE_CONNECTED_NOTICE : notice.text}</span>
           <button type="button" className="bk-notice-x" onClick={() => setNotice(null)} aria-label="Dismiss notice">
             ×
           </button>
@@ -328,6 +332,7 @@ function CampaignView({ id }: { id: string }) {
 /* ------------------------------------------------------------------ */
 
 function ConnectPrompt({ campaignId, purpose }: { campaignId: string; bilt: BiltInfo | null; purpose: string }) {
+  const liveSignIn = useLiveSignIn();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -349,8 +354,9 @@ function ConnectPrompt({ campaignId, purpose }: { campaignId: string; bilt: Bilt
       <Button block onClick={onConnect} disabled={pending}>
         {pending ? 'Opening sign-in…' : 'Connect your Bilt account'}
       </Button>
-      {/* Sign-in is the labeled demo stub in every mode (Addendum 1); bilt.mode describes the checkout only. */}
-      <p className="bk-fineprint">Demo stub sign-in, not connected to Bilt</p>
+      {/* Sign-in is the labeled demo stub unless the live Member MCP sign-in is on for this origin
+          (bilt.signIn === 'live'); bilt.mode describes the checkout only. */}
+      <p className="bk-fineprint">{liveSignIn ? LIVE_CONNECT_NOTE : STUB_CONNECT_NOTE}</p>
       {error ? (
         <p className="bk-inline-error" role="alert">
           {error}
@@ -408,6 +414,12 @@ function DonatePanel(props: {
           <p className="bk-member-line">
             {member.fieldLabel}: <strong>{member.fieldValue}</strong>
           </p>
+          {member.mode === 'live' ? (
+            <p className="bk-fineprint bk-live-note">
+              {liveMemberHasNoField(member) ? `${LIVE_NO_FIELD_NOTE} ` : null}
+              {LIVE_LEDGER_NOTE}
+            </p>
+          ) : null}
           <fieldset className="bk-amounts">
             <legend>Choose an amount</legend>
             {DONATE_AMOUNTS.map((a) => (

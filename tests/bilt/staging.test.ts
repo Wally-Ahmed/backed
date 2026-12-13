@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getBiltAdapter } from '../../netlify/functions/_lib/bilt/adapter';
+import { biltConfigDetails, getBiltAdapter } from '../../netlify/functions/_lib/bilt/adapter';
 import { setBiltTimeoutForTests } from '../../netlify/functions/_lib/bilt/http';
-import { mapSessionStatus } from '../../netlify/functions/_lib/bilt/staging';
+import { CHECKOUT_CUSTOMER_KEY, ensureCheckoutCustomerId, mapSessionStatus, orderIdFor, resetBiltTokenCacheForTests } from '../../netlify/functions/_lib/bilt/staging';
 import type { BiltRecordedOutcome } from '../../netlify/functions/_lib/bilt/webhook';
 import type { Checkout, Member } from '../../shared/types';
 import {
@@ -24,7 +24,8 @@ installIsolation();
 
 const MEMBER: Member = { id: 'demo-member', mode: 'stub', fieldLabel: 'Points balance (demo)', fieldValue: '12,400 pts', pointsBalance: 12400 };
 const CHECKOUT_ID = 'c0ffee00-0000-4000-8000-000000000001';
-const CUSTOMER = 'backed_0123456789abcdef0123456789abcdef';
+const ORDER_ID = `backed-${CHECKOUT_ID}`; // what we send as Bilt's `orderId`
+const CUSTOMER = 'backed_guest_0123456789abcdef0123456789abcdef';
 const APP_ORIGIN = 'http://localhost:5283';
 
 function createCtx(patch: Record<string, unknown> = {}) {
@@ -36,7 +37,7 @@ function createCtx(patch: Record<string, unknown> = {}) {
     amountCents: 1200,
     returnUrl: `${APP_ORIGIN}/campaign/christopher-street-pantry?checkout=${CHECKOUT_ID}`,
     member: MEMBER,
-    serverOnly: { integratorCustomerId: CUSTOMER },
+    serverOnly: { [CHECKOUT_CUSTOMER_KEY]: CUSTOMER },
     ...patch,
   };
 }
@@ -56,18 +57,28 @@ function stagingCheckout(patch: Partial<Checkout> = {}): Checkout {
   };
 }
 
+// The session as staging returned it on the first live run (Sun 12/13/2026,
+// about 1:40 AM ET), with made-up values: these keys and no others on a read of
+// an OPEN session; the create answer adds `launchCode` and `launchCodeExpiresAt`.
+// The session lasted 30 minutes and the launch code 5.
 function sessionBody(patch: Record<string, unknown> = {}) {
   return {
     data: {
       sessionId: TEST_SESSION_ID,
       mode: 'hosted',
       status: 'OPEN',
-      orderId: CHECKOUT_ID,
+      orderId: ORDER_ID,
       amounts: { subtotalCents: 1200, currency: 'USD' },
-      expiresAt: '2026-12-13T06:00:00Z',
+      expiresAt: '2026-12-13T05:30:00Z',
       ...patch,
     },
   };
+}
+
+// The token answer as staging returned it on that run (made-up values): a
+// Keycloak client-credentials response with a 900 second lifetime.
+function tokenBody(accessToken: string) {
+  return { access_token: accessToken, expires_in: 900, refresh_expires_in: 0, token_type: 'Bearer', 'not-before-policy': 0, scope: 'fake-scope-a fake-scope-b' };
 }
 
 /** Routes the three calls the staging adapter can make. */
@@ -81,7 +92,7 @@ function biltRoutes(opts: {
   const accessToken = opts.accessToken ?? fakeToken();
   const launchCode = opts.launchCode ?? fakeLaunchCode();
   const mock = mockBilt((call) => {
-    if (call.url === TOKEN_URL) return opts.token ? opts.token(call) : jsonRes({ access_token: accessToken, expires_in: 900 });
+    if (call.url === TOKEN_URL) return opts.token ? opts.token(call) : jsonRes(tokenBody(accessToken));
     if (call.url === SESSIONS_URL && call.init.method === 'POST') {
       return opts.create
         ? opts.create(call)
@@ -223,7 +234,7 @@ describe('staging: create checkout session', () => {
     const returnUrl = `${APP_ORIGIN}/campaign/christopher-street-pantry?checkout=${CHECKOUT_ID}`;
     expect(JSON.parse(create.body)).toEqual({
       integratorCustomerId: CUSTOMER,
-      orderId: CHECKOUT_ID,
+      orderId: ORDER_ID,
       lineItems: [
         {
           integratorSkuId: 'backed-bag-christopher-street-pantry',
@@ -299,8 +310,10 @@ describe('staging: create checkout session', () => {
   it('refuses to call Bilt without a valid customer id, amount or title', async () => {
     const bilt = biltRoutes({});
     const adapter = getBiltAdapter(stagingValues());
-    for (const serverOnly of [undefined, {}, { integratorCustomerId: '' }, { integratorCustomerId: 'has space' }, { integratorCustomerId: 'x'.repeat(65) }, { integratorCustomerId: 42 }]) {
-      await expect(adapter.createCheckout(createCtx({ serverOnly }))).rejects.toMatchObject({ code: 'BILT_RECONNECT_REQUIRED' });
+    // The id minted at sign-in (`integratorCustomerId`) is not what the checkout uses.
+    const unusable = [undefined, {}, { integratorCustomerId: CUSTOMER }, ...['', 'has space', 'x'.repeat(65), 42].map((v) => ({ [CHECKOUT_CUSTOMER_KEY]: v }))];
+    for (const serverOnly of unusable) {
+      await expect(adapter.createCheckout(createCtx({ serverOnly }))).rejects.toMatchObject({ code: 'BILT_INVALID_CHECKOUT' });
     }
     for (const amountCents of [0, -5, 12.5, Number.NaN]) {
       await expect(adapter.createCheckout(createCtx({ amountCents }))).rejects.toMatchObject({ code: 'BILT_INVALID_CHECKOUT' });
@@ -321,6 +334,137 @@ describe('staging: create checkout session', () => {
     await expect(adapter.createCheckout(createCtx())).rejects.toMatchObject({ code: 'BILT_SESSION_MISMATCH' });
     biltRoutes({ create: () => new Response('not json', { status: 200 }) });
     await expect(adapter.createCheckout(createCtx())).rejects.toMatchObject({ code: 'BILT_BAD_RESPONSE' });
+  });
+});
+
+describe('staging: the answers seen on the first live staging run', () => {
+  it('takes the 900 second lifetime from the token answer and sends the token as a Bearer header', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(9_000_000);
+    const bilt = biltRoutes({});
+    const adapter = getBiltAdapter(stagingValues());
+    await adapter.createCheckout(createCtx());
+    now.mockReturnValue(9_000_000 + 869_000); // inside 900 s minus the 30 s margin
+    await adapter.getCheckoutStatus({ checkout: stagingCheckout() });
+    expect(bilt.tokenCalls()).toHaveLength(1);
+    for (const call of bilt.apiCalls()) expect(call.headers.get('authorization')).toBe(`Bearer ${bilt.accessToken}`);
+  });
+
+  it('accepts the create answer (OPEN, our order id echoed, launch code) and reads the unpaid session as pending', async () => {
+    const launchCode = fakeLaunchCode();
+    biltRoutes({
+      // Exactly the keys staging sent: no checkout URL, no checkoutPaymentId.
+      create: () => jsonRes(sessionBody({ launchCode, launchCodeExpiresAt: '2026-12-13T05:05:00Z' })),
+      read: () => jsonRes(sessionBody()),
+    });
+    const adapter = getBiltAdapter(stagingValues());
+    const out = await adapter.createCheckout(createCtx());
+    expect(out).toEqual({
+      presentation: { kind: 'redirect', url: `${CHECKOUT_HOST}/checkout/${TEST_SESSION_ID}#launchCode=${launchCode}` },
+      providerRef: TEST_SESSION_ID,
+    });
+    expect(await adapter.getCheckoutStatus({ checkout: stagingCheckout() })).toBe('pending');
+  });
+
+  it('reports the token failure staging gave for a wrong client id (401 invalid_client) as a local code', async () => {
+    biltRoutes({ token: () => jsonRes({ error: 'invalid_client', error_description: 'FAKE description' }, 401) });
+    await expect(getBiltAdapter(stagingValues()).createCheckout(createCtx())).rejects.toMatchObject({ code: 'BILT_TOKEN_REQUEST_FAILED', httpStatus: 401 });
+  });
+});
+
+describe('staging: ids on credentials shared by every team', () => {
+  it('prefixes the order id and the idempotency key with our own name', async () => {
+    expect(orderIdFor(CHECKOUT_ID)).toBe(`backed-${CHECKOUT_ID}`);
+    expect(orderIdFor(CHECKOUT_ID)).toMatch(/^[A-Za-z0-9_.:~-]{1,255}$/);
+    const bilt = biltRoutes({});
+    await getBiltAdapter(stagingValues()).createCheckout(createCtx());
+    const create = bilt.apiCalls()[0];
+    expect(JSON.parse(create.body).orderId).toBe(`backed-${CHECKOUT_ID}`);
+    expect(create.headers.get('idempotency-key')).toBe(`backed-checkout-${CHECKOUT_ID}`);
+  });
+
+  it('refuses a create answer that echoes the bare checkout id instead of our order id', async () => {
+    biltRoutes({ create: () => jsonRes(sessionBody({ orderId: CHECKOUT_ID, launchCode: fakeLaunchCode() })) });
+    await expect(getBiltAdapter(stagingValues()).createCheckout(createCtx())).rejects.toMatchObject({ code: 'BILT_SESSION_MISMATCH' });
+  });
+});
+
+describe('staging: guest customer id', () => {
+  it('mints backed_guest_<32 hex> once, keeps every other server-only key, and reuses it', () => {
+    const first = ensureCheckoutCustomerId({ integratorCustomerId: 'from-sign-in', other: { kept: true } }, {});
+    expect(first.minted).toBe(true);
+    const id = first.serverOnly?.[CHECKOUT_CUSTOMER_KEY] as string;
+    expect(id).toMatch(/^backed_guest_[0-9a-f]{32}$/);
+    expect(id).toMatch(/^[A-Za-z0-9_.:~-]{1,64}$/); // integratorCustomerId (checkout-sdk.yml:2716-2720)
+    expect(first.serverOnly).toEqual({ integratorCustomerId: 'from-sign-in', other: { kept: true }, [CHECKOUT_CUSTOMER_KEY]: id });
+
+    const again = ensureCheckoutCustomerId(first.serverOnly, {});
+    expect(again).toEqual({ serverOnly: first.serverOnly, minted: false });
+
+    const fresh = ensureCheckoutCustomerId(undefined, {});
+    expect(fresh.minted).toBe(true);
+    expect(fresh.serverOnly?.[CHECKOUT_CUSTOMER_KEY]).not.toBe(id);
+    // A stored value that does not fit the spec pattern is replaced.
+    expect(ensureCheckoutCustomerId({ [CHECKOUT_CUSTOMER_KEY]: 'has space' }, {}).minted).toBe(true);
+  });
+
+  it('mints nothing when BILT_INTEGRATOR_CUSTOMER_ID is set, and sends that value instead', async () => {
+    const env = stagingValues({ BILT_INTEGRATOR_CUSTOMER_ID: '  known_customer_fake_123  ' });
+    expect(ensureCheckoutCustomerId(undefined, env)).toEqual({ serverOnly: undefined, minted: false });
+    const bilt = biltRoutes({});
+    const adapter = getBiltAdapter(env);
+    expect(adapter.mode).toBe('staging');
+    await adapter.createCheckout(createCtx());
+    await adapter.createCheckout(createCtx({ serverOnly: undefined }));
+    for (const call of bilt.apiCalls()) expect(JSON.parse(call.body).integratorCustomerId).toBe('known_customer_fake_123');
+  });
+
+  it('treats a set but unusable BILT_INTEGRATOR_CUSTOMER_ID as a configuration problem, never a silent guest id', async () => {
+    const bilt = biltRoutes({});
+    for (const bad of ['has space', 'x'.repeat(65), 'semi;colon']) {
+      const env = stagingValues({ BILT_INTEGRATOR_CUSTOMER_ID: bad });
+      expect(biltConfigDetails(env)).toEqual([{ name: 'BILT_INTEGRATOR_CUSTOMER_ID', problem: 'invalid_customer_id' }]);
+      expect(JSON.stringify(biltConfigDetails(env))).not.toContain(bad);
+      expect(getBiltAdapter(env).mode).toBe('stub');
+    }
+    expect(bilt.calls).toHaveLength(0);
+  });
+});
+
+describe('staging: the three public staging URLs are the default', () => {
+  // Written out on purpose, not taken from the harness: these are the defaults under test
+  // (docs/bilt/SPEC-NOTES.md section A).
+  const SPEC_TOKEN_URL = 'https://staging.biltrewards.com/realms/enterprise-partner/protocol/openid-connect/token';
+  const SPEC_API_BASE = 'https://staging.partnerapi.biltrewards.com';
+  const SPEC_CHECKOUT_HOST = 'https://staging.biltrewards.com';
+
+  it('needs only BILT_MODE, BILT_CLIENT_ID and BILT_CLIENT_SECRET, and calls exactly the spec hosts', async () => {
+    const { BILT_MODE, BILT_CLIENT_ID, BILT_CLIENT_SECRET } = stagingValues();
+    for (const blank of [undefined, '', '   ']) {
+      const env = { BILT_MODE, BILT_CLIENT_ID, BILT_CLIENT_SECRET, BILT_TOKEN_URL: blank, BILT_API_BASE_URL: blank, BILT_CHECKOUT_HOST: blank };
+      expect(biltConfigDetails(env)).toEqual([]);
+      const bilt = biltRoutes({});
+      const adapter = getBiltAdapter(env);
+      expect(adapter.mode).toBe('staging');
+      const out = await adapter.createCheckout(createCtx());
+      await adapter.getCheckoutStatus({ checkout: stagingCheckout() });
+      expect(bilt.tokenCalls().map((c) => c.url)).toEqual([SPEC_TOKEN_URL]);
+      expect(bilt.apiCalls().map((c) => c.url)).toEqual([
+        `${SPEC_API_BASE}/partner/checkout/v1/checkout-sessions`,
+        `${SPEC_API_BASE}/partner/checkout/v1/checkout-sessions/${TEST_SESSION_ID}`,
+      ]);
+      expect((out.presentation as { url: string }).url.startsWith(`${SPEC_CHECKOUT_HOST}/checkout/${TEST_SESSION_ID}#launchCode=`)).toBe(true);
+      resetBiltTokenCacheForTests();
+    }
+  });
+
+  it('still applies the staging-host allowlist to a URL that is set', () => {
+    const { BILT_MODE, BILT_CLIENT_ID, BILT_CLIENT_SECRET } = stagingValues();
+    const base = { BILT_MODE, BILT_CLIENT_ID, BILT_CLIENT_SECRET };
+    expect(getBiltAdapter({ ...base, BILT_API_BASE_URL: 'https://partnerapi.biltrewards.com' }).mode).toBe('stub');
+    expect(biltConfigDetails({ ...base, BILT_API_BASE_URL: 'https://partnerapi.biltrewards.com' })).toEqual([{ name: 'BILT_API_BASE_URL', problem: 'production_host' }]);
+    expect(biltConfigDetails({ ...base, BILT_CHECKOUT_HOST: 'https://example.com' })).toEqual([{ name: 'BILT_CHECKOUT_HOST', problem: 'not_staging_host' }]);
+    expect(biltConfigDetails({ ...base, BILT_TOKEN_URL: 'http://staging.biltrewards.com/token' })).toEqual([{ name: 'BILT_TOKEN_URL', problem: 'not_https_url' }]);
+    expect(getBiltAdapter({ ...base, BILT_CHECKOUT_HOST: 'https://staging.biltrewards.com/' }).mode).toBe('staging');
   });
 });
 
@@ -452,6 +596,9 @@ describe('staging: checkout status', () => {
     const adapter = getBiltAdapter(stagingValues());
     biltRoutes({ read: () => jsonRes(sessionBody({ status: 'COMPLETED', checkoutPaymentId: TEST_PAYMENT_ID, orderId: 'another-order' })) });
     await expect(adapter.getCheckoutStatus({ checkout: stagingCheckout() })).rejects.toMatchObject({ code: 'BILT_SESSION_MISMATCH' });
+    // Another team's order that happens to reuse our checkout id without our prefix.
+    biltRoutes({ read: () => jsonRes(sessionBody({ status: 'COMPLETED', checkoutPaymentId: TEST_PAYMENT_ID, orderId: CHECKOUT_ID })) });
+    await expect(adapter.getCheckoutStatus({ checkout: stagingCheckout() })).rejects.toMatchObject({ code: 'BILT_SESSION_MISMATCH' });
     biltRoutes({ read: () => jsonRes(sessionBody({ status: 'COMPLETED', checkoutPaymentId: TEST_PAYMENT_ID, amounts: { subtotalCents: 1, currency: 'USD' } })) });
     await expect(adapter.getCheckoutStatus({ checkout: stagingCheckout() })).rejects.toMatchObject({ code: 'BILT_SESSION_MISMATCH' });
     biltRoutes({ read: () => jsonRes(sessionBody({ status: 'COMPLETED', checkoutPaymentId: TEST_PAYMENT_ID, amounts: undefined })) });
@@ -481,7 +628,7 @@ describe('staging: checkout status', () => {
     checkoutPaymentIdPresent: true,
     receivedAt: '2026-12-13T05:01:00.000Z',
     eventType: 'checkout.session.completed',
-    orderId: CHECKOUT_ID,
+    orderId: ORDER_ID,
     ...patch,
   });
 
@@ -503,8 +650,10 @@ describe('staging: checkout status', () => {
     expect(await adapter.getCheckoutStatus({ checkout: stagingCheckout(), recordedOutcome: recorded({ checkoutPaymentIdPresent: false }) })).toBe('pending');
     // A record for another order is ignored.
     expect(await adapter.getCheckoutStatus({ checkout: stagingCheckout(), recordedOutcome: recorded({ orderId: 'another-order' }) })).toBe('pending');
+    // The bare checkout id is not our order id: the order id carries our prefix.
+    expect(await adapter.getCheckoutStatus({ checkout: stagingCheckout(), recordedOutcome: recorded({ orderId: CHECKOUT_ID }) })).toBe('pending');
     expect(await adapter.getCheckoutStatus({ checkout: stagingCheckout(), recordedOutcome: recorded({ orderId: undefined }) })).toBe('pending');
     expect(await adapter.getCheckoutStatus({ checkout: stagingCheckout(), recordedOutcome: null })).toBe('pending');
-    expect(bilt.apiCalls()).toHaveLength(4);
+    expect(bilt.apiCalls()).toHaveLength(5);
   });
 });

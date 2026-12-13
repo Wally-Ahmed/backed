@@ -1,9 +1,57 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import type { BiltInfo, PublicMember } from '../../shared/types';
 import Badge from './Badge';
-import { resetDemo } from '../lib/api';
+import { getBiltMember, resetDemo } from '../lib/api';
 import { useDemo } from '../lib/demo-context';
+
+// ---- Sign-in wording shared by the header and the connect prompts ----
+
+export const STUB_CONNECT_NOTE = 'Demo stub sign-in, not connected to Bilt';
+export const LIVE_CONNECT_NOTE = 'You will sign in on bilt.com and approve access. Backed reads one field and keeps no token.';
+export const LIVE_LEDGER_NOTE = 'Signed in with your real Bilt account. This demo’s ledger is simulated: no points leave your Bilt account.';
+export const LIVE_NO_FIELD_NOTE = 'Signed in with Bilt. The Member MCP returned no profile field.';
+
+/** A live member whose sign-in worked but gave no field to show. */
+export function liveMemberHasNoField(member: PublicMember | null): boolean {
+  return member?.mode === 'live' && member.fieldLabel === 'Bilt account';
+}
+
+// Which sign-in this page's origin gets. `bilt-member` answers for the origin
+// of the request; the `bilt` in the campaigns responses does not know it. The
+// answer cannot change while the page is open, so it is asked for once.
+let biltForOrigin: Promise<BiltInfo | null> | null = null;
+
+function loadBiltForOrigin(): Promise<BiltInfo | null> {
+  biltForOrigin ??= getBiltMember()
+    .then((res) => res.bilt ?? null)
+    .catch(() => {
+      biltForOrigin = null; // ask again next time
+      return null;
+    });
+  return biltForOrigin;
+}
+
+/** The Bilt label for this page's origin, once known; null before that or when it could not be read. */
+export function useBiltForOrigin(): BiltInfo | null {
+  const [info, setInfo] = useState<BiltInfo | null>(null);
+  useEffect(() => {
+    let current = true;
+    void loadBiltForOrigin().then((value) => {
+      if (current) setInfo(value);
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
+  return info;
+}
+
+/** True when "Connect" on this page goes to Bilt's real sign-in (`bilt.signIn === 'live'`). */
+export function useLiveSignIn(): boolean {
+  return useBiltForOrigin()?.signIn === 'live';
+}
 
 export interface PageShellProps {
   /** Extra badges shown in the header, after "Demo data" and the Bilt label. */
@@ -19,13 +67,17 @@ const NAV: { to: string; label: string; demo?: boolean }[] = [
 ];
 
 export default function PageShell({ badges, children }: PageShellProps) {
-  const { bilt, member, refresh } = useDemo();
+  const demo = useDemo();
+  const { member, refresh } = demo;
+  // Where the live sign-in is on, the label that names it replaces the plain one.
+  const originBilt = useBiltForOrigin();
+  const bilt = originBilt?.signIn === 'live' ? originBilt : demo.bilt;
   const navigate = useNavigate();
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
 
   async function onReset() {
-    if (!window.confirm('Reset the demo? This restores the seeded campaigns and signs out the demo member on this device.')) return;
+    if (!window.confirm('Reset the demo? This restores the seeded campaigns and signs out the member on this device.')) return;
     setResetting(true);
     setResetError(null);
     try {
@@ -75,7 +127,10 @@ export default function PageShell({ badges, children }: PageShellProps) {
               {badges}
             </div>
             {member ? (
-              <div className="bk-member-chip" title={`${member.fieldLabel}: ${member.fieldValue}`}>
+              <div
+                className="bk-member-chip"
+                title={liveMemberHasNoField(member) ? LIVE_NO_FIELD_NOTE : `${member.fieldLabel}: ${member.fieldValue}`}
+              >
                 <span className="bk-member-dot" aria-hidden="true" />
                 <span className="bk-member-name">{member.mode === 'stub' ? 'Demo member' : 'Bilt member'}</span>
                 <span className="bk-member-field">

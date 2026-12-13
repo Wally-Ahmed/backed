@@ -2,15 +2,18 @@
 // (docs/bilt/specs/checkout-sdk.yml; every path, header and field below cites
 // its line). What the spec does not define is not implemented.
 //
-// NOT exercised against real Bilt (no credentials yet): everything here is
-// ASSUMED until the first staging run. See README.md in this folder.
+// Run against real Bilt staging once (Sunday 12/13/2026, about 1:40 AM ET):
+// the token, the session create and the session read behaved as written here.
+// The hosted page and everything after it (payment, return, COMPLETED) is
+// still ASSUMED: that page answered with a password wall. See README.md in
+// this folder for what was verified.
 //
 // Secrets (client id, client secret, access token, launch code) are read at
 // call time, kept in memory only, never logged and never put in an error.
 import { randomBytes } from 'node:crypto';
 import type { Checkout } from '../../../../shared/types';
 import type { BiltAdapter } from './adapter';
-import { biltConfigDetails, isSet, type BiltEnv } from './config';
+import { biltConfigDetails, configuredCustomerId, isCustomerId, isSet, stagingUrl, type BiltEnv } from './config';
 import { BiltError, LOCAL_CODES } from './errors';
 import { biltRequest, errorFromEnvelope, isRecord, type BiltHttpResult } from './http';
 import { stubBeginSignIn, stubCompleteSignIn } from './stub';
@@ -21,7 +24,7 @@ export const STAGING_LABEL = 'Bilt Checkout staging, no real charge. Sign-in is 
 
 // POST creates a session, GET /{sessionId} reads one (checkout-sdk.yml:618-622, :872-876).
 const SESSIONS_PATH = '/partner/checkout/v1/checkout-sessions';
-// integratorCustomerId and orderId pattern (checkout-sdk.yml:2716-2720, :2726-2730).
+// orderId pattern (checkout-sdk.yml:2726-2730).
 const ID_CHARS_RE = /^[A-Za-z0-9_.:~-]+$/;
 // RedirectUrl pattern, verbatim (checkout-sdk.yml:2803).
 const REDIRECT_URL_RE = /^(https:\/\/[^\s/?#:@]+|http:\/\/localhost)(:[0-9]{1,5})?([/?#]\S*)?$/;
@@ -29,10 +32,10 @@ const REDIRECT_URL_RE = /^(https:\/\/[^\s/?#:@]+|http:\/\/localhost)(:[0-9]{1,5}
 const LAUNCH_CODE_RE = /^lc_[A-Za-z0-9_-]{43}$/;
 
 // The spec documents only `access_token` in the token response (:357) and a
-// lifetime of "15 minutes [CHECK: confirm realm client setting]" (:163), i.e.
-// unconfirmed. So: use the response's `expires_in` when it is there (the
-// standard OAuth field; ASSUMED, the spec does not show it), otherwise assume a
-// short 5 minutes. Either way a 401 from the API re-mints once (:360-361).
+// lifetime of "15 minutes [CHECK: confirm realm client setting]" (:163). The
+// first staging run returned `expires_in: 900`, so that field is used when it
+// is there; otherwise a short 5 minutes is assumed. Either way a 401 from the
+// API re-mints once (:360-361).
 const FALLBACK_TOKEN_LIFETIME_S = 300;
 const TOKEN_REFRESH_SKEW_S = 30; // "refresh it shortly before expiry" (:165)
 
@@ -51,10 +54,11 @@ function readConfig(env: BiltEnv): StagingConfig {
     throw new BiltError(LOCAL_CODES.notConfigured, `Bilt staging is not configured (${names}).`);
   }
   const get = (name: string) => (env[name] as string).trim();
+  // The three URLs: the variable when set, else the spec's public staging URL.
   return {
-    tokenUrl: get('BILT_TOKEN_URL'),
-    apiBase: get('BILT_API_BASE_URL').replace(/\/+$/, ''),
-    checkoutHost: get('BILT_CHECKOUT_HOST').replace(/\/+$/, ''),
+    tokenUrl: stagingUrl(env, 'BILT_TOKEN_URL'),
+    apiBase: stagingUrl(env, 'BILT_API_BASE_URL').replace(/\/+$/, ''),
+    checkoutHost: stagingUrl(env, 'BILT_CHECKOUT_HOST').replace(/\/+$/, ''),
     clientId: get('BILT_CLIENT_ID'),
     clientSecret: get('BILT_CLIENT_SECRET'),
   };
@@ -168,18 +172,49 @@ export function mapSessionStatus(status: unknown, checkoutPaymentIdPresent: bool
 function statusFromRecorded(checkout: Checkout, recorded: BiltRecordedOutcome | null | undefined): Checkout['status'] | null {
   if (!recorded) return null;
   // `data.orderId` is our own order id echoed back (checkout-sdk.yml:3485-3488).
-  if (recorded.orderId !== checkout.id) return null;
+  if (recorded.orderId !== orderIdFor(checkout.id)) return null;
   const status = mapSessionStatus(recorded.status, recorded.checkoutPaymentIdPresent === true);
   return status === 'pending' ? null : status;
 }
 
 // ---- adapter ----------------------------------------------------------------
 
-function customerIdFrom(serverOnly: Record<string, unknown> | undefined): string {
-  const value = serverOnly?.integratorCustomerId;
+/**
+ * The `orderId` we send for a checkout (checkout-sdk.yml:2726-2734; 1-255 of
+ * [A-Za-z0-9_.:~-]). The staging credentials are shared by every hackathon
+ * team, so our ids carry our own prefix; Bilt "only stores and echoes it".
+ */
+export function orderIdFor(checkoutId: string): string {
+  return `backed-${checkoutId}`;
+}
+
+/** Where the demo session's guest customer id lives under `state.auth.serverOnly`. */
+export const CHECKOUT_CUSTOMER_KEY = 'checkoutCustomerId';
+
+/**
+ * Guest checkout does not depend on sign-in: the first staging checkout of a
+ * demo session mints one opaque customer id, `backed_guest_<32 random hex>`
+ * (fits `integratorCustomerId`, checkout-sdk.yml:2716-2724; derived from
+ * nothing personal), and later checkouts reuse it. Returns `serverOnly` with
+ * the id in place, every other key kept. Nothing is minted when
+ * BILT_INTEGRATOR_CUSTOMER_ID is set: that value is sent instead.
+ */
+export function ensureCheckoutCustomerId(
+  serverOnly: Record<string, unknown> | undefined,
+  env: BiltEnv = process.env,
+): { serverOnly: Record<string, unknown> | undefined; minted: boolean } {
+  if (configuredCustomerId(env) !== null || isCustomerId(serverOnly?.[CHECKOUT_CUSTOMER_KEY])) return { serverOnly, minted: false };
+  return { serverOnly: { ...serverOnly, [CHECKOUT_CUSTOMER_KEY]: `backed_guest_${randomBytes(16).toString('hex')}` }, minted: true };
+}
+
+function customerIdFor(env: BiltEnv, serverOnly: Record<string, unknown> | undefined): string {
+  // A customer id Bilt already knows, when one is configured (validated by readConfig).
+  const configured = configuredCustomerId(env);
+  if (configured !== null) return configured;
+  const value = serverOnly?.[CHECKOUT_CUSTOMER_KEY];
   // 1-64 characters of [A-Za-z0-9_.:~-] (checkout-sdk.yml:2716-2720).
-  if (typeof value === 'string' && value.length >= 1 && value.length <= 64 && ID_CHARS_RE.test(value)) return value;
-  throw new BiltError(LOCAL_CODES.reconnectRequired, 'Disconnect and connect again before starting a Bilt staging checkout.');
+  if (isCustomerId(value)) return value;
+  throw new BiltError(LOCAL_CODES.invalidCheckout, 'The checkout has no usable customer id.');
 }
 
 /**
@@ -219,8 +254,8 @@ export function createStagingAdapter(env: BiltEnv = process.env): BiltAdapter {
 
     async createCheckout(ctx) {
       const cfg = readConfig(env);
-      const integratorCustomerId = customerIdFrom(ctx.serverOnly);
-      const orderId = ctx.checkoutId; // 1-255 of [A-Za-z0-9_.:~-] (checkout-sdk.yml:2726-2730)
+      const integratorCustomerId = customerIdFor(env, ctx.serverOnly);
+      const orderId = orderIdFor(ctx.checkoutId); // 1-255 of [A-Za-z0-9_.:~-] (checkout-sdk.yml:2726-2730)
       if (orderId.length < 1 || orderId.length > 255 || !ID_CHARS_RE.test(orderId)) {
         throw new BiltError(LOCAL_CODES.invalidCheckout, 'The checkout id is not usable as a Bilt order id.');
       }
@@ -263,6 +298,7 @@ export function createStagingAdapter(env: BiltEnv = process.env): BiltAdapter {
           Authorization: `Bearer ${token}`, // checkout-sdk.yml:144-145, :370
           // Required, any string up to 255 characters (checkout-sdk.yml:2104-2117, :371).
           // Derived from our checkout id, so a retry replays the same session (:176-181).
+          // Prefixed like the order id: the key namespace is shared with other teams.
           'Idempotency-Key': `backed-checkout-${ctx.checkoutId}`,
           'Content-Type': 'application/json', // checkout-sdk.yml:372
         },
@@ -315,7 +351,7 @@ export function createStagingAdapter(env: BiltEnv = process.env): BiltAdapter {
       const data = isRecord(res.body) && isRecord(res.body.data) ? res.body.data : null;
       if (!data) throw new BiltError(LOCAL_CODES.badResponse, 'Bilt returned no session.', { httpStatus: res.status });
       // `orderId` is "Your `orderId` sent at create, echoed unchanged" (:3061-3064).
-      if (data.orderId !== checkout.id) {
+      if (data.orderId !== orderIdFor(checkout.id)) {
         throw new BiltError(LOCAL_CODES.sessionMismatch, 'Bilt returned a session for a different order.', { httpStatus: res.status });
       }
       const paymentIdPresent = typeof data.checkoutPaymentId === 'string' && data.checkoutPaymentId.length > 0; // :3071-3078

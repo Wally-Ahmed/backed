@@ -2,6 +2,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin, ViteDevServer } from 'vite';
 
 const PREFIX = '/.netlify/functions/';
+// The one route outside PREFIX: the redirect URI of the Bilt Member MCP
+// sign-in (`<origin>/callback`), served by the same function as
+// `/.netlify/functions/bilt-oauth-callback` (netlify.toml has the same rule).
+const CALLBACK_ROUTE = '/callback';
+const CALLBACK_FUNCTION = 'bilt-oauth-callback';
 
 function jsonResponse(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status;
@@ -52,8 +57,9 @@ export function netlifyFunctionsShim(): Plugin {
     configureServer(server: ViteDevServer) {
       server.middlewares.use(async (req, res, next) => {
         const rawUrl = req.url ?? '';
-        if (!rawUrl.startsWith(PREFIX)) return next();
-        const name = rawUrl.slice(PREFIX.length).split('?')[0].split('/')[0];
+        const isCallbackRoute = rawUrl.split('?')[0] === CALLBACK_ROUTE;
+        if (!rawUrl.startsWith(PREFIX) && !isCallbackRoute) return next();
+        const name = isCallbackRoute ? CALLBACK_FUNCTION : rawUrl.slice(PREFIX.length).split('?')[0].split('/')[0];
         if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(name) || name.startsWith('_')) {
           return jsonResponse(res, 404, { error: { code: 'NOT_FOUND', message: `No function named "${name}"` } });
         }

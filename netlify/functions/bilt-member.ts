@@ -15,7 +15,9 @@ export default async function handler(req: Request): Promise<Response> {
       const next = disconnect ? { ...state, member: null, auth: {} } : state;
       return { state: next, result: toPublicMember(next.member) };
     });
-    const body: BiltMemberResponse = { member, bilt: biltInfo() };
+    // The label follows this request's origin: it names the live Member MCP
+    // sign-in only where that sign-in would actually be used.
+    const body: BiltMemberResponse = { member, bilt: biltInfo(process.env, new URL(req.url).origin) };
     return json(body);
   } catch (err) {
     return failure(err);

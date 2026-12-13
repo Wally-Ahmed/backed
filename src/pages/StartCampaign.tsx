@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import PageShell from '../components/PageShell';
+import PageShell, { LIVE_CONNECT_NOTE, LIVE_LEDGER_NOTE, LIVE_NO_FIELD_NOTE, liveMemberHasNoField, STUB_CONNECT_NOTE, useLiveSignIn } from '../components/PageShell';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Badge from '../components/Badge';
@@ -36,6 +36,9 @@ const EMPTY: FormState = {
 
 type FieldName = keyof FormState;
 
+const CONNECTED_NOTICE = 'Connected as Demo member. You can start a campaign now.';
+const LIVE_CONNECTED_NOTICE = 'Signed in with Bilt. You can start a campaign now.';
+
 function memberName(m: PublicMember): string {
   return m.mode === 'stub' ? 'Demo member' : 'Connected Bilt member';
 }
@@ -63,6 +66,7 @@ function localErrors(f: FormState): Partial<Record<FieldName, string>> {
 }
 
 function ConnectPrompt() {
+  const liveSignIn = useLiveSignIn();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -92,7 +96,7 @@ function ConnectPrompt() {
           {busy ? 'Connecting…' : 'Connect your Bilt account'}
         </Button>
       </div>
-      <p className="bk-l4-muted">Demo stub sign-in, not connected to Bilt</p>
+      <p className="bk-l4-muted">{liveSignIn ? LIVE_CONNECT_NOTE : STUB_CONNECT_NOTE}</p>
     </Card>
   );
 }
@@ -170,7 +174,7 @@ export default function StartCampaign() {
     params.delete('reason');
     const qs = params.toString();
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
-    if (bilt === 'connected') setNotice({ ok: true, text: 'Connected as Demo member. You can start a campaign now.' });
+    if (bilt === 'connected') setNotice({ ok: true, text: CONNECTED_NOTICE });
     else setNotice({ ok: false, text: `Sign-in did not finish${reason ? ` (${reason})` : ''}. Try connecting again.` });
     void refresh();
   }, [refresh]);
@@ -277,8 +281,14 @@ export default function StartCampaign() {
         <div className="bk-start-organizer">
           <span className="bk-l4-muted">Organizer</span>
           <strong>{memberName(member)}</strong>
-          {member.mode === 'stub' ? <Badge tone="gold">Demo stub sign-in, not connected to Bilt</Badge> : null}
+          {member.mode === 'stub' ? <Badge tone="gold">{STUB_CONNECT_NOTE}</Badge> : null}
         </div>
+        {member.mode === 'live' ? (
+          <p className="bk-l4-muted">
+            {liveMemberHasNoField(member) ? `${LIVE_NO_FIELD_NOTE} ` : null}
+            {LIVE_LEDGER_NOTE}
+          </p>
+        ) : null}
 
         {topError ? (
           <div className="bk-l4-alert" role="alert">
@@ -383,7 +393,7 @@ export default function StartCampaign() {
         </div>
         {notice ? (
           <div className={`bk-start-notice ${notice.ok ? 'bk-start-notice-ok' : 'bk-l4-alert'}`} role="status">
-            <p>{notice.text}</p>
+            <p>{notice.text === CONNECTED_NOTICE && member?.mode === 'live' ? LIVE_CONNECTED_NOTICE : notice.text}</p>
             <button type="button" className="bk-start-notice-x" onClick={() => setNotice(null)} aria-label="Dismiss notice">
               ×
             </button>

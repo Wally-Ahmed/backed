@@ -16,7 +16,7 @@ export interface Campaign {
 export interface Donation { id: string; campaignId: string; memberId: string; points: number; newSupporter: boolean; matchCents: number; idempotencyKey: string; createdAt: string; }
 export interface SponsorContribution { id: string; campaignId: string; kind: 'match' | 'purchase'; amountCents: number; donationId?: string; checkoutId?: string; createdAt: string; }
 export interface Checkout { id: string; campaignId: string; memberId: string; amountCents: number; status: 'pending' | 'paid' | 'failed' | 'cancelled'; credited: boolean; mode: BiltMode; createdAt: string; providerRef?: string; stubOutcome?: 'paid' | 'cancelled'; }
-export interface Member { id: string; mode: BiltMode; fieldLabel: string; fieldValue: string; pointsBalance?: number; }
+export interface Member { id: string; mode: MemberMode; fieldLabel: string; fieldValue: string; pointsBalance?: number; }
 export interface DemoState {
   version: 1; seededAt: string;
   campaigns: Campaign[]; donations: Donation[]; sponsorContributions: SponsorContribution[]; checkouts: Checkout[];
@@ -31,9 +31,17 @@ export interface ApiError { error: { code: string; message: string; fields?: Rec
 
 // ---- Additions by L0 (beyond the fixed block above) ----
 
-export interface PublicMember { id: string; mode: BiltMode; fieldLabel: string; fieldValue: string; pointsBalance?: number }
+/**
+ * How the member signed in. 'stub' = the labeled demo sign-in. 'live' = the
+ * real Bilt Member MCP sign-in (local only, see netlify/functions/_lib/bilt/mcp/).
+ * `BiltMode` itself is not widened: it still describes the checkout.
+ */
+export type MemberMode = BiltMode | 'live';
 
-export interface BiltInfo { mode: BiltMode; label: string }
+export interface PublicMember { id: string; mode: MemberMode; fieldLabel: string; fieldValue: string; pointsBalance?: number }
+
+/** `signIn` is present only when it is 'live' (the Member MCP sign-in is on for this request's origin). */
+export interface BiltInfo { mode: BiltMode; label: string; signIn?: 'stub' | 'live' }
 
 /** Header name carrying the demo session id on every API call. */
 export const DEMO_SESSION_HEADER = 'x-backed-demo-session';

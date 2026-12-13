@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "env:set": "node scripts/set-env.mjs",
-    "env:check": "node scripts/check-env.mjs"
+    "env:check": "node scripts/check-env.mjs",
+    "dev:bilt": "PORT=45454 BILT_MEMBER_SIGNIN=mcp vite"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.13",

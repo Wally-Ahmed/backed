@@ -1,11 +1,14 @@
 // POST bilt-checkout-create { campaignId } -> { checkoutId, mode, presentation }
 // Starts the sponsor "bag" purchase through the Bilt adapter. The price comes
 // from the campaign's offer on the server, never from the browser. The
-// checkout is registered only after the adapter call succeeded.
+// checkout is registered only after the adapter call succeeded: a refused
+// call leaves nothing behind, and the next attempt gets a fresh checkout id
+// (so a fresh Bilt order id and Idempotency-Key).
 import { randomUUID } from 'node:crypto';
 import type { Checkout, CheckoutCreateResponse } from '../../shared/types';
 import { getBiltAdapter } from './_lib/bilt/adapter';
 import { failure, methodNotAllowed, readObject, requireString } from './_lib/bilt/fn';
+import { ensureCheckoutCustomerId } from './_lib/bilt/staging';
 import { DomainError, registerCheckout } from './_lib/core/index';
 import { json, sessionIdFrom } from './_lib/http';
 import { withState } from './_lib/store/index';
@@ -30,9 +33,17 @@ export default async function handler(req: Request): Promise<Response> {
       }
       const offer = campaign.sponsor?.purchaseOffer;
       if (!offer) throw new DomainError('NO_PURCHASE_OFFER', 'This campaign has no sponsor purchase offer.', 409);
+      // Staging (Bilt guest checkout): the session's own opaque customer id is
+      // made here, on the first checkout, inside the session lock, and reused
+      // after. It does not come from sign-in. Other server-only keys are kept.
+      let next = state;
+      if (adapter.mode === 'staging') {
+        const ensured = ensureCheckoutCustomerId(state.auth.serverOnly);
+        if (ensured.minted) next = { ...state, auth: { ...state.auth, serverOnly: ensured.serverOnly } };
+      }
       return {
-        state,
-        result: { member: { ...state.member }, serverOnly: state.auth.serverOnly, itemName: offer.itemName, priceCents: offer.priceCents },
+        state: next,
+        result: { member: { ...state.member }, serverOnly: next.auth.serverOnly, itemName: offer.itemName, priceCents: offer.priceCents },
       };
     });
 

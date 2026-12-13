@@ -453,8 +453,9 @@ describe('staging mode', () => {
     const accessToken = fakeToken();
     const launchCode = fakeLaunchCode();
     const mock = mockBilt((c) => {
-      if (c.url === TOKEN_URL) return jsonRes({ access_token: accessToken, expires_in: 900 });
-      const session = { sessionId: TEST_SESSION_ID, mode: 'hosted', status: 'OPEN', amounts: { subtotalCents: 1200, currency: 'USD' }, expiresAt: '2026-12-13T06:00:00Z' };
+      // Token and session answers in the shapes staging returned on the first live run (made-up values).
+      if (c.url === TOKEN_URL) return jsonRes({ access_token: accessToken, expires_in: 900, refresh_expires_in: 0, token_type: 'Bearer', 'not-before-policy': 0, scope: 'fake-scope' });
+      const session = { sessionId: TEST_SESSION_ID, mode: 'hosted', status: 'OPEN', amounts: { subtotalCents: 1200, currency: 'USD' }, expiresAt: '2026-12-13T05:30:00Z' };
       if (c.url === SESSIONS_URL && c.init.method === 'POST') {
         return opts.create ? opts.create() : jsonRes({ data: { ...session, orderId: JSON.parse(c.body).orderId, launchCode, launchCodeExpiresAt: '2026-12-13T05:05:00Z' } });
       }
@@ -494,7 +495,8 @@ describe('staging mode', () => {
     const done = await call(callbackHandler, { session: null, query: new URL(stub.body.url).search });
     expect(done.headers.get('location')).toBe(`/campaign/${PANTRY}?bilt=connected`);
     expect((await call(memberHandler)).body).toEqual({ member: DEMO_MEMBER, bilt: { mode: 'staging', label: STAGING_LABEL } });
-    expect((await readState()).auth.serverOnly?.integratorCustomerId).toMatch(/^backed_[0-9a-f]{32}$/);
+    // Sign-in makes no Bilt customer id: the first staging checkout does (guest checkout).
+    expect((await readState()).auth.serverOnly?.checkoutCustomerId).toBeUndefined();
   });
 
   it('the signin action keeps its checks in staging: only this session’s own pending state, POST only, a session header', async () => {
@@ -553,11 +555,15 @@ describe('staging mode', () => {
     await stagingSignIn();
     const res = await call(memberHandler);
     expect(res.body).toEqual({ member: DEMO_MEMBER, bilt: { mode: 'staging', label: STAGING_LABEL } });
-    const state = await readState();
-    const customerId = state.auth.serverOnly?.integratorCustomerId as string;
-    expect(customerId).toMatch(/^backed_[0-9a-f]{32}$/);
-    expect(res.text).not.toContain(customerId);
     expect(res.text).not.toContain('serverOnly');
+    // After a checkout the session has its guest customer id; it stays on the server.
+    biltMock();
+    const created = await createCheckout();
+    const customerId = (await readState()).auth.serverOnly?.checkoutCustomerId as string;
+    expect(customerId).toMatch(/^backed_guest_[0-9a-f]{32}$/);
+    const member = await call(memberHandler);
+    expect(created.text + member.text).not.toContain(customerId);
+    expect(created.text + member.text).not.toContain('serverOnly');
   });
 
   it('create sends the offer to Bilt, returns the hosted-page redirect and stores no launch code, token or secret', async () => {
@@ -573,8 +579,13 @@ describe('staging mode', () => {
 
     const sent = JSON.parse(bilt.apiCalls()[0].body);
     const state = await readState();
-    expect(sent.orderId).toBe(res.body.checkoutId);
-    expect(sent.integratorCustomerId).toBe(state.auth.serverOnly?.integratorCustomerId);
+    // Shared credentials: our order id and idempotency key carry our own prefix.
+    expect(sent.orderId).toBe(`backed-${res.body.checkoutId}`);
+    expect(bilt.apiCalls()[0].headers.get('idempotency-key')).toBe(`backed-checkout-${res.body.checkoutId}`);
+    // The guest customer id is made by the first checkout, not by sign-in.
+    expect(sent.integratorCustomerId).toMatch(/^backed_guest_[0-9a-f]{32}$/);
+    expect(sent.integratorCustomerId).toBe(state.auth.serverOnly?.checkoutCustomerId);
+    expect(res.text).not.toContain(sent.integratorCustomerId);
     expect(sent.lineItems).toEqual([
       { integratorSkuId: `backed-bag-${PANTRY}`, title: '$12 holiday grocery bag', lineItemType: 'PRODUCT', quantity: 1, unitPriceCents: 1200, amountCents: 1200, currency: 'USD' },
     ]);
@@ -610,15 +621,87 @@ describe('staging mode', () => {
     expect((await readState()).checkouts).toHaveLength(0);
   });
 
-  it('needs a member connected under staging before a staging checkout', async () => {
-    await signIn(); // connected while still in stub mode: no customer id on file
+  it('guest checkout does not depend on the staging sign-in: a member connected in stub mode can buy, and the guest id is made once and reused', async () => {
+    await signIn(); // connected while still in stub mode: sign-in left no customer id
+    expect((await readState()).auth.serverOnly?.checkoutCustomerId).toBeUndefined();
+    useStagingEnv();
+    // Another server-only key (as a sign-in may keep) must survive the first checkout.
+    await withState(SESSION, (state) => ({ state: { ...state, auth: { ...state.auth, serverOnly: { ...state.auth.serverOnly, keptMarker: 'kept' } } }, result: null }));
+    const bilt = biltMock();
+
+    const first = await createCheckout();
+    expect(first.status).toBe(200);
+    const afterFirst = await readState();
+    const guestId = afterFirst.auth.serverOnly?.checkoutCustomerId as string;
+    expect(guestId).toMatch(/^backed_guest_[0-9a-f]{32}$/);
+    expect(afterFirst.auth.serverOnly?.keptMarker).toBe('kept');
+
+    const second = await createCheckout();
+    expect(second.status).toBe(200);
+    expect((await readState()).auth.serverOnly).toEqual(afterFirst.auth.serverOnly);
+    expect(bilt.apiCalls().map((c) => JSON.parse(c.body).integratorCustomerId)).toEqual([guestId, guestId]);
+    expect(first.text + second.text + (await call(memberHandler)).text).not.toContain(guestId);
+
+    // Another demo session gets its own id.
+    await stagingSignIn(OTHER_SESSION);
+    expect((await createCheckout(OTHER_SESSION)).status).toBe(200);
+    const otherId = (await readState(OTHER_SESSION)).auth.serverOnly?.checkoutCustomerId as string;
+    expect(otherId).toMatch(/^backed_guest_[0-9a-f]{32}$/);
+    expect(otherId).not.toBe(guestId);
+  });
+
+  it('still needs a connected member before a staging checkout, and makes no guest id without one', async () => {
     useStagingEnv();
     const bilt = biltMock();
     const res = await createCheckout();
-    expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe('BILT_RECONNECT_REQUIRED');
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('NOT_CONNECTED');
     expect(bilt.calls).toHaveLength(0);
+    const state = await readState();
+    expect(state.checkouts).toHaveLength(0);
+    expect(state.auth.serverOnly?.checkoutCustomerId).toBeUndefined();
+  });
+
+  it('sends BILT_INTEGRATOR_CUSTOMER_ID instead of a guest id when it is set, and mints nothing', async () => {
+    useStagingEnv();
+    vi.stubEnv('BILT_INTEGRATOR_CUSTOMER_ID', 'known_customer_fake_123');
+    await stagingSignIn();
+    const bilt = biltMock();
+    expect((await createCheckout()).status).toBe(200);
+    expect(JSON.parse(bilt.apiCalls()[0].body).integratorCustomerId).toBe('known_customer_fake_123');
+    expect((await readState()).auth.serverOnly?.checkoutCustomerId).toBeUndefined();
+  });
+
+  it('after a 4xx from create nothing is registered, and the next attempt uses a fresh checkout id, order id and idempotency key', async () => {
+    useStagingEnv();
+    await stagingSignIn();
+    let refuse = true;
+    const launchCode = fakeLaunchCode();
+    const bilt = biltMock({
+      create: () =>
+        refuse
+          ? jsonRes({ error: { source: 'checkout-svc', code: 'BAD_REQUEST', message: 'BODY_TEXT_MARKER', retry: false, requestId: 'request_test_2' } }, 400)
+          : jsonRes({ data: { sessionId: TEST_SESSION_ID, mode: 'hosted', status: 'OPEN', orderId: JSON.parse(bilt.apiCalls().at(-1)!.body).orderId, amounts: { subtotalCents: 1200, currency: 'USD' }, launchCode } }),
+    });
+    const refused = await createCheckout();
+    expect(refused.status).toBe(502);
+    expect(refused.body.error.code).toBe('BILT_BAD_REQUEST');
+    expect(refused.text).not.toContain('BODY_TEXT_MARKER');
     expect((await readState()).checkouts).toHaveLength(0);
+
+    refuse = false;
+    const ok = await createCheckout();
+    expect(ok.status).toBe(200);
+    const [first, second] = bilt.apiCalls();
+    const orderIds = [JSON.parse(first.body).orderId, JSON.parse(second.body).orderId];
+    expect(orderIds[1]).toBe(`backed-${ok.body.checkoutId}`);
+    expect(orderIds[0]).toMatch(/^backed-[0-9a-f-]{36}$/);
+    expect(orderIds[0]).not.toBe(orderIds[1]);
+    expect(first.headers.get('idempotency-key')).not.toBe(second.headers.get('idempotency-key'));
+    expect(second.headers.get('idempotency-key')).toBe(`backed-checkout-${ok.body.checkoutId}`);
+    const state = await readState();
+    expect(state.checkouts.map((c) => c.id)).toEqual([ok.body.checkoutId]);
+    expect(JSON.stringify(state)).not.toContain(orderIds[0].slice('backed-'.length));
   });
 
   it('verify polls the session: OPEN stays pending, COMPLETED with a payment id credits once', async () => {
@@ -628,7 +711,7 @@ describe('staging mode', () => {
     let checkoutId = '';
     const bilt = biltMock({
       read: () =>
-        jsonRes({ data: { sessionId: TEST_SESSION_ID, mode: 'hosted', orderId: checkoutId, amounts: { subtotalCents: 1200, currency: 'USD' }, expiresAt: '2026-12-13T06:00:00Z', ...session } }),
+        jsonRes({ data: { sessionId: TEST_SESSION_ID, mode: 'hosted', orderId: `backed-${checkoutId}`, amounts: { subtotalCents: 1200, currency: 'USD' }, expiresAt: '2026-12-13T06:00:00Z', ...session } }),
     });
     checkoutId = (await createCheckout()).body.checkoutId;
 
@@ -686,7 +769,7 @@ describe('staging mode', () => {
     expect((await verify(body.checkoutId)).status).toBe(502); // falls to the read, which fails: nothing credited
     expect(contributed(await readState())).toBe(0);
 
-    expect((await deliver(sessionEvent({ orderId: body.checkoutId, timestamp: '2026-12-13T05:30:00.000Z' }))).status).toBe(200);
+    expect((await deliver(sessionEvent({ orderId: `backed-${body.checkoutId}`, timestamp: '2026-12-13T05:30:00.000Z' }))).status).toBe(200);
     const readsBefore = bilt.apiCalls().filter((c) => c.init.method === 'GET').length;
     const res = await verify(body.checkoutId);
     expect(res.body).toMatchObject({ status: 'paid', credited: true, alreadyCredited: false });
@@ -706,8 +789,8 @@ describe('staging mode', () => {
         jsonRes({ data: { sessionId: TEST_SESSION_ID, mode: 'hosted', status: 'OPEN', orderId, amounts: { subtotalCents: 1200, currency: 'USD' }, expiresAt: '2026-12-13T06:00:00Z' } }),
     });
     const { body } = await createCheckout();
-    orderId = body.checkoutId;
-    const event = sessionEvent({ orderId: body.checkoutId });
+    orderId = `backed-${body.checkoutId}`;
+    const event = sessionEvent({ orderId });
     const id = webhookId();
     const ts = Math.floor(Date.now() / 1000);
     const forged = await call(webhookHandler, {

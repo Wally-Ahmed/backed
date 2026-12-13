@@ -46,6 +46,17 @@ describe('adapter selection', () => {
     expect(biltInfo()).toEqual({ mode: 'stub', label: STUB_LABEL });
   });
 
+  it('is staging with just BILT_MODE=staging, a client id and a client secret: the three URLs default to the spec staging URLs', () => {
+    const { BILT_MODE, BILT_CLIENT_ID, BILT_CLIENT_SECRET } = stagingValues();
+    const env = { BILT_MODE, BILT_CLIENT_ID, BILT_CLIENT_SECRET };
+    expect(STAGING_REQUIRED_VARS).toEqual(['BILT_CLIENT_ID', 'BILT_CLIENT_SECRET']);
+    expect(biltConfigDetails(env)).toEqual([]);
+    expect(getBiltAdapter(env).mode).toBe('staging');
+    expect(biltInfo(env)).toEqual({ mode: 'staging', label: STAGING_LABEL });
+    // Blank counts as unset.
+    expect(getBiltAdapter({ ...env, BILT_TOKEN_URL: '', BILT_API_BASE_URL: '  ', BILT_CHECKOUT_HOST: '' }).mode).toBe('staging');
+  });
+
   it('is staging only with BILT_MODE=staging and every variable set', () => {
     const env = stagingValues();
     const adapter = getBiltAdapter(env);
@@ -75,16 +86,17 @@ describe('adapter selection', () => {
   });
 
   it('reports names only, never a value', () => {
-    const env: Record<string, string | undefined> = { ...stagingValues(), BILT_TOKEN_URL: '', BILT_API_BASE_URL: 'http://plain.bilt.invalid' };
+    // BILT_TOKEN_URL is blank: not a problem, the spec's staging URL is used.
+    const env: Record<string, string | undefined> = { ...stagingValues(), BILT_TOKEN_URL: '', BILT_CLIENT_ID: '', BILT_API_BASE_URL: 'http://plain.bilt.invalid' };
     const problems = biltConfigProblems(env);
-    expect(problems.sort()).toEqual(['BILT_API_BASE_URL', 'BILT_TOKEN_URL']);
+    expect(problems.sort()).toEqual(['BILT_API_BASE_URL', 'BILT_CLIENT_ID']);
     const everything = JSON.stringify([problems, biltConfigDetails(env)]);
     for (const value of Object.values(env)) {
       if (value && value !== 'staging') expect(everything).not.toContain(value);
     }
     expect(biltConfigDetails(env)).toEqual(
       expect.arrayContaining([
-        { name: 'BILT_TOKEN_URL', problem: 'missing' },
+        { name: 'BILT_CLIENT_ID', problem: 'missing' },
         { name: 'BILT_API_BASE_URL', problem: 'not_https_url' },
       ]),
     );

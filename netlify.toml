@@ -9,6 +9,14 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Redirect URI of the Bilt Member MCP sign-in (local only: the guide allows
+# just http://localhost:45454/callback and http://127.0.0.1:45454/callback).
+# Must stay before the catch-all below.
+[[redirects]]
+  from = "/callback"
+  to = "/.netlify/functions/bilt-oauth-callback"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
