@@ -40,7 +40,7 @@ The simulator stays the labeled fallback and the default (`npm run dev`).
 - On the `127.0.0.1:45454` origin the checkout return URLs are dropped, because Bilt accepts `http://localhost` only. Use `localhost`.
 - A webhook-recorded "paid" is matched on our order id but not on amount and currency. We expect no webhooks on the shared credentials; the session read does check both.
 - The Member MCP request limit is per sign-in. There is no process-wide throttle.
-- The phone layout edits from the last polish pass (Discover steps, the sticky calculator summary, the skip link) are covered by no test.
+- The phone layout edits from the last polish pass are covered by no test. Checked by eye at 375 px at 2:45 AM: the three Discover steps stack and keep their text, the calculator summary sticks to the top and covers no input, and neither page scrolls sideways. The skip link was not checked.
 
 ## How to run
 
