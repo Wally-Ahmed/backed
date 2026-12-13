@@ -134,3 +134,31 @@ A 90-second cut, generative b-roll, a voice clone, licensed music, live capture 
 ## Contract addendum: durations
 
 `python3 edit/build.py durations` writes `build/durations.json` = `{ "<source id>": seconds }` (beat length per motion scene and capture clip). `node animation/render.mjs [--only <id>]` reads it when present and renders each scene at exactly that length. Each motion beat maps to exactly one scene id, and each scene id is used by exactly one beat.
+
+## REWORK (5:33 AM): story first
+
+His feedback on the plain cut, WhatsApp 5:32-5:33 AM: "The issue is that you are giving a technical breakdown of how it would work and how to use it, which is something that should act the very least be pushed all the way to the back and mitigated and brushed over at least during the video they can read about it in the documentation if they want to take specifics supposed to be an introduction to the problem and the idea is to play towards [heart] strings. We should start off by introducing the problem illustrating at giving a user story. We should start by saying that people are interested in supporting local initiatives such as donating to charity," and "And we shouldn't just pan over to videos that are unrelated that seems out of place we need more related shots".
+
+Earlier scope changes, same morning: 4:38 "Use the overall best realistic, voice and best pipeline to create the most high-quality cinematic and realistic videos. I am willing to provide API credit for whatever platform you need." (ElevenLabs narration, AI establishing shots through his Google AI Pro plan in Flow); 4:55 on Flow's first-use screens: "Opt out to everything you can".
+
+New arc: people want to help close to home; the Bilt 1M-points fact once; the gap; an example neighbor (Marisol, the app's seeded fictional organizer, labeled "Example story · fictional") and the pantry; the idea in two sentences; the match unlocking (the heart); one short sponsor beat; the Rent Day vision; a short closing card that carries real-vs-simulated and "Details in the docs and repo". No narrated how-it-works. Length 2:30 to 2:55.
+
+Contract changes:
+- `beats.json` beats carry `visuals: [ { "source", "from" } ]` (`from` = fraction of the beat where that picture starts). Kinds: capture, motion, broll.
+- B-roll is a primary picture. New shots `assets/broll/s01..s10.mp4` (Flow, Omni 1.2 Flash, 24 credits each), plus br1, br2, br4 reused. Shot list: `script/broll.json`. Every b-roll frame carries "ILLUSTRATIVE · AI-GENERATED".
+- `build/durations.json` gives each motion scene its on-screen seconds (fraction x beat length).
+- m_glass is cut. m_match is re-styled as the emotional peak. m_close is a compact closing card.
+
+Rework legs:
+
+| id | goal | grade | model | owns |
+|---|---|---|---|---|
+| B2 | Story-first script and related shot list (CREATIVE) | medium | Opus (resumed B) | `script/` |
+| F2 | Fact-check of the new script text before voicing; then QC of the rework cut | medium | Opus (resumed F) | `qc/` |
+| V2 | Re-voice, same voice (Mike Mills, eleven_v4) | easy-medium | Opus (resumed V) | `voice/`, `build/voice/` |
+| R2 | Ten related shots in Flow, his everyday Chrome | medium | Sonnet | `assets/broll/` |
+| C2 | Motion scenes for the new script (CREATIVE) | hard | Opus (resumed C) | `animation/` |
+| A2 | Continuity re-record of four captures | medium | Opus (resumed A) | `capture/` |
+| D2 | Edit of the rework cut (CREATIVE) | medium | Opus (same leg D) | `edit/`, `out/` |
+
+Times: script 5:56; text fact-check 6:01; voice 6:10; inputs freeze 6:35; first rework cut 6:45; QC; final 7:10 (hard 7:15). Fallbacks: the rework with whatever shots are in hand; then `out/backed-demo-plain-0524.mp4` (passed QC 15/15 and the fact-check with no blockers).
