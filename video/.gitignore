@@ -1,0 +1,7 @@
+build/
+out/
+node_modules/
+.pw-profile/
+*.wav
+*.m4a
+*.mp3

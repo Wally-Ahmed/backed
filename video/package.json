@@ -1,0 +1,10 @@
+{
+  "name": "backed-video",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Demo video pipeline for Backed (capture, motion scenes, edit, QC). Pinned tool versions.",
+  "devDependencies": {
+    "playwright": "1.59.1"
+  }
+}
